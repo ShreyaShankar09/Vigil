@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+﻿import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, ScanFace, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -156,8 +156,8 @@ export default function Login() {
                 className="absolute inset-y-0 end-0 flex w-14 items-center justify-center text-mist-400 hover:text-mist-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-signal-500"
               >
                 {showPassword
-                  ? <EyeOff className="h-5 w-5" aria-hidden="true" />
-                  : <Eye className="h-5 w-5" aria-hidden="true" />}
+                  ? <EyeOff className="h-6 w-6" aria-hidden="true" />
+                  : <Eye className="h-6 w-6" aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -198,3 +198,4 @@ export default function Login() {
     </main>
   )
 }
+

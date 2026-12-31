@@ -1,0 +1,236 @@
+{
+ "cobalt_thiocyanate": {
+  "reagent_id": "A1",
+  "classes": [
+   "benzphetamine",
+   "brompheniramine",
+   "chlordiazepoxide",
+   "chlorpromazine",
+   "cocaine",
+   "diacetylmorphine",
+   "doxepin",
+   "ephedrine",
+   "hydrocodone",
+   "meperidine",
+   "methadone",
+   "methylphenidate",
+   "no_reaction",
+   "partial",
+   "phencyclidine",
+   "procaine",
+   "propoxyphene",
+   "pseudoephedrine",
+   "quinine",
+   "unreadable"
+  ]
+ },
+ "dille_koppanyi_modified": {
+  "reagent_id": "A2",
+  "classes": [
+   "amobarbital",
+   "no_reaction",
+   "partial",
+   "pentobarbital",
+   "phenobarbital",
+   "secobarbital",
+   "unreadable"
+  ]
+ },
+ "duquenois_levine_modified": {
+  "reagent_id": "A3",
+  "classes": [
+   "no_reaction",
+   "nutmeg_extract",
+   "partial",
+   "tea_extract",
+   "thc_cannabis",
+   "unreadable"
+  ]
+ },
+ "mandelin": {
+  "reagent_id": "A4",
+  "classes": [
+   "acetaminophen",
+   "aspirin",
+   "benzphetamine",
+   "brompheniramine",
+   "chlorpromazine",
+   "cocaine",
+   "codeine",
+   "contac_powder",
+   "d_amphetamine",
+   "d_methamphetamine",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "dristan_powder",
+   "exedrine_powder",
+   "mda",
+   "mescaline",
+   "methadone",
+   "methaqualone",
+   "methylphenidate",
+   "morphine",
+   "no_reaction",
+   "opium",
+   "oxycodone",
+   "partial",
+   "procaine",
+   "propoxyphene",
+   "quinine",
+   "salt",
+   "unreadable"
+  ]
+ },
+ "marquis": {
+  "reagent_id": "A5",
+  "classes": [
+   "aspirin",
+   "benzphetamine",
+   "chlorpromazine",
+   "codeine",
+   "d_amphetamine",
+   "d_methamphetamine",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "dristan_powder",
+   "exedrine_powder",
+   "lsd",
+   "mda",
+   "meperidine",
+   "mescaline",
+   "methadone",
+   "methylphenidate",
+   "morphine",
+   "no_reaction",
+   "opium",
+   "oxycodone",
+   "partial",
+   "propoxyphene",
+   "sugar",
+   "unreadable"
+  ]
+ },
+ "nitric_acid": {
+  "reagent_id": "A6",
+  "classes": [
+   "acetaminophen",
+   "codeine",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "dristan_powder",
+   "exedrine_powder",
+   "lsd",
+   "mda",
+   "mescaline",
+   "morphine",
+   "no_reaction",
+   "opium",
+   "oxycodone",
+   "partial",
+   "unreadable"
+  ]
+ },
+ "p_dmab_ehrlich": {
+  "reagent_id": "A7",
+  "classes": [
+   "lsd",
+   "no_reaction",
+   "partial",
+   "unreadable"
+  ]
+ },
+ "ferric_chloride": {
+  "reagent_id": "A8",
+  "classes": [
+   "acetaminophen",
+   "baking_soda",
+   "chlorpromazine",
+   "dristan_powder",
+   "exedrine_powder",
+   "morphine",
+   "no_reaction",
+   "partial",
+   "unreadable"
+  ]
+ },
+ "froehde": {
+  "reagent_id": "A9",
+  "classes": [
+   "aspirin",
+   "chlorpromazine",
+   "codeine",
+   "contac_powder",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "dristan_powder",
+   "exedrine_powder",
+   "lsd",
+   "mda",
+   "morphine",
+   "no_reaction",
+   "opium",
+   "oxycodone",
+   "partial",
+   "propoxyphene",
+   "sugar",
+   "unreadable"
+  ]
+ },
+ "mecke": {
+  "reagent_id": "A10",
+  "classes": [
+   "chlorpromazine",
+   "codeine",
+   "contac_powder",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "dristan_powder",
+   "exedrine_powder",
+   "hydrocodone",
+   "lsd",
+   "mda",
+   "mescaline",
+   "morphine",
+   "no_reaction",
+   "nutmeg_leaves",
+   "opium",
+   "oxycodone",
+   "partial",
+   "propoxyphene",
+   "sugar",
+   "unreadable"
+  ]
+ },
+ "zwikker": {
+  "reagent_id": "A11",
+  "classes": [
+   "baking_soda",
+   "exedrine_powder",
+   "no_reaction",
+   "partial",
+   "pentobarbital",
+   "phenobarbital",
+   "secobarbital",
+   "tea_leaves",
+   "tobacco_leaves",
+   "unreadable"
+  ]
+ },
+ "simons": {
+  "reagent_id": "A12",
+  "classes": [
+   "d_methamphetamine",
+   "dimethoxy_meth",
+   "mdma",
+   "methylphenidate",
+   "no_reaction",
+   "partial",
+   "unreadable"
+  ]
+ }
+}

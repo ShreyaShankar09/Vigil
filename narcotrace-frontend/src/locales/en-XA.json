@@ -21,7 +21,8 @@
     "status": {
       "online": "[Öñľïñë ~ ~]",
       "offline": "[Öƒƒľïñë ~ ~ ~]"
-    }
+    },
+    "dismiss": "[Dismiss]"
   },
   "auth": {
     "login": {
@@ -343,7 +344,7 @@
       "colourReadInvalid": "[Çöľöüŕ çħáŕŧ ñöŧ ÿëŧ ṽëŕïƒïëď áğáïñšŧ ŧħë ķïŧ ɱáñüƒáçŧüŕëŕ'š çħáŕŧ. ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]",
       "readWindowPrefix": "[çöľöüŕ ïš öñľÿ ṽáľïď ŵïŧħïñ ~ ~ ~ ~ ~ ~ ~ ~ ~]",
       "readWindowSuffix": "[š öƒ áďďïñğ ŧħë ŕëáğëñŧ. ~ ~ ~ ~ ~ ~ ~ ~]",
-      "screeningDisclaimer": "[Þŕëšüɱþŧïṽë ŧëšŧ öñľÿ — çöñƒïŕɱ ïñ á ľáƀöŕáŧöŕÿ. ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]",
+      "screeningDisclaimer": "[Presumptive result only - confirmatory lab analysis required.]",
       "referenceCardLabel": "[Ŕëƒëŕëñçë çáŕď ~ ~ ~ ~ ~]",
       "exposure": "[Ľïğħŧïñğ / ëẋþöšüŕë ~ ~ ~ ~ ~ ~]",
       "lightCast": "[Ľïğħŧ çöľöüŕ çášŧ ~ ~ ~ ~ ~ ~]",
@@ -378,7 +379,9 @@
     "pending": "[Þëñďïñğ šÿñç ~ ~ ~ ~]",
     "synced": "[Šÿñçëď ~ ~]",
     "uploading": "[Üþľöáďïñğ ~ ~ ~]",
-    "failed": "[Šÿñç ƒáïľëď ~ ~ ~ ~]"
+    "failed": "[Šÿñç ƒáïľëď ~ ~ ~ ~]",
+    "presumptiveGroup": "[Presumptive group]",
+    "consistentWith": "[Consistent with]"
   },
   "camera": {
     "captureFailed": "[Þħöŧö çáþŧüŕë ƒáïľëď. ~ ~ ~ ~ ~ ~ ~]"

@@ -118,14 +118,14 @@ export default function EvidenceDetails() {
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {loadError && <p role="alert" className="text-sm text-caution-400">{localizeBackendCode(loadError, t)}</p>}
         <div className="flex items-center gap-2">
-          {record.verdict ? <VerdictBadge verdict={record.verdict} /> : <span className="text-xs text-caution-400">{t('evidence.notYetAnalysed')}</span>}
+          {record.verdict ? <VerdictBadge verdict={record.verdict} /> : <span className="text-sm text-caution-400">{t('evidence.notYetAnalysed')}</span>}
           <SyncBadge status={record.syncStatus} />
         </div>
         {!hasAnalysis && <p className="rounded-md border border-caution-500/30 p-3 text-sm text-caution-400">{t('sync.waitingAnalysis')}</p>}
 
         <Section title={t('evidence.testResult')}>
           {hasAnalysis && <p className="text-sm text-mist-300">{record.substance}</p>}
-          <p className="mt-1 text-xs text-mist-700 tabular">{formatDateTime(record.timestamp)}</p>
+          <p className="mt-1 text-sm text-mist-700 tabular">{formatDateTime(record.timestamp)}</p>
         </Section>
 
         <Section title={t('evidence.caseInformation')}>
@@ -170,14 +170,14 @@ export default function EvidenceDetails() {
         {imageUrl && <img src={imageUrl} alt={t('evidence.capturedPhoto')} className="max-h-96 w-full rounded-lg object-contain" />}
 
         <Section title={t('evidence.integrity')}>
-          <p className="text-xs font-medium text-mist-500">{t('evidence.sha256')}</p>
-          <p dir="ltr" className="mt-1 break-all rounded-md bg-ink-900/60 p-2.5 font-mono text-xs text-mist-300">{record.sha256}</p>
+          <p className="text-sm font-medium text-mist-500">{t('evidence.sha256')}</p>
+          <p dir="ltr" className="mt-1 break-all rounded-md bg-ink-900/60 p-2.5 font-mono text-sm text-mist-300">{record.sha256}</p>
           {localItem && localItem.syncState !== 'synced' ? (
-            <p className="mt-3 text-xs text-caution-400">{t('evidence.localPending')}</p>
+            <p className="mt-3 text-sm text-caution-400">{t('evidence.localPending')}</p>
           ) : (
             <>
               <Button className="mt-3" variant="outline" onClick={() => { void verify() }} disabled={verifying || !online}>
-                <ShieldCheck className="h-4 w-4" /> {verifying ? t('evidence.verifying') : t('evidence.verifyIntegrity')}
+                <ShieldCheck className="h-6 w-6" /> {verifying ? t('evidence.verifying') : t('evidence.verifyIntegrity')}
               </Button>
               {verifyResult && (
                 <div className="mt-3 space-y-1 text-sm">
@@ -192,7 +192,7 @@ export default function EvidenceDetails() {
                       {verifyResult.local_image_ok ? t('evidence.localImageOk') : t('evidence.localImageFailed')}
                     </p>
                   )}
-                  <p className="text-xs text-mist-500">{t('evidence.serverVerified')}</p>
+                  <p className="text-sm text-mist-500">{t('evidence.serverVerified')}</p>
                 </div>
               )}
             </>
@@ -202,7 +202,7 @@ export default function EvidenceDetails() {
         <Link to={`/evidence/${record.id}/custody`}>
           <Button variant="secondary" size="lg" className="w-full">
             {t('evidence.viewCustody')}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-6 w-6" />
           </Button>
         </Link>
         {hasAnalysis && (
@@ -235,7 +235,7 @@ function Grid({ children }: { children: React.ReactNode }) {
 function Row({ label, value, mono, icon: Icon }: { label: string; value: React.ReactNode; mono?: boolean; icon?: typeof MapPin }) {
   return (
     <div>
-      <dt className="flex items-center gap-1 text-xs text-mist-700">
+      <dt className="flex items-center gap-1 text-sm text-mist-700">
         {Icon && <Icon className="h-3 w-3" />}
         {label}
       </dt>
@@ -243,3 +243,5 @@ function Row({ label, value, mono, icon: Icon }: { label: string; value: React.R
     </div>
   )
 }
+
+

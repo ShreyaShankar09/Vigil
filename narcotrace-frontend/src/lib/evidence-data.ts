@@ -6,6 +6,7 @@ import type {
   EvidenceRecord,
   ResultVerdict,
 } from '@/types'
+import { presumptiveInterpretation } from '@/lib/drug-results'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -30,6 +31,11 @@ function asAnalysis(value: unknown): AnalysisSummary | undefined {
     colourClass: value.colourClass,
     probs: isObject(value.probs) ? value.probs as Record<string, number> : {},
     reagent: value.reagent,
+    reagentId: typeof value.reagentId === 'string' ? value.reagentId : undefined,
+    presumptiveGroup: typeof value.presumptiveGroup === 'string' ? value.presumptiveGroup : null,
+    candidates: Array.isArray(value.candidates) && value.candidates.every((candidate) => typeof candidate === 'string')
+      ? value.candidates
+      : [],
     chartVerified: value.chartVerified === true,
     readWindowS: typeof value.readWindowS === 'number' ? value.readWindowS : null,
     cardFound: value.cardFound === true,
@@ -51,9 +57,13 @@ function imageQuality(analysis: AnalysisSummary | undefined): EvidenceRecord['im
 }
 
 export function applyAnalysisResult(record: EvidenceRecord, result: AnalyzeResponse): EvidenceRecord {
+  const interpretation = presumptiveInterpretation(result.kit.id, result.predicted_class)
   const analysis: AnalysisSummary = {
     modelStatus: result.model.status,
     colourClass: result.colour_class,
+    reagentId: interpretation.reagentId,
+    presumptiveGroup: interpretation.presumptiveGroup,
+    candidates: interpretation.candidates,
     probs: result.probs,
     reagent: result.kit.reagent,
     chartVerified: result.kit.chart_verified,
@@ -73,10 +83,13 @@ export function applyAnalysisResult(record: EvidenceRecord, result: AnalyzeRespo
     confidence: result.confidence,
     reactionColor: result.reaction_color,
     imageQuality: imageQuality(analysis),
-    modelVersion: `${result.model.name} ${result.model.version}`,
+    modelVersion: result.model.model_version,
     analysisStatus: 'complete',
     analysis,
     inconclusiveReasons: result.reasons,
+    reagentId: interpretation.reagentId,
+    presumptiveGroup: interpretation.presumptiveGroup,
+    candidates: interpretation.candidates,
   }
 }
 
@@ -113,6 +126,9 @@ export function evidenceFromApi(api: EvidenceApiRecord): EvidenceRecord {
     syncStatus: 'synced',
     custody: [],
     inconclusiveReasons,
+    reagentId: analysis?.reagentId,
+    presumptiveGroup: analysis?.presumptiveGroup,
+    candidates: analysis?.candidates,
   }
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Search, FileX } from 'lucide-react'
 import { AppShell } from '@/components/layout/AppShell'
 import { EvidenceTable } from '@/components/evidence/EvidenceTable'
@@ -73,7 +73,7 @@ export default function EvidenceHistory() {
     <AppShell title={t('evidence.history')} subtitle={t('evidence.historyCount', { count: records.length })}>
       <div className="flex flex-col gap-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mist-700" />
+          <Search className="absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-mist-700" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -120,7 +120,7 @@ function FilterGroup<T extends string>({
           key={option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-md border px-3 py-1.5 text-xs font-medium',
+            'rounded-md border px-3 py-1.5 text-sm font-medium',
             value === option.value ? 'border-signal-500/50 bg-signal-500/10 text-signal-400' : 'border-line-700 text-mist-500 hover:text-mist-300',
           )}
         >
@@ -130,3 +130,5 @@ function FilterGroup<T extends string>({
     </div>
   )
 }
+
+

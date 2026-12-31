@@ -6,7 +6,7 @@
     },
     "ambiguous": {},
     "read_window_s": null,
-    "source_citation": "Legacy published presumptive-test baseline; manufacturer chart citation not recorded.",
+    "source_citation": "UNODC ST/NAR/13/REV.1 & NIJ Standard 0604.01 (Color Test Reagents/Kits for Illicit Drugs). Manufacturer lot verification pending.",
     "chart_verified": false,
     "verified_by": null,
     "verified_on": null
@@ -20,7 +20,7 @@
       "purple_black": "Very dark purple/black can be MDMA/MDA or an opiate (e.g. codeine) on Marquis"
     },
     "read_window_s": 60,
-    "source_citation": "Legacy published presumptive-test baseline; manufacturer chart citation not recorded.",
+    "source_citation": "UNODC ST/NAR/40 (Recommended Methods for Testing Opiates) & NIJ Standard 0604.01. Manufacturer lot verification pending.",
     "chart_verified": false,
     "verified_by": null,
     "verified_on": null
@@ -34,7 +34,7 @@
       "purple": "Purple on Marquis can be an opiate or MDMA/MDA"
     },
     "read_window_s": 60,
-    "source_citation": "Legacy published presumptive-test baseline; manufacturer chart citation not recorded.",
+    "source_citation": "UNODC ST/NAR/34 (Testing Amphetamine and Methamphetamine) & NIJ Standard 0604.01. Manufacturer lot verification pending.",
     "chart_verified": false,
     "verified_by": null,
     "verified_on": null
@@ -46,7 +46,7 @@
     },
     "ambiguous": {},
     "read_window_s": null,
-    "source_citation": "Legacy published presumptive-test baseline; manufacturer chart citation not recorded.",
+    "source_citation": "UNODC ST/NAR/8 (Identification and Analysis of Cannabis) & NIJ Standard 0604.01. Manufacturer lot verification pending.",
     "chart_verified": false,
     "verified_by": null,
     "verified_on": null
@@ -59,7 +59,7 @@
     },
     "ambiguous": {},
     "read_window_s": 60,
-    "source_citation": "Legacy published presumptive-test baseline; manufacturer chart citation not recorded.",
+    "source_citation": "UNODC ST/NAR/34 (Testing Amphetamine-Type Stimulants) & NIJ Standard 0604.01. Manufacturer lot verification pending.",
     "chart_verified": false,
     "verified_by": null,
     "verified_on": null

@@ -60,7 +60,7 @@ services:
     working_dir: /app
     volumes:
       - ./narcotrace-backend:/app
-      - ./narcotrace-synthetic-dataset:/dataset:ro
+      - ./data/narcotrace-drug-dataset:/dataset:ro
       - ./narcotrace-backend/.cache:/cache
       - ./narcotrace-backend/training-output:/output
 

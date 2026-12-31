@@ -5,7 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline'
 type Size = 'sm' | 'md' | 'lg'
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-evidence-500 text-white hover:bg-evidence-400 border border-evidence-500',
+  primary: 'bg-accent-500 text-white shadow-card hover:bg-accent-400 active:scale-[0.98] border border-accent-500',
   secondary: 'bg-ink-600 text-mist-100 hover:bg-line-700 border border-line-700',
   outline: 'bg-transparent text-mist-100 hover:bg-ink-600 border border-line-700',
   ghost: 'bg-transparent text-mist-300 hover:bg-ink-600 border border-transparent',
@@ -13,9 +13,9 @@ const variantClasses: Record<Variant, string> = {
 }
 
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-11 px-4 text-sm',
-  lg: 'h-14 px-6 text-base',
+  sm: 'h-12 px-4 text-sm',
+  md: 'h-12 px-5 text-base',
+  lg: 'h-14 px-6 text-lg',
 }
 
 export function Button({
@@ -27,7 +27,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+        'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition-all duration-180 disabled:cursor-not-allowed disabled:opacity-40',
         variantClasses[variant],
         sizeClasses[size],
         className

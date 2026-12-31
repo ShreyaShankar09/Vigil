@@ -12,7 +12,7 @@ export function MobileBottomNav() {
 
   return (
     <nav aria-label={t('nav.primary')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line-800 bg-ink-800/95 backdrop-blur md:hidden">
-      <div className="mx-auto flex h-16 max-w-md items-stretch justify-between px-1">
+      <div className="mx-auto flex h-20 max-w-md items-stretch justify-between px-1">
         {items.map((item) => (
           <NavItem key={item.to} {...item} />
         ))}
@@ -28,12 +28,12 @@ function NavItem({ to, tk, icon: Icon }: NavigationItem) {
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-medium',
-          isActive ? 'text-evidence-400' : 'text-mist-500'
+          'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-sm font-semibold',
+          isActive ? 'bg-accent-500/15 text-accent-400' : 'text-mist-500'
         )
       }
     >
-      <Icon className="h-5 w-5" />
+      <Icon className="h-6 w-6" />
       <span className="max-w-full truncate">{t(tk)}</span>
     </NavLink>
   )

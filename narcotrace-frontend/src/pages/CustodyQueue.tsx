@@ -53,18 +53,20 @@ export default function CustodyQueue() {
             className="flex min-h-16 items-center justify-between gap-3 rounded-lg border border-line-800 bg-ink-800 p-4 text-mist-200 hover:bg-ink-700 focus:outline-none focus:ring-2 focus:ring-signal-500"
           >
             <span className="flex min-w-0 items-center gap-3">
-              <LockKeyhole className="h-5 w-5 shrink-0 text-evidence-400" aria-hidden="true" />
+              <LockKeyhole className="h-6 w-6 shrink-0 text-evidence-400" aria-hidden="true" />
               <span className="min-w-0">
                 <bdi dir="ltr" className="block truncate font-mono font-medium">{record.id}</bdi>
-                <span className="block truncate text-xs text-mist-500">
+                <span className="block truncate text-sm text-mist-500">
                   <bdi dir="ltr" className="font-mono">{record.caseId}</bdi> · {record.custody.length ? t('custody.events', { count: record.custody.length }) : t('custody.review')}
                 </span>
               </span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-6 w-6 shrink-0" aria-hidden="true" />
           </Link>
         ))}
       </section>
     </AppShell>
   )
 }
+
+

@@ -18,6 +18,7 @@
     "projectTag": "SIH 2026 · SIH26231"
   },
   "common": {
+    "dismiss": "Dismiss",
     "status": {
       "online": "Online",
       "offline": "Offline"
@@ -343,7 +344,7 @@
       "colourReadInvalid": "Colour chart not yet verified against the kit manufacturer's chart.",
       "readWindowPrefix": "colour is only valid within",
       "readWindowSuffix": "s of adding the reagent.",
-      "screeningDisclaimer": "Presumptive test only — confirm in a laboratory.",
+      "screeningDisclaimer": "Presumptive result only - confirmatory lab analysis required.",
       "referenceCardLabel": "Reference card",
       "exposure": "Lighting / exposure",
       "lightCast": "Light colour cast",
@@ -378,7 +379,9 @@
     "pending": "Pending sync",
     "synced": "Synced",
     "uploading": "Uploading",
-    "failed": "Sync failed"
+    "failed": "Sync failed",
+    "presumptiveGroup": "Presumptive group",
+    "consistentWith": "Consistent with"
   },
   "camera": {
     "captureFailed": "Photo capture failed."
@@ -500,22 +503,22 @@
     }
   },
   "errors": {
-      "generic": "Something went wrong. Please try again.",
-      "serverUnavailable": "The service is unavailable. Check your connection and try again.",
-      "EVIDENCE_LIST_FAILED": "Evidence could not be loaded.",
-      "DASHBOARD_LOAD_FAILED": "Dashboard data could not be loaded.",
-      "IMAGE_TOO_LARGE": "The photo is larger than the 8 MB limit.",
-      "UNSUPPORTED_IMAGE_TYPE": "Use a JPEG, PNG, or WebP photo.",
-      "CARD_NOT_FOUND": "The reference card was not detected.",
-      "IMAGE_HASH_MISMATCH": "The photo hash does not match the captured image.",
-      "CUSTODY_CHAIN_BROKEN": "The custody chain could not be verified.",
-      "ANALYSIS_REQUIRED": "Analyse the photo before syncing this evidence.",
-      "CAPTURE_FAILED": "The photo could not be captured.",
-      "SERVER_UNAVAILABLE": "The service is unavailable. Try again when connected.",
-      "EVIDENCE_READ_FAILED": "Evidence could not be loaded.",
-      "EVIDENCE_IMAGE_FAILED": "The evidence photo could not be loaded.",
-      "EVIDENCE_VERIFY_FAILED": "Evidence integrity could not be verified.",
-      "CUSTODY_READ_FAILED": "The custody chain could not be loaded.",
+    "generic": "Something went wrong. Please try again.",
+    "serverUnavailable": "The service is unavailable. Check your connection and try again.",
+    "EVIDENCE_LIST_FAILED": "Evidence could not be loaded.",
+    "DASHBOARD_LOAD_FAILED": "Dashboard data could not be loaded.",
+    "IMAGE_TOO_LARGE": "The photo is larger than the 8 MB limit.",
+    "UNSUPPORTED_IMAGE_TYPE": "Use a JPEG, PNG, or WebP photo.",
+    "CARD_NOT_FOUND": "The reference card was not detected.",
+    "IMAGE_HASH_MISMATCH": "The photo hash does not match the captured image.",
+    "CUSTODY_CHAIN_BROKEN": "The custody chain could not be verified.",
+    "ANALYSIS_REQUIRED": "Analyse the photo before syncing this evidence.",
+    "CAPTURE_FAILED": "The photo could not be captured.",
+    "SERVER_UNAVAILABLE": "The service is unavailable. Try again when connected.",
+    "EVIDENCE_READ_FAILED": "Evidence could not be loaded.",
+    "EVIDENCE_IMAGE_FAILED": "The evidence photo could not be loaded.",
+    "EVIDENCE_VERIFY_FAILED": "Evidence integrity could not be verified.",
+    "CUSTODY_READ_FAILED": "The custody chain could not be loaded.",
     "ALERTS_LOAD_FAILED": "Alerts could not be loaded.",
     "FORM6_DOWNLOAD_FAILED": "The Form 6 PDF could not be downloaded.",
     "SYNC_FAILED": "Evidence could not be synchronized.",

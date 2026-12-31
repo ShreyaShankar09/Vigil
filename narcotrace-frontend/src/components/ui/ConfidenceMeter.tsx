@@ -9,8 +9,8 @@ export function ConfidenceMeter({ value, verdict }: { value: number; verdict: Re
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="text-xs font-medium text-mist-500">{t('result.aiConfidence')}</span>
-        <span className="text-sm font-semibold tabular text-mist-100">{formatNumber(value, 1)}%</span>
+        <span className="text-base font-medium text-mist-500">{t('result.aiConfidence')}</span>
+        <span className="text-lg font-bold tabular text-mist-100">{formatNumber(value, 1)}%</span>
       </div>
       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-ink-600">
         <div

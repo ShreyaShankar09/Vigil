@@ -94,7 +94,7 @@ export default function Signup() {
               {officerRoles.map((role) => (
                 <li key={role} className="flex items-center gap-3 text-base text-mist-300">
                   <span className={`flex h-7 w-7 items-center justify-center rounded-full ${role === 'field_officer' ? 'bg-evidence-500 text-white' : 'bg-ink-600 text-mist-500'}`}>
-                    {role === 'field_officer' ? <Check className="h-4 w-4" aria-hidden="true" /> : <span aria-hidden="true">·</span>}
+                    {role === 'field_officer' ? <Check className="h-6 w-6" aria-hidden="true" /> : <span aria-hidden="true">·</span>}
                   </span>
                   {t(roleTranslationKeys[role])}
                 </li>
@@ -107,7 +107,7 @@ export default function Signup() {
         <section className="px-5 py-10 sm:px-10 md:py-12">
           <div className="mx-auto w-full max-w-lg">
             <Link to="/login" className="mb-7 inline-flex items-center gap-2 text-base font-semibold text-signal-400 hover:text-signal-300">
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              <ArrowLeft className="h-6 w-6" aria-hidden="true" />
               {t('signup.backToSignIn')}
             </Link>
             <div className="mb-7 md:hidden">
@@ -189,3 +189,4 @@ function TextField({
     </div>
   )
 }
+

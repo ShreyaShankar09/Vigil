@@ -2,7 +2,8 @@
 
 NarcoTrace is a field workflow for capturing presumptive colour-test evidence, analyzing
 the image, and maintaining an auditable custody record. VIGIL is the offline-capable
-React application; the backend is FastAPI with PostgreSQL and a TFLite colour classifier.
+React application; the backend is FastAPI with PostgreSQL and a reagent-specific TFLite
+classifier.
 
 ## Quick start
 
@@ -38,6 +39,40 @@ See [docs/API.md](docs/API.md), [docs/SECURITY.md](docs/SECURITY.md),
 [docs/RUNBOOK.md](docs/RUNBOOK.md), [docs/I18N.md](docs/I18N.md), and
 [docs/DEMO.md](docs/DEMO.md). The committed OpenAPI export is
 [docs/openapi.json](docs/openapi.json).
+
+## Drug-specific model pipeline
+
+The synthetic dataset is at [data/narcotrace-drug-dataset](data/narcotrace-drug-dataset).
+It contains fixed `train/`, `val/`, and `test/` splits organised as
+`<reagent>/<class>/*.jpg`, plus `manifest.csv`, `kits.json`, and reference-colour metadata.
+All model metrics are synthetic-data results and are not operational laboratory validation.
+
+```powershell
+cd narcotrace-backend
+.\.venv\Scripts\python.exe ml/train.py --smoke --output-dir ..\.pipeline-smoke\models
+.\.venv\Scripts\python.exe ml/evaluate.py --split val --model-dir ..\.pipeline-smoke\models --report-dir ..\.pipeline-smoke\reports
+.\.venv\Scripts\python.exe ml/export.py --model-dir ..\.pipeline-smoke\models
+
+.\.venv\Scripts\python.exe ml/train.py --epochs 12 --seed 7 --output-dir ..\archive\candidate\model
+.\.venv\Scripts\python.exe ml\evaluate.py --split val --model-dir ..\archive\candidate\model --report-dir ..\archive\candidate\reports
+.\.venv\Scripts\python.exe ml\export.py --model-dir ..\archive\candidate\model
+
+# Separate Lab-feature experiment; keep each candidate's artifacts and reports isolated.
+.\.venv\Scripts\python.exe ml\train.py --lab-features --seed 7 --output-dir ..\archive\run4_lab_features\model
+.\.venv\Scripts\python.exe ml\evaluate.py --split val --lab-features --model-dir ..\archive\run4_lab_features\model --report-dir ..\archive\run4_lab_features\reports
+.\.venv\Scripts\python.exe ml\export.py --model-dir ..\archive\run4_lab_features\model
+
+# Run only once, after choosing the final setup using val.
+.\.venv\Scripts\python.exe ml\evaluate.py --split test --lab-features --model-dir ..\archive\run4_lab_features\model --report-dir ..\archive\run4_lab_features\reports\final_test
+```
+
+After selecting a setup using validation results, evaluate its test split once with
+`ml/evaluate.py --split test` and a separate report directory. Test results must not be
+used for tuning. Export selects float16 only when its validation accuracy drop is under
+one percentage point; otherwise it exports an uncompressed float32 fallback. Dynamic-int8
+is considered only when float16 meets that threshold. The backend loads the selected model
+card, labels, and TFLite artifact named by the card from
+`narcotrace-backend/app/ml/models/`.
 
 ## Verification
 

@@ -13,7 +13,7 @@ export function AppShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-screen bg-ink-900">
+    <div className="flex min-h-screen bg-ink-900 text-mist-100">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar title={title} subtitle={subtitle} />

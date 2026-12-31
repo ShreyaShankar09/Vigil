@@ -34,7 +34,7 @@ export default function Profile() {
           </div>
           <div>
             <p className="text-sm font-semibold text-mist-100">{state.user.name}</p>
-            <p className="text-xs text-mist-500">{state.user.officerId} · {t(roleTranslationKeys[state.user.role])}</p>
+            <p className="text-sm text-mist-500">{state.user.officerId} · {t(roleTranslationKeys[state.user.role])}</p>
           </div>
         </div>
 
@@ -42,11 +42,11 @@ export default function Profile() {
           <p className="mb-2.5 text-sm font-semibold text-mist-100">{t('auth.profile.assignment')}</p>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="text-xs text-mist-700">{t('auth.profile.zone')}</dt>
+              <dt className="text-sm text-mist-700">{t('auth.profile.zone')}</dt>
               <dd className="mt-0.5 font-medium text-mist-100">{state.user.zone || t('security.unavailable')}</dd>
             </div>
             <div>
-              <dt className="text-xs text-mist-700">{t('admin.role')}</dt>
+              <dt className="text-sm text-mist-700">{t('admin.role')}</dt>
               <dd className="mt-0.5 font-mono font-medium text-mist-100">{t(roleTranslationKeys[state.user.role])}</dd>
             </div>
           </dl>
@@ -55,15 +55,15 @@ export default function Profile() {
         <div className="rounded-lg border border-line-800 bg-ink-700/40 p-4">
           <p className="mb-2.5 text-sm font-semibold text-mist-100">{t('auth.profile.security')}</p>
           <div className="flex items-center justify-between border-b border-line-800 py-2.5">
-            <span className="flex items-center gap-2 text-sm text-mist-300"><Fingerprint className="h-4 w-4 text-mist-700" />{t('auth.profile.biometric')}</span>
-            <ShieldCheck className="h-4 w-4 text-verified-400" />
+            <span className="flex items-center gap-2 text-sm text-mist-300"><Fingerprint className="h-6 w-6 text-mist-700" />{t('auth.profile.biometric')}</span>
+            <ShieldCheck className="h-6 w-6 text-verified-400" />
           </div>
           <div className="flex items-center justify-between border-b border-line-800 py-2.5">
-            <span className="flex items-center gap-2 text-sm text-mist-300"><Lock className="h-4 w-4 text-mist-700" />{t('auth.profile.deviceEncryption')}</span>
-            <ShieldCheck className="h-4 w-4 text-verified-400" />
+            <span className="flex items-center gap-2 text-sm text-mist-300"><Lock className="h-6 w-6 text-mist-700" />{t('auth.profile.deviceEncryption')}</span>
+            <ShieldCheck className="h-6 w-6 text-verified-400" />
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="flex items-center gap-2 text-sm text-mist-300"><Timer className="h-4 w-4 text-mist-700" />{t('auth.profile.sessionTimeout')}</span>
+            <span className="flex items-center gap-2 text-sm text-mist-300"><Timer className="h-6 w-6 text-mist-700" />{t('auth.profile.sessionTimeout')}</span>
             <span className="text-sm text-mist-500">{t('auth.profile.minutes', { count: 5 })}</span>
           </div>
         </div>
@@ -74,14 +74,16 @@ export default function Profile() {
         </div>
 
         <Button variant="secondary" size="lg" onClick={handleLock}>
-          <Lock className="h-4 w-4" />
+          <Lock className="h-6 w-6" />
           {t('auth.profile.lockApplication')}
         </Button>
         <Button variant="danger" size="lg" onClick={handleLogout}>
-          <LogOut className="h-4 w-4" />
+          <LogOut className="h-6 w-6" />
           {t('auth.logout')}
         </Button>
       </div>
     </AppShell>
   )
 }
+
+

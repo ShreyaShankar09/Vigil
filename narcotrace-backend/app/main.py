@@ -617,8 +617,15 @@ def healthz():
 
 @app.get("/kits")
 def list_kits(user: Officer = Depends(get_current_user)):
-    return [{"id": k, "reagent": v["reagent"], "expected": sorted(set(v["expected"].values())), "chart_verified": v["chart_verified"],
-             "read_window_s": v["read_window_s"]} for k, v in kit_charts.KITS.items()]
+    return [{
+        "id": reagent,
+        "reagent": values["reagent"],
+        "reagent_id": values["reagent_id"],
+        "expected": values["classes"],
+        "classes": values["classes"],
+        "chart_verified": values["chart_verified"],
+        "read_window_s": values["read_window_s"],
+    } for reagent, values in kit_charts.KITS.items()]
 
 
 @app.post("/analyze")
@@ -630,7 +637,7 @@ async def analyze(
     user: Officer = Depends(get_current_user),
     session: Session = Depends(db),
 ):
-    """Stateless: photo -> reference-card calibration -> colour CNN -> kit-specific verdict. Nothing is stored here;
+    """Stateless: photo -> reference-card calibration -> reagent-conditioned classifier. Nothing is stored here;
     the officer's device keeps the image and sends it with /sync/evidence once the evidence record is sealed."""
     policy.require(user, "analyze")
     audit.record_audit(
@@ -927,7 +934,8 @@ def sync_evidence(
         id=body.id, case_id=body.case_id, officer_id=user.officer_id, zone=user.zone,
         test_kit_id=body.test_kit_id,
         sample_type=body.sample_type, verdict=body.verdict, substance=body.substance,
-        confidence=body.confidence, reaction_color=body.reaction_color, model_version=body.model_version,
+        confidence=body.confidence, reaction_color=body.reaction_color,
+        model_version=classifier.MODEL_VERSION,
         captured_at=body.captured_at, lat=body.lat, lng=body.lng, location=body.location,
         temperature_c=body.temperature_c, lighting_lux=body.lighting_lux, device_id=body.device_id,
         image_sha256=body.image_sha256.casefold(),

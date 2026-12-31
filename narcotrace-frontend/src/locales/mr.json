@@ -21,7 +21,8 @@
     "status": {
       "online": "ऑनलाइन",
       "offline": "ऑफलाइन"
-    }
+    },
+    "dismiss": "बंद करा"
   },
   "auth": {
     "login": {
@@ -343,7 +344,7 @@
       "colourReadInvalid": "अवैध रंग वाचन",
       "readWindowPrefix": "वाचन खिडकी",
       "readWindowSuffix": "मध्ये अभिक्रिया क्षेत्र",
-      "screeningDisclaimer": "AI-सहायित स्क्रीनिंग निकाल. पुष्टिकारक प्रयोगशाळा तपासणीची शिफारस केली जाते.",
+      "screeningDisclaimer": "केवळ प्राथमिक निकाल — पुष्टीसाठी प्रयोगशाळेतील विश्लेषण आवश्यक आहे.",
       "referenceCardLabel": "संदर्भ कार्ड",
       "exposure": "पडझड",
       "lightCast": "प्रकाशाचा परिणाम",
@@ -378,7 +379,9 @@
     "pending": "प्रलंबित",
     "synced": "सिंक झाले",
     "uploading": "अपलोड होत आहे",
-    "failed": "अयशस्वी"
+    "failed": "अयशस्वी",
+    "presumptiveGroup": "प्राथमिक गट",
+    "consistentWith": "यांच्याशी सुसंगत"
   },
   "camera": {
     "captureFailed": "कॅमेरा कॅप्चर अयशस्वी"

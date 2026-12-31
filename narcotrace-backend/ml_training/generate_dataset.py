@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 
-GENERATOR = Path(__file__).resolve().parents[2] / "narcotrace-synthetic-dataset" / "generate_synthetic.py"
+GENERATOR = Path(__file__).resolve().parents[2] / "data" / "narcotrace-drug-dataset" / "generate_synthetic.py"
 
 
 def main() -> None:

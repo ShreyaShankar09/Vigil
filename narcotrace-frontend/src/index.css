@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 @theme {
+  --color-accent-500: #0f766e;
+  --color-accent-400: #14b8a6;
+  --color-accent-950: #082f2b;
+  --color-positive-500: #dc2626;
+  --color-positive-400: #f87171;
+  --color-negative-500: #16a34a;
+  --color-negative-400: #4ade80;
+  --color-inconclusive-500: #d97706;
+  --color-inconclusive-400: #fbbf24;
+  --color-offline-500: #64748b;
+  --color-offline-400: #94a3b8;
+
   --color-ink-950: #070b10;
   --color-ink-900: #0a1018;
   --color-ink-800: #0f1620;
@@ -39,6 +51,20 @@
   --text-3xl: 2.25rem;
   --text-4xl: 2.75rem;
   --text-5xl: 3.25rem;
+  --line-height-none: 1;
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+
+  --spacing-touch: 3rem;
+  --spacing-touch-lg: 3.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --shadow-elevated: 0 18px 45px rgba(0, 0, 0, 0.28);
 }
 
 html, body, #root {
@@ -49,7 +75,44 @@ body {
   background-color: var(--color-ink-900);
   color: var(--color-mist-100);
   font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  min-height: 3rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+button, a, input, select, textarea {
+  transition-duration: 180ms;
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+}
+
+.text-xs, .text-\[10px\], .text-\[11px\], .text-\[13px\] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.text-sm {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.text-base {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.text-lg {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+svg.lucide {
+  stroke-width: 2;
 }
 
 [dir="rtl"] .ltr,
@@ -89,8 +152,37 @@ body {
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible {
-  outline: 2px solid var(--color-signal-400);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-signal-400);
+  outline-offset: 3px;
+}
+
+@media (prefers-color-scheme: light) {
+  body {
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+  .bg-ink-900 { background-color: #f1f5f9; }
+  .bg-ink-800 { background-color: #ffffff; }
+  .bg-ink-700\/50, .bg-ink-700\/60, .bg-ink-700\/40,
+  .bg-ink-700\/95 { background-color: rgba(226, 232, 240, 0.72); }
+  .bg-ink-600 { background-color: #e2e8f0; }
+  .text-mist-100 { color: #0f172a; }
+  .text-mist-300 { color: #334155; }
+  .text-mist-500 { color: #475569; }
+  .text-mist-700 { color: #64748b; }
+  .border-line-800 { border-color: #cbd5e1; }
+  .border-line-700 { border-color: #94a3b8; }
+  .border-line-600 { border-color: #64748b; }
+  .bg-ink-900\/40, .bg-ink-900\/50 { background-color: rgba(241, 245, 249, 0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

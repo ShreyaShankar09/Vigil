@@ -21,7 +21,8 @@
     "status": {
       "online": "ऑनलाइन",
       "offline": "ऑफ़लाइन"
-    }
+    },
+    "dismiss": "बंद करें"
   },
   "auth": {
     "login": {
@@ -343,7 +344,7 @@
       "colourReadInvalid": "अवैध रंग पठन",
       "readWindowPrefix": "पठन खिड़की",
       "readWindowSuffix": "अंतर्गत प्रतिक्रिया क्षेत्र",
-      "screeningDisclaimer": "AI-सहायित स्क्रीनिंग परिणाम। पुष्टिकारक प्रयोगशाला परीक्षण की अनुशंसा की जाती है।",
+      "screeningDisclaimer": "केवल प्रारंभिक परिणाम — पुष्टि के लिए प्रयोगशाला विश्लेषण आवश्यक है।",
       "referenceCardLabel": "संदर्भ कार्ड",
       "exposure": "अनावरण",
       "lightCast": "प्रकाश का प्रभाव",
@@ -378,7 +379,9 @@
     "pending": "लंबित",
     "synced": "सिंक हुआ",
     "uploading": "अपलोड हो रहा है",
-    "failed": "विफल"
+    "failed": "विफल",
+    "presumptiveGroup": "प्रारंभिक समूह",
+    "consistentWith": "इनसे मेल खाता है"
   },
   "camera": {
     "captureFailed": "कैमरा कैप्चर विफल"

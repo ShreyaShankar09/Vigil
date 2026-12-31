@@ -31,9 +31,21 @@ export interface AnalyzeResponse {
   reasons: AnalysisNotice[]
   warnings: AnalysisNotice[]
   colour_class: string
+  predicted_class: string
+  presumptive_group: string | null
+  candidates: string[]
+  reagent_id: string
   confidence: number // 0-100, softmax probability of the predicted colour class
   probs: Record<string, number>
-  kit: { id: string; reagent: string; chart_verified: boolean; read_window_s: number | null; note: string }
+  kit: {
+    id: string
+    reagent: string
+    reagent_id: string
+    classes: string[]
+    chart_verified: boolean
+    read_window_s: number | null
+    note: string
+  }
   calibration: {
     card_found: boolean
     exposure: 'ok' | 'dim' | 'bright' | 'dark' | 'clipped' | 'unknown'
@@ -44,7 +56,7 @@ export interface AnalyzeResponse {
     bbox: [number, number, number, number] | null // x,y,w,h on a 224px square
   }
   images: { raw: string; calibrated: string }
-  model: { name: string; version: string; status: string }
+  model: { name: string; version: string; model_version: string; status: string }
 }
 
 export interface AnalysisNotice {
@@ -56,6 +68,9 @@ export interface AnalysisNotice {
 export interface AnalysisSummary {
   modelStatus: string
   colourClass: string
+  reagentId?: string
+  presumptiveGroup?: string | null
+  candidates?: string[]
   probs: Record<string, number>
   reagent: string
   chartVerified: boolean
@@ -98,6 +113,9 @@ export interface EvidenceRecord {
   syncStatus: SyncStatus
   custody: CustodyEvent[]
   inconclusiveReasons?: AnalysisNotice[]
+  reagentId?: string
+  presumptiveGroup?: string | null
+  candidates?: string[]
 }
 
 export interface AlertItem {
@@ -112,6 +130,8 @@ export interface AlertItem {
 export interface KitInfo {
   id: string
   reagent: string
+  reagent_id: string
+  classes: string[]
   expected: string[]
   chart_verified: boolean
   read_window_s: number | null

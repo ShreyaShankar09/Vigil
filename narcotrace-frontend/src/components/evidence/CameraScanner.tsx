@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Camera, Upload, ScanLine, SwitchCamera } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useI18n } from '@/lib/i18n'
@@ -125,12 +125,12 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
         {!streamActive && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,_var(--color-ink-700),_var(--color-ink-950))] px-6 text-center">
             <Camera className="h-10 w-10 text-mist-500" />
-            <p className="max-w-xs text-xs text-mist-500">
+            <p className="max-w-xs text-base text-mist-500">
               {status === 'starting' ? t('test.capture.cameraStarting') : error || t('test.capture.cameraStart')}
             </p>
             {status !== 'starting' && (
               <Button size="md" onClick={() => startCamera()}>
-                <Camera className="h-4 w-4" />
+                <Camera className="h-6 w-6" />
                 {status === 'error' ? t('test.capture.cameraTryAgain') : t('test.capture.cameraStartButton')}
               </Button>
             )}
@@ -140,25 +140,25 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           <button
             type="button"
             onClick={() => startCamera(facing === 'environment' ? 'user' : 'environment')}
-            className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink-950/80 text-mist-100 hover:bg-ink-950"
+            className="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-ink-950/90 text-mist-100 hover:bg-ink-950"
             aria-label={t('test.capture.cameraSwitch')}
           >
-            <SwitchCamera className="h-4.5 w-4.5" />
+            <SwitchCamera className="h-6 w-6" />
           </button>
         )}
         {streamActive && qualityWarning && (
-          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded-md bg-caution-950/95 px-3 py-2 text-center text-xs font-medium text-caution-300">
+          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded-2xl bg-caution-950/95 px-4 py-3 text-center text-base font-medium text-caution-400">
             {t(`test.capture.quickCheck.${qualityWarning}`)}
           </p>
         )}
 
         {/* alignment frame */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
-          <div className="relative h-2/3 w-4/5 rounded-lg border-2 border-evidence-400/70">
-            <span className="absolute -left-px -top-px h-5 w-5 rounded-tl-lg border-l-2 border-t-2 border-evidence-400" />
-            <span className="absolute -right-px -top-px h-5 w-5 rounded-tr-lg border-r-2 border-t-2 border-evidence-400" />
-            <span className="absolute -bottom-px -left-px h-5 w-5 rounded-bl-lg border-b-2 border-l-2 border-evidence-400" />
-            <span className="absolute -bottom-px -right-px h-5 w-5 rounded-br-lg border-b-2 border-r-2 border-evidence-400" />
+          <div className="relative h-2/3 w-4/5 rounded-2xl border-2 border-accent-400/90">
+            <span className="absolute -left-px -top-px h-6 w-6 rounded-tl-lg border-l-2 border-t-2 border-evidence-400" />
+            <span className="absolute -right-px -top-px h-6 w-6 rounded-tr-lg border-r-2 border-t-2 border-evidence-400" />
+            <span className="absolute -bottom-px -left-px h-6 w-6 rounded-bl-lg border-b-2 border-l-2 border-evidence-400" />
+            <span className="absolute -bottom-px -right-px h-6 w-6 rounded-br-lg border-b-2 border-r-2 border-evidence-400" />
             <div className="absolute inset-x-2 top-1/2 h-0.5 bg-evidence-400/70 animate-scanline" />
           </div>
         </div>
@@ -168,24 +168,24 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           className="pointer-events-none absolute flex items-center justify-center rounded-sm border-2 border-dashed border-signal-400/90"
           style={{ width: '32cqmin', height: '13.4cqmin', left: 'calc(50% - 47cqmin)', top: 'calc(50% + 33.6cqmin)' }}
         >
-          <span className="rounded bg-ink-950/70 px-1 text-[10px] font-medium text-signal-400">{t('test.capture.referenceCard')}</span>
+          <span className="rounded-xl bg-ink-950/90 px-2 py-1 text-sm font-semibold text-signal-400">{t('test.capture.referenceCard')}</span>
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-          <span className="rounded-md bg-ink-950/80 px-3 py-1.5 text-xs font-medium text-mist-100">
+          <span className="rounded-2xl bg-ink-950/90 px-4 py-2 text-sm font-semibold text-mist-100">
             {t('test.capture.positionStrip')}
           </span>
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="flex items-center gap-1.5 rounded-md bg-ink-950/80 px-3 py-1.5 text-xs font-medium text-verified-400">
-            <ScanLine className="h-3.5 w-3.5" />
+          <span className="flex items-center gap-2 rounded-2xl bg-ink-950/90 px-4 py-2 text-sm font-semibold text-verified-400">
+            <ScanLine className="h-6 w-6" />
             {t('test.capture.lightingChecked')}
           </span>
         </div>
       </div>
 
-      <ol className="grid grid-cols-1 gap-1.5 text-xs text-mist-500 sm:grid-cols-2">
+      <ol className="grid grid-cols-1 gap-2 text-base text-mist-500 sm:grid-cols-2">
         <li>{t('test.capture.instruction1')}</li>
         <li>{t('test.capture.instruction2')}</li>
         <li>{t('test.capture.instruction3')}</li>
@@ -194,11 +194,11 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button size="lg" className="flex-1" onClick={streamActive ? handleCapture : () => nativeInputRef.current?.click()}>
-          <Camera className="h-4.5 w-4.5" />
+          <Camera className="h-6 w-6" />
           {streamActive ? t('test.capture.captureEvidence') : t('test.capture.takePhoto')}
         </Button>
         <Button size="lg" variant="outline" onClick={() => fileInputRef.current?.click()}>
-          <Upload className="h-4.5 w-4.5" />
+          <Upload className="h-6 w-6" />
           {t('test.capture.uploadImage')}
         </Button>
         <input ref={nativeInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={handleUpload} />
@@ -207,3 +207,4 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
     </div>
   )
 }
+

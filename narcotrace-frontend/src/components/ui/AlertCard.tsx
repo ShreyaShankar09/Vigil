@@ -14,13 +14,13 @@ export function AlertCard({ alert }: { alert: AlertItem }) {
   const { classes, Icon, iconColor } = sevConfig[alert.severity]
   const { t } = useI18n()
   return (
-    <div className={cn('rounded-lg border p-4', classes)}>
+    <div className={cn('rounded-2xl border p-5 shadow-card', classes)}>
       <div className="flex gap-3">
-        <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', iconColor)} />
+        <Icon className={cn('mt-0.5 h-6 w-6 shrink-0', iconColor)} />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-mist-100">{t(`alerts.${alert.title}`)}</p>
-          <p className="mt-0.5 text-sm text-mist-300">{t(alert.bodyKey, alert.bodyParams)}</p>
-          <p className="mt-1.5 text-xs text-mist-700 tabular">{formatDateTime(alert.timestamp)}</p>
+          <p className="text-lg font-semibold text-mist-100">{t(`alerts.${alert.title}`)}</p>
+          <p className="mt-1 text-base text-mist-300">{t(alert.bodyKey, alert.bodyParams)}</p>
+          <p className="mt-2 text-sm text-mist-700 tabular">{formatDateTime(alert.timestamp)}</p>
         </div>
       </div>
     </div>

@@ -156,10 +156,10 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
     <section className="space-y-3 rounded-xl border border-line-800 bg-ink-800 p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-verified-400"><CheckCircle2 className="h-4 w-4" />{t('f6.generated')}</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-verified-400"><CheckCircle2 className="h-6 w-6" />{t('f6.generated')}</p>
           <h3 className="mt-0.5 text-sm font-semibold text-mist-100">{t('f6.title')}</h3>
         </div>
-        <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${confirmed ? 'bg-verified-500/15 text-verified-400' : 'bg-caution-500/15 text-caution-400'}`}>
+        <span className={`rounded px-2 py-0.5 text-sm font-semibold ${confirmed ? 'bg-verified-500/15 text-verified-400' : 'bg-caution-500/15 text-caution-400'}`}>
           {confirmed ? t('f6.confirmed') : t('form6.draftLabel')} · {t('form6.revisionLabel', { revision: form.revision })}
         </span>
       </div>
@@ -169,11 +169,11 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
         <div id="form6-sheet" ref={sheetRef} className="mx-auto min-w-[520px] max-w-[794px] bg-white p-7 text-neutral-900">
           <div className="border-b-2 border-neutral-900 pb-2 text-center">
             <p className="text-base font-bold tracking-wide">{t('form6.documentTitle')}</p>
-            <p className="text-[10px] text-neutral-600">{t('form6.legalTemplateNote')}</p>
+            <p className="text-sm text-neutral-600">{t('form6.legalTemplateNote')}</p>
             <p className="mt-1 text-[9px] font-semibold text-red-700">{t('form6.placeholder')}</p>
-            {!confirmed && <p className="mt-1 text-[11px] font-bold text-red-700">{t('f6.draft')}</p>}
+            {!confirmed && <p className="mt-1 text-sm font-bold text-red-700">{t('f6.draft')}</p>}
           </div>
-          <table className="mt-3 w-full border-collapse text-xs">
+          <table className="mt-3 w-full border-collapse text-sm">
             <tbody>
               {rows.map(([k, v, kind, fk]) => {
                 const pending = !v
@@ -183,7 +183,7 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
                     <td className={`p-1.5 ${pending ? 'border-2 border-dashed border-amber-500 bg-amber-50 italic text-amber-800' : kind === 'auto' ? 'bg-emerald-50' : ''}`}>
                       {editing && fk ? (
                         <input value={draft[fk]} onChange={(e) => setDraft({ ...draft, [fk]: e.target.value })} placeholder={t('f6.pending')}
-                          className="w-full rounded border border-neutral-400 bg-white px-1.5 py-1 text-xs text-neutral-900" />
+                          className="w-full rounded border border-neutral-400 bg-white px-1.5 py-1 text-sm text-neutral-900" />
                       ) : pending ? t('f6.pending') : (
                         <span className={k === 'f6.evidenceId' || k === 'f6.hash' || k === 'f6.caseId' ? 'font-mono' : ''}>{v}</span>
                       )}
@@ -194,12 +194,12 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
               })}
             </tbody>
           </table>
-          <div className="mt-6 grid grid-cols-2 gap-6 text-xs">
+          <div className="mt-6 grid grid-cols-2 gap-6 text-sm">
             <div className="border-t border-neutral-500 pt-1">{t('f6.sig')} <span className="text-neutral-500">({t('f6.pending')})</span></div>
             <div className="border-t border-neutral-500 pt-1">{t('f6.witness')} <span className="text-neutral-500">({form.fields.witness || t('f6.pending')})</span></div>
           </div>
-          <p className="mt-4 text-[10px] italic text-neutral-600">{t('f6.note')}</p>
-          <p className="mt-2 text-[10px] text-neutral-500">
+          <p className="mt-4 text-sm italic text-neutral-600">{t('f6.note')}</p>
+          <p className="mt-2 text-sm text-neutral-500">
             {form.id} · {t('form6.generatedBy', { date: formatDateTime(form.generatedAt), officer: form.generatedBy })}
             {confirmed && form.confirmedAt ? ` · ${t('form6.confirmedBy', { date: formatDateTime(form.confirmedAt), officer: form.confirmedBy ?? '' })}` : ''}
           </p>
@@ -207,18 +207,18 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {!confirmed && !editing && <Button variant="outline" onClick={() => { setDraft(form.fields); setEditing(true) }}><FilePenLine className="h-4 w-4" />{t('f6.edit')}</Button>}
-        {editing && <Button variant="outline" onClick={saveEdits}><Save className="h-4 w-4" />{t('f6.saveChanges')}</Button>}
-        {!confirmed && <Button onClick={confirm} disabled={editing}><ShieldCheck className="h-4 w-4" />{t('f6.confirm')}</Button>}
-        {confirmed && state.status === 'authed' &&         <Button variant="outline" onClick={() => onForm(newForm6(record, state.user, t, form.revision + 1, form))}><Copy className="h-4 w-4" />{t('f6.revise')}</Button>}
-        <Button variant="outline" onClick={exportPdf} disabled={busy}><Download className="h-4 w-4" />{busy ? '…' : t('f6.pdf')}</Button>
-        <Button variant="outline" onClick={() => { void exportServerPdf() }} disabled={busy}><Download className="h-4 w-4" />{t('f6.serverPdf')}</Button>
-        <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" />{t('f6.print')}</Button>
+        {!confirmed && !editing && <Button variant="outline" onClick={() => { setDraft(form.fields); setEditing(true) }}><FilePenLine className="h-6 w-6" />{t('f6.edit')}</Button>}
+        {editing && <Button variant="outline" onClick={saveEdits}><Save className="h-6 w-6" />{t('f6.saveChanges')}</Button>}
+        {!confirmed && <Button onClick={confirm} disabled={editing}><ShieldCheck className="h-6 w-6" />{t('f6.confirm')}</Button>}
+        {confirmed && state.status === 'authed' &&         <Button variant="outline" onClick={() => onForm(newForm6(record, state.user, t, form.revision + 1, form))}><Copy className="h-6 w-6" />{t('f6.revise')}</Button>}
+        <Button variant="outline" onClick={exportPdf} disabled={busy}><Download className="h-6 w-6" />{busy ? '…' : t('f6.pdf')}</Button>
+        <Button variant="outline" onClick={() => { void exportServerPdf() }} disabled={busy}><Download className="h-6 w-6" />{t('f6.serverPdf')}</Button>
+        <Button variant="outline" onClick={() => window.print()}><Printer className="h-6 w-6" />{t('f6.print')}</Button>
       </div>
-      {msg && <p className="text-xs text-caution-400">{msg}</p>}
+      {msg && <p className="text-sm text-caution-400">{msg}</p>}
 
-      <details className="text-xs text-mist-500">
-        <summary className="flex cursor-pointer items-center gap-1.5"><History className="h-3.5 w-3.5" />{t('f6.history')} ({form.history.length})</summary>
+      <details className="text-sm text-mist-500">
+        <summary className="flex cursor-pointer items-center gap-1.5"><History className="h-6 w-6" />{t('f6.history')} ({form.history.length})</summary>
         <ul className="mt-1.5 space-y-1">
           {form.history.map((h, i) => <li key={i}><span className="font-mono text-mist-700">{formatDateTime(h.at)}</span> · {h.by} · {t(`form6.historyDetail.action${h.action === 'revision_created' ? 'Revision' : h.action[0]?.toUpperCase()}${h.action === 'revision_created' ? '' : h.action.slice(1)}`)} — {h.detail.startsWith('form6.historyDetail.') ? t(h.detail, h.detailParams) : h.detail}</li>)}
         </ul>
@@ -229,5 +229,7 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
 
 export function GenerateForm6Button({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
-  return <Button variant="outline" onClick={onClick}><FileText className="h-4 w-4" />{t('f6.generate')}</Button>
+  return <Button variant="outline" onClick={onClick}><FileText className="h-6 w-6" />{t('f6.generate')}</Button>
 }
+
+

@@ -75,17 +75,18 @@ export function MapPanel({ records }: { records: EvidenceRecord[] }) {
             <Link to={`/evidence/${active.id}`} className="font-mono text-sm font-medium text-mist-100 hover:text-signal-400">
               {active.id}
             </Link>
-            <button type="button" onClick={() => setActive(null)} className="text-xs text-mist-500" aria-label={t('command.closeMapDetails')}><X aria-hidden="true" /></button>
+            <button type="button" onClick={() => setActive(null)} className="text-sm text-mist-500" aria-label={t('command.closeMapDetails')}><X aria-hidden="true" /></button>
           </div>
-          <p className="mt-1 text-xs text-mist-400">{t('command.case')} <bdi dir="ltr" className="font-mono">{active.caseId}</bdi> · {active.officerName}</p>
-          <p className="text-xs text-mist-500">{formatTime(active.timestamp)} · {active.location}</p>
+          <p className="mt-1 text-sm text-mist-400">{t('command.case')} <bdi dir="ltr" className="font-mono">{active.caseId}</bdi> · {active.officerName}</p>
+          <p className="text-sm text-mist-500">{formatTime(active.timestamp)} · {active.location}</p>
         </div>
       )}
       {!records.some((record) => record.lat !== null && record.lng !== null) && (
-        <p className="pointer-events-none absolute bottom-3 left-3 rounded bg-ink-900/90 px-2 py-1 text-xs text-mist-400">
+        <p className="pointer-events-none absolute bottom-3 left-3 rounded bg-ink-900/90 px-2 py-1 text-sm text-mist-400">
           {t('evidence.locationUnavailable')}
         </p>
       )}
     </div>
   )
 }
+

@@ -21,7 +21,8 @@
     "status": {
       "online": "ଅନଲାଇନ୍",
       "offline": "ଅଫଲାଇନ୍"
-    }
+    },
+    "dismiss": "ବନ୍ଦ କରନ୍ତୁ"
   },
   "auth": {
     "login": {
@@ -343,7 +344,7 @@
       "colourReadInvalid": "Colour chart not yet verified against the kit manufacturer's chart.",
       "readWindowPrefix": "colour is only valid within",
       "readWindowSuffix": "s of adding the reagent.",
-      "screeningDisclaimer": "ଏହା AI-ସହାୟତାପ୍ରାପ୍ତ ପ୍ରାଥମିକ ସ୍କ୍ରିନିଂ ଫଳାଫଳ। ନିଶ୍ଚିତ କରିବା ପାଇଁ ପ୍ରୟୋଗଶାଳା ପରୀକ୍ଷା ସୁପାରିଶ କରାଯାଇଛି।",
+      "screeningDisclaimer": "କେବଳ ପ୍ରାଥମିକ ଫଳାଫଳ — ନିଶ୍ଚିତକରଣ ପାଇଁ ପରୀକ୍ଷାଗାର ବିଶ୍ଳେଷଣ ଆବଶ୍ୟକ।",
       "referenceCardLabel": "Reference card",
       "exposure": "Lighting / exposure",
       "lightCast": "Light colour cast",
@@ -378,7 +379,9 @@
     "pending": "Pending sync",
     "synced": "Synced",
     "uploading": "Uploading",
-    "failed": "Sync failed"
+    "failed": "Sync failed",
+    "presumptiveGroup": "ପ୍ରାଥମିକ ଗୋଷ୍ଠୀ",
+    "consistentWith": "ଏହା ସହିତ ମେଳ ଖାଏ"
   },
   "camera": {
     "captureFailed": "Photo capture failed."

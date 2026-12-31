@@ -14,18 +14,52 @@ const verdictStyle = {
 export function ResultCard({ record }: { record: EvidenceRecord }) {
   const { t } = useI18n()
   if (record.verdict === null || record.confidence === null) {
-    return <p className="rounded-md border border-caution-500/30 p-3 text-sm text-caution-400">{t('evidence.notYetAnalysed')}</p>
+    return (
+      <div className="space-y-4">
+        <p className="rounded-2xl border border-caution-500/30 p-5 text-base text-caution-400">{t('evidence.notYetAnalysed')}</p>
+        <p className="rounded-2xl bg-ink-900/50 p-4 text-base font-semibold text-mist-500">
+          {t('test.capture.screeningDisclaimer')}
+        </p>
+      </div>
+    )
   }
   const style = verdictStyle[record.verdict]
 
   return (
-    <div className={cn('rounded-xl border p-5', style.classes)}>
-      <div className="flex items-center gap-2">
-        <style.Icon className={cn('h-6 w-6', style.text)} />
-        <p className={cn('text-2xl font-bold tracking-tight', style.text)}>{t(`result.${record.verdict}Caps`)}</p>
+    <div className={cn('rounded-2xl border p-5 shadow-elevated', style.classes)}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <style.Icon className={cn('h-10 w-10', style.text)} />
+          <p className={cn('text-3xl font-bold tracking-tight', style.text)}>{t(`result.${record.verdict}Caps`)}</p>
+        </div>
+        <div
+          role="img"
+          aria-label={`${t('result.aiConfidence')}: ${formatNumber(record.confidence, 1)}%`}
+          className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-ink-900/60 text-center"
+          style={{ backgroundImage: `conic-gradient(${record.verdict === 'positive' ? '#dc2626' : record.verdict === 'negative' ? '#16a34a' : '#d97706'} ${record.confidence * 3.6}deg, #263440 0deg)` }}
+        >
+          <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-ink-900">
+            <span className="text-xl font-bold tabular text-mist-100">{formatNumber(record.confidence, 0)}%</span>
+          </div>
+        </div>
       </div>
 
-      <p className="mt-1 text-sm text-mist-300">{record.substance ?? ''}</p>
+      {record.presumptiveGroup ? (
+        <div className="mt-3 rounded-2xl border border-line-800 bg-ink-900/40 p-4">
+          <p className="text-base font-semibold text-mist-300">{t('result.presumptiveGroup')}</p>
+          <p dir="ltr" className="mt-1 text-xl font-bold text-mist-100">{record.presumptiveGroup}</p>
+          {!!record.candidates?.length && (
+            <>
+              <p className="mt-3 text-base font-semibold text-mist-300">{t('result.consistentWith')}</p>
+              <ul className="mt-1 list-inside list-disc text-lg text-mist-100">
+                {record.candidates.map((candidate) => <li key={candidate}>{candidate}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+      ) : record.substance ? (
+        <p className="mt-2 text-lg text-mist-300">{record.substance}</p>
+      ) : null}
 
       <div className="mt-4">
         <ConfidenceMeter value={record.confidence} verdict={record.verdict} />
@@ -33,8 +67,8 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
 
       {record.verdict === 'inconclusive' && record.inconclusiveReasons && (
         <div className="mt-4 rounded-md border border-caution-500/30 bg-ink-900/40 p-3">
-          <p className="text-xs font-medium text-caution-400">{t('test.capture.reasons')}</p>
-          <ul className="mt-1 list-inside list-disc text-xs text-mist-300">
+          <p className="text-base font-medium text-caution-400">{t('test.capture.reasons')}</p>
+          <ul className="mt-1 list-inside list-disc text-base text-mist-300">
             {record.inconclusiveReasons.map((r) => (
               <li key={`${r.code}-${JSON.stringify(r)}`}>{translateAnalysisNotice(r, t)}</li>
             ))}
@@ -42,7 +76,7 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
         </div>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-y-2 border-t border-line-800/70 pt-4 text-xs">
+      <dl className="mt-4 grid grid-cols-1 gap-y-3 border-t border-line-800/70 pt-4 text-base sm:grid-cols-2">
         <Row label={t('result.testKit')} value={record.testKitId} mono />
         <Row label={t('result.reactionDetected')} value={record.reactionColor ?? ''} />
         <Row label={t('result.imageQuality')} value={record.imageQuality ?? ''} />
@@ -57,7 +91,7 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
       </dl>
 
       {record.analysis && (
-        <div className="mt-4 space-y-1.5 rounded-md border border-caution-500/30 bg-ink-900/40 p-3 text-xs text-caution-400">
+        <div className="mt-4 space-y-2 rounded-2xl border border-caution-500/30 bg-ink-900/40 p-4 text-base text-caution-400">
           <p>{record.analysis.modelStatus}.</p>
           {record.analysis.warnings.map((warning, index) => (
             <p key={`${warning.code}-${index}`}>{translateAnalysisNotice(warning, t)}</p>
@@ -67,7 +101,7 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
         </div>
       )}
 
-      <p className="mt-4 rounded-md bg-ink-900/50 p-3 text-xs text-mist-500">
+      <p className="mt-4 rounded-2xl bg-ink-900/50 p-4 text-base font-semibold text-mist-500">
         {t('test.capture.screeningDisclaimer')}
       </p>
     </div>

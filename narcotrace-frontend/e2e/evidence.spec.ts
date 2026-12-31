@@ -10,15 +10,27 @@ const officer = {
 }
 
 const analysis = {
-  verdict: 'negative',
-  substance: 'No target substance detected',
-  reaction_color: 'orange_brown',
+  verdict: 'positive',
+  substance: 'd_methamphetamine',
+  reaction_color: 'deep reddish orange to dark reddish brown',
   reasons: [],
   warnings: [],
-  colour_class: 'orange_brown',
+  colour_class: 'd_methamphetamine',
+  predicted_class: 'd_methamphetamine',
+  presumptive_group: 'A5_G06',
+  candidates: ['d_methamphetamine'],
+  reagent_id: 'A5',
   confidence: 96,
-  probs: { orange_brown: 0.96 },
-  kit: { id: 'KIT-001', reagent: 'Reagent A', chart_verified: true, read_window_s: 300, note: '' },
+  probs: { d_methamphetamine: 0.96 },
+  kit: {
+    id: 'marquis',
+    reagent: 'Marquis',
+    reagent_id: 'A5',
+    classes: ['d_methamphetamine'],
+    chart_verified: false,
+    read_window_s: 60,
+    note: '',
+  },
   calibration: {
     card_found: true,
     exposure: 'ok',
@@ -29,7 +41,7 @@ const analysis = {
     bbox: [10, 10, 50, 25],
   },
   images: { raw: '', calibrated: '' },
-  model: { name: 'small_cnn', version: 'test', status: 'test' },
+  model: { name: 'mobilenetv3_small', version: 'test', model_version: 'test', status: 'synthetic' },
 }
 
 const png = Buffer.from(
@@ -89,7 +101,15 @@ async function installApi(page: Page) {
       return
     }
     if (path === '/kits') {
-      await reply(route, 200, [{ id: 'KIT-001', reagent: 'Reagent A', expected: [], chart_verified: true, read_window_s: 300 }])
+      await reply(route, 200, [{
+        id: 'marquis',
+        reagent: 'Marquis',
+        reagent_id: 'A5',
+        classes: ['d_methamphetamine'],
+        expected: ['d_methamphetamine'],
+        chart_verified: false,
+        read_window_s: 60,
+      }])
       return
     }
     if (path === '/analyze') {

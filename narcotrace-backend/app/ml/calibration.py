@@ -156,9 +156,14 @@ def calibrate(img_bgr: np.ndarray) -> Calibration:
     hit = find_card(rgb)
     if not hit:
         notes = ["Reference card not detected - place the kit card inside the guide box, fully lit, and retake."]
+        mean_rgb = np.mean(rgb.reshape(-1, 3), axis=0)
+        mean_rgb = np.maximum(mean_rgb, 1.0)
+        grey_world_gain = float(np.mean(mean_rgb)) / mean_rgb
+        balanced = np.clip(rgb.astype(np.float32) * grey_world_gain, 0, 255).astype(np.uint8)
+        balanced_bgr = cv2.cvtColor(balanced, cv2.COLOR_RGB2BGR)
         wl = float(np.mean(0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]))
         ex = "dark" if wl < 45 else ("clipped" if wl > 235 else "unknown")
-        return Calibration(False, sq, sq, exposure=ex, notes=notes)
+        return Calibration(False, balanced_bgr, sq, exposure=ex, notes=notes)
     _, x, y, g, rotation = hit
     rotated_rgb = np.rot90(rgb, rotation)
     cw, ch, pitch, inx, iny, gw = g["cw"], g["ch"], g["pitch"], g["inx"], g["iny"], g["gw"]

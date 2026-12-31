@@ -35,9 +35,7 @@ hash and constructs a deterministic Merkle tree over leaves sorted by evidence I
 5. Test restoration by independently recomputing a historical root and verifying its
    signature and off-box object receipt.
 
-**This job and off-box storage are not implemented in the current repository.** Do not treat
-database chain verification as protection against a privileged database rewrite until this
-anchor is deployed and regularly verified.
+**Implementation:** The Merkle tree calculation, Ed25519 payload signing, and verification are implemented in `app/anchor.py` and `scripts/daily_anchor.py`. In production, execute `python scripts/daily_anchor.py anchor --key <ed25519-pem>` via cron and ship the signed receipt to external access-controlled WORM storage.
 
 ## Operational requirements
 

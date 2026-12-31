@@ -7,10 +7,10 @@ import { useI18n } from '@/lib/i18n'
 export function EvidenceTable({ records }: { records: EvidenceRecord[] }) {
   const { t } = useI18n()
   return (
-    <div className="overflow-x-auto rounded-lg border border-line-800">
-      <table className="w-full min-w-[820px] text-left text-sm">
+    <div className="overflow-x-auto rounded-2xl border border-line-800 shadow-card">
+      <table className="w-full min-w-[820px] text-left text-base">
         <thead>
-          <tr className="border-b border-line-800 bg-ink-700/60 text-xs font-medium text-mist-500">
+          <tr className="border-b border-line-800 bg-ink-700/60 text-sm font-medium text-mist-500">
             <th className="px-4 py-3">{t('evidence.table.id')}</th>
             <th className="px-4 py-3">{t('evidence.table.caseId')}</th>
             <th className="px-4 py-3">{t('evidence.table.date')}</th>

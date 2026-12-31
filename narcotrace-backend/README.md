@@ -24,20 +24,42 @@ POST /sync/evidence | GET /evidence | GET /evidence/{id} | GET /evidence/{id}/im
 GET /evidence/{id}/custody | POST /evidence/{id}/custody | GET /evidence/{id}/verify |
 GET /evidence/{id}/form6.pdf | POST /admin/evidence/{id}/release | GET /dashboard/summary
 
-## /analyze pipeline (`app/ml/`)
-1. `calibration.py` - centre-crop to 224, find the kit reference card (dark frame + white/grey/red/green swatches), fit a per-channel tone curve
-   through frame/grey/white plus a ridge 3x3 colour matrix; report dE on the red/green swatches (leave-one-out, so it is an honest validation number).
-2. `classifier.py` - 96x96 calibrated image -> TFLite CNN -> one of 8 colour classes + probability.
-3. `kits.py` - kit-specific chart + policy. A colour that is not expected for that reagent is INCONCLUSIVE, never negative.
-   Inconclusive also when: no card, far too dark / blown out, partial or unreadable, or confidence < 70%.
+## Drug-specific model pipeline
+The dataset is `../data/narcotrace-drug-dataset/` with fixed `train/`, `val/`, and `test/`
+folders organised as `<reagent>/<class>/*.jpg`, plus `manifest.csv`, `kits.json`, and
+`reference_colors.csv`/`.json`. It is SYNTHETIC training and evaluation data, not real laboratory evidence.
 
-Tunable in `kits.py`: `CONF_MIN`, `REQUIRE_CARD`, chart entries. Model files + model_card.json live in `app/ml/models/`.
+```powershell
+cd narcotrace-backend
+.\.venv\Scripts\python.exe ml\train.py --epochs 12 --seed 7
+.\.venv\Scripts\python.exe ml\evaluate.py --split val
+.\.venv\Scripts\python.exe ml\export.py
+```
 
-## Retraining
-    pip install -r requirements-train.txt
-    python ml_training/prepare_cache.py DATASET CACHE train   # also val, test (~5 min for train on 1 CPU)
-    python ml_training/train.py DATASET OUT_DIR 12 230 CACHE  # resumable; repeat until it stops printing PAUSED
-Then copy the `.tflite` files into `app/ml/models/` and update `model_card.json`.
+The optional `--lab-features` experiment concatenates normalized mean Lab from the prepared
+sample crop with the image embedding. Keep its model and validation reports in separate
+directories; select using `val` and use `test` only once for the final choice.
+After selection, run `ml\evaluate.py --split test` with a new `--report-dir` once; never use
+that report to tune another setup.
+
+For the one-epoch/5%-data smoke pipeline:
+
+```powershell
+.\.venv\Scripts\python.exe ml\train.py --smoke --output-dir ..\.pipeline-smoke\models
+.\.venv\Scripts\python.exe ml\evaluate.py --split val --model-dir ..\.pipeline-smoke\models --report-dir ..\.pipeline-smoke\reports
+.\.venv\Scripts\python.exe ml\export.py --model-dir ..\.pipeline-smoke\models
+```
+
+Training writes `app/ml/models/narcotrace_drug_classifier.keras`, `labels.json`, and
+`model_card.json`. Evaluation writes synthetic held-out metrics and confusion matrices to
+`ml/reports/` by default. Export writes float16 TFLite only when its validation top-1 accuracy
+drop is under 1 percentage point, otherwise falling back to uncompressed float32; dynamic-int8
+is considered only when float16 meets that limit. Test data is never used for tuning.
+
+`app/ml/classifier.py` loads only `app/ml/models/model_card.json`, `labels.json`, and the
+TFLite artefact named by the card. `kits.py` loads the reagent taxonomy and reference groups
+from `app/ml/kits.json` and `app/ml/reference_colors.json`. All outputs are presumptive and
+must be confirmed by laboratory analysis.
 
 ## Status
 Run and tested here: login, /analyze (auth, validation, calibration, verdicts), CORS preflight, policy tests.

@@ -56,7 +56,7 @@ async function uploadFixture(page: Page, file: string, caseId: string) {
   if (await reagentButton.isVisible()) await reagentButton.click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'narcotrace-synthetic-dataset', file),
+    resolve(projectRoot, 'data/narcotrace-drug-dataset', file),
   )
 }
 
@@ -84,11 +84,11 @@ test('S2 real synthetic fixtures produce all five decision outcomes and are list
   await signInPage(page)
   await expect(page).toHaveURL(/\/dashboard$/)
   const fixtures = [
-    { file: 'test/blue/SYN0000_00.jpg', caseId: 'E2E-POSITIVE', verdict: 'POSITIVE' },
-    { file: 'test/no_reaction/SYN0000_05.jpg', caseId: 'E2E-NEGATIVE', verdict: 'NEGATIVE' },
-    { file: 'test/orange_brown/SYN0000_03.jpg', caseId: 'E2E-WRONG-COLOUR', verdict: 'INCONCLUSIVE' },
-    { file: 'test/unreadable/SYN0638_07.jpg', caseId: 'E2E-NO-CARD', verdict: 'INCONCLUSIVE' },
-    { file: 'test/unreadable/SYN0711_07.jpg', caseId: 'E2E-DARK', verdict: 'INCONCLUSIVE' },
+    { file: 'test/marquis/d_methamphetamine/MARQTE020_00.jpg', caseId: 'E2E-POSITIVE', verdict: 'POSITIVE' },
+    { file: 'test/marquis/no_reaction/MARQUE000_00.jpg', caseId: 'E2E-NEGATIVE', verdict: 'NEGATIVE' },
+    { file: 'test/marquis/aspirin/MARQUE000_00.jpg', caseId: 'E2E-WRONG-COLOUR', verdict: 'INCONCLUSIVE' },
+    { file: 'test/marquis/unreadable/MARQUE000_00.jpg', caseId: 'E2E-NO-CARD', verdict: 'INCONCLUSIVE' },
+    { file: 'test/marquis/partial/MARQUE000_00.jpg', caseId: 'E2E-DARK', verdict: 'INCONCLUSIVE' },
   ]
 
   for (const fixture of fixtures) {
@@ -115,7 +115,7 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
+    resolve(projectRoot, 'data/narcotrace-drug-dataset/test/marquis/d_methamphetamine/MARQTE020_00.jpg'),
   )
   await expect(page.getByText('Not yet analysed')).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
@@ -263,7 +263,7 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
+    resolve(projectRoot, 'data/narcotrace-drug-dataset/test/marquis/d_methamphetamine/MARQTE020_00.jpg'),
   )
   await expect(page.getByText('Not yet analysed')).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()

@@ -1,0 +1,78 @@
+{
+  "evaluation_data": "synthetic test split",
+  "test_images": 1740,
+  "group_top1_accuracy": 0.65,
+  "group_top1_support": 1380,
+  "substance_top1_accuracy": 0.517816091954023,
+  "substance_top3_accuracy": 0.7816091954022989,
+  "per_reagent_accuracy": {
+    "cobalt_thiocyanate": {
+      "top1_accuracy": 0.225,
+      "count": 200
+    },
+    "dille_koppanyi_modified": {
+      "top1_accuracy": 0.5142857142857142,
+      "count": 70
+    },
+    "duquenois_levine_modified": {
+      "top1_accuracy": 0.8666666666666667,
+      "count": 60
+    },
+    "mandelin": {
+      "top1_accuracy": 0.49333333333333335,
+      "count": 300
+    },
+    "marquis": {
+      "top1_accuracy": 0.46,
+      "count": 250
+    },
+    "nitric_acid": {
+      "top1_accuracy": 0.49375,
+      "count": 160
+    },
+    "p_dmab_ehrlich": {
+      "top1_accuracy": 0.975,
+      "count": 40
+    },
+    "ferric_chloride": {
+      "top1_accuracy": 0.7111111111111111,
+      "count": 90
+    },
+    "froehde": {
+      "top1_accuracy": 0.6894736842105263,
+      "count": 190
+    },
+    "mecke": {
+      "top1_accuracy": 0.4,
+      "count": 210
+    },
+    "zwikker": {
+      "top1_accuracy": 0.6,
+      "count": 100
+    },
+    "simons": {
+      "top1_accuracy": 0.6857142857142857,
+      "count": 70
+    }
+  },
+  "false_drug_rate_on_confounders": {
+    "rate": 0.30303030303030304,
+    "predicted_as_drug": 100,
+    "confounder_images": 330
+  },
+  "control_class_accuracy": {
+    "no_reaction": {
+      "accuracy": 0.7666666666666667,
+      "count": 120
+    },
+    "partial": {
+      "accuracy": 0.8666666666666667,
+      "count": 120
+    },
+    "unreadable": {
+      "accuracy": 0.875,
+      "count": 120
+    }
+  },
+  "test_evaluated_once": true
+}

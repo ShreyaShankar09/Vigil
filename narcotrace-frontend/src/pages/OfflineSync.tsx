@@ -1,4 +1,4 @@
-import { CloudOff, RefreshCw } from 'lucide-react'
+﻿import { CloudOff, RefreshCw } from 'lucide-react'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { StatCard } from '@/components/ui/StatCard'
@@ -34,10 +34,10 @@ export default function OfflineSync() {
       <div className="flex flex-col gap-4">
         {!online && (
           <div className="flex items-center gap-3 rounded-lg border border-caution-500/40 bg-caution-950 p-4">
-            <CloudOff className="h-5 w-5 shrink-0 text-caution-400" />
+            <CloudOff className="h-6 w-6 shrink-0 text-caution-400" />
             <div>
               <p className="text-sm font-semibold text-mist-100">{t('status.offline')}</p>
-              <p className="text-xs text-mist-300">{t('capture.offlineNotice')}</p>
+              <p className="text-sm text-mist-300">{t('capture.offlineNotice')}</p>
             </div>
           </div>
         )}
@@ -50,7 +50,7 @@ export default function OfflineSync() {
         </div>
 
         <Button size="lg" className="w-full" onClick={() => { void handleSync() }} disabled={isSyncing || pending.length === 0 && failed.length === 0}>
-          <RefreshCw className={isSyncing ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+          <RefreshCw className={isSyncing ? 'h-6 w-6 animate-spin' : 'h-6 w-6'} />
           {isSyncing ? t('sync.retrying') : t('sync.syncNow')}
         </Button>
 
@@ -62,3 +62,5 @@ export default function OfflineSync() {
     </AppShell>
   )
 }
+
+

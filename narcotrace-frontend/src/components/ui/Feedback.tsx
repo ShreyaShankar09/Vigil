@@ -1,7 +1,8 @@
-import type { LucideIcon } from 'lucide-react'
+﻿import type { LucideIcon } from 'lucide-react'
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 import { CheckCircle2, XCircle, Info, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useI18n } from '@/lib/i18n'
 
 export function EmptyState({
   icon: Icon,
@@ -15,10 +16,10 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line-700 px-6 py-14 text-center">
-      <Icon className="h-8 w-8 text-mist-700" />
-      <p className="mt-3 text-sm font-semibold text-mist-100">{title}</p>
-      <p className="mt-1 max-w-xs text-sm text-mist-500">{body}</p>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-700 px-6 py-14 text-center shadow-card">
+      <Icon className="h-12 w-12 text-mist-700" />
+      <p className="mt-4 text-xl font-semibold text-mist-100">{title}</p>
+      <p className="mt-2 max-w-sm text-base text-mist-500">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -40,6 +41,7 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
+  const { t } = useI18n()
 
   const push = useCallback((message: string, variant: ToastItem['variant'] = 'info') => {
     const id = Date.now() + Math.random()
@@ -62,20 +64,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ push }}>
       {children}
       <div className="pointer-events-none fixed bottom-20 left-1/2 z-50 flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4 md:bottom-6">
-        {toasts.map((t) => {
-          const Icon = icons[t.variant]
+        {toasts.map((item) => {
+          const Icon = icons[item.variant]
           return (
             <div
-              key={t.id}
+              key={item.id}
               className={cn(
-                'pointer-events-auto flex items-center gap-2 rounded-lg border bg-ink-700/95 px-4 py-3 text-sm text-mist-100 shadow-lg backdrop-blur animate-fade-in-up',
-                colors[t.variant]
+                'pointer-events-auto flex min-h-14 items-center gap-3 rounded-2xl border bg-ink-700/95 px-5 py-4 text-base text-mist-100 shadow-elevated backdrop-blur animate-fade-in-up',
+                colors[item.variant]
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1">{t.message}</span>
-              <button onClick={() => dismiss(t.id)} className="text-mist-700 hover:text-mist-300">
-                <X className="h-3.5 w-3.5" />
+              <Icon className="h-6 w-6 shrink-0" />
+              <span className="flex-1">{item.message}</span>
+              <button type="button" aria-label={t('common.dismiss')} onClick={() => dismiss(item.id)} className="flex h-12 w-12 items-center justify-center rounded-2xl text-mist-700 hover:bg-ink-600 hover:text-mist-300">
+                <X className="h-6 w-6" />
               </button>
             </div>
           )
@@ -90,3 +92,4 @@ export function useToast() {
   if (!ctx) throw new Error('useToast must be used within ToastProvider')
   return ctx
 }
+

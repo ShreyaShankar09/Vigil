@@ -20,8 +20,8 @@ export function VerdictBadge({ verdict, className }: { verdict: ResultVerdict; c
   const { classes, Icon } = verdictConfig[verdict]
   const { t } = useI18n()
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium', classes, className)}>
-      <Icon className="h-3.5 w-3.5" />
+    <span className={cn('inline-flex min-h-12 items-center gap-2 rounded-2xl border px-4 py-2 text-base font-bold', classes, className)}>
+      <Icon className="h-6 w-6" />
       {t(`result.${verdict}`)}
     </span>
   )
@@ -31,8 +31,8 @@ export function SyncBadge({ status, className }: { status: SyncStatus; className
   const { classes, Icon } = syncConfig[status]
   const { t } = useI18n()
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium', classes, className)}>
-      <Icon className={cn('h-3.5 w-3.5', status === 'uploading' && 'animate-spin')} />
+    <span className={cn('inline-flex min-h-12 items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-semibold', classes, className)}>
+      <Icon className={cn('h-6 w-6', status === 'uploading' && 'animate-spin')} />
       {t(`result.${status}`)}
     </span>
   )

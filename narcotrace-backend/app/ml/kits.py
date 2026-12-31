@@ -1,120 +1,155 @@
-"""Kit-specific colour charts and the decision policy.
-
-WHY THIS FILE EXISTS: the CNN only says which COLOUR it sees. What a colour means depends on WHICH REAGENT produced it,
-so the substance is looked up per kit. A colour that is not expected for that kit is never reported as "negative" -
-it is inconclusive (possible adulterant / other substance / bad reaction) and goes to the lab.
-
-Colour expectations below come from published presumptive-test references (Marquis: MDMA/MDA purple to black,
-amphetamine/methamphetamine orange to brown, opiates purple; modified Scott: cocaine blue; Duquenois-Levine: cannabis purple/violet).
-They are NOT a substitute for the manufacturer's chart of the exact kit your department buys: replace `expected` with it
-and set chart_verified=True once someone has checked."""
+"""Reagent taxonomy, presumptive groups, and conservative result policy."""
 from __future__ import annotations
 
 import json
-from datetime import date
 from pathlib import Path
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-COMMON_NOTE = "Presumptive colour tests are screening only; many compounds and adulterants react. Confirmatory laboratory testing is required."
-
-
-class KitChart(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    reagent: str = Field(min_length=1)
-    expected: dict[str, str]
-    ambiguous: dict[str, str]
-    read_window_s: int | None
-    source_citation: str = Field(min_length=1)
-    chart_verified: bool
-    verified_by: str | None
-    verified_on: date | None
-
-    @model_validator(mode="after")
-    def verified_has_auditor_and_date(self) -> "KitChart":
-        if self.chart_verified != (self.verified_by is not None and self.verified_on is not None):
-            raise ValueError("Verified charts must record both verified_by and verified_on")
-        return self
-
-
-_CHART_PATH = Path(__file__).with_name("kit_charts.json")
-
-
-def load_charts(path: Path = _CHART_PATH) -> dict[str, dict]:
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Unable to load kit chart data from {path}") from exc
-    if not isinstance(raw, dict) or not raw:
-        raise ValueError("Kit chart data must be a non-empty object")
-    charts: dict[str, dict] = {}
-    allowed_colours = {
-        "blue", "purple", "purple_black", "orange_brown", "orange_red",
-        "no_reaction", "partial", "unreadable",
-    }
-    for kit_id, values in raw.items():
-        chart = KitChart.model_validate(values)
-        if not kit_id or set(chart.expected) & set(chart.ambiguous):
-            raise ValueError(f"Invalid or overlapping chart entries for {kit_id}")
-        if not (set(chart.expected) | set(chart.ambiguous)) <= allowed_colours:
-            raise ValueError(f"Chart {kit_id} contains an unknown colour class")
-        charts[kit_id] = chart.model_dump(mode="json")
-    return charts
-
-
-KITS = load_charts()
-KIT_NOTES = {"Marquis": "Marquis cannot tell amphetamine from methamphetamine; read within 60 s of adding the reagent."}
-
-COLOUR_LABEL = {"blue": "Blue", "purple": "Purple", "purple_black": "Purple-black", "orange_brown": "Orange-brown", "orange_red": "Orange-red",
-                "no_reaction": "No colour change", "partial": "Partial reaction", "unreadable": "Unreadable"}
-
+DATA_DIR = Path(__file__).parent
+CONTROL_LABELS = {"no_reaction", "partial", "unreadable"}
 CONF_MIN = 0.70
 REQUIRE_CARD = True
+COMMON_NOTE = "Presumptive result only - confirmatory laboratory analysis is required."
 
+
+def _read_json(filename: str) -> Any:
+    path = DATA_DIR / filename
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Unable to load reagent metadata from {path}") from exc
+
+
+def load_kits() -> dict[str, dict[str, Any]]:
+    raw = _read_json("kits.json")
+    references = _read_json("reference_colors.json")
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError("kits.json must be a non-empty reagent map")
+    if not isinstance(references, list):
+        raise ValueError("reference_colors.json must contain a list")
+    reference_map: dict[tuple[str, str], dict[str, Any]] = {}
+    for entry in references:
+        if not isinstance(entry, dict):
+            raise ValueError("Reference colour entries must be objects")
+        key = (entry.get("reagent", ""), entry.get("analyte", ""))
+        if not all(key) or key in reference_map:
+            raise ValueError(f"Invalid or duplicate reference colour entry: {key}")
+        reference_map[key] = entry
+
+    kits: dict[str, dict[str, Any]] = {}
+    for reagent, values in raw.items():
+        reagent_id = values.get("reagent_id")
+        classes = values.get("classes")
+        if not isinstance(reagent_id, str) or not reagent_id:
+            raise ValueError(f"Missing reagent identifier for {reagent}")
+        if not isinstance(classes, list) or not classes or len(set(classes)) != len(classes):
+            raise ValueError(f"Invalid class list for reagent {reagent}")
+        class_details: dict[str, dict[str, Any]] = {}
+        for label in classes:
+            if label in CONTROL_LABELS:
+                class_details[label] = {
+                    "presumptive_group": None,
+                    "kind": "control_class",
+                    "colour_name": label.replace("_", " "),
+                }
+                continue
+            reference = reference_map.get((reagent, label))
+            if reference is None:
+                raise ValueError(f"No reference colour for class {reagent}/{label}")
+            group = reference.get("group")
+            kind = reference.get("kind")
+            if not isinstance(group, str) or not group or kind not in {
+                "drug_or_pharmaceutical", "confounder",
+            }:
+                raise ValueError(f"Invalid group or kind for {reagent}/{label}")
+            class_details[label] = {
+                "presumptive_group": group,
+                "kind": kind,
+                "colour_name": reference.get("colour_name", ""),
+            }
+        kits[reagent] = {
+            "reagent_id": reagent_id,
+            "reagent": reagent,
+            "classes": classes,
+            "expected": classes,
+            "chart_verified": False,
+            "read_window_s": None,
+            "class_details": class_details,
+        }
+    return kits
+
+
+KITS = load_kits()
+REAGENT_IDS = {kit["reagent_id"]: reagent for reagent, kit in KITS.items()}
+CLASS_DETAILS = {
+    (reagent, label): details
+    for reagent, kit in KITS.items()
+    for label, details in kit["class_details"].items()
+}
+GROUP_CANDIDATES: dict[tuple[str, str], list[str]] = {}
+for reagent, kit in KITS.items():
+    for label, details in kit["class_details"].items():
+        group = details["presumptive_group"]
+        if group is not None:
+            GROUP_CANDIDATES.setdefault((reagent, group), []).append(label)
 
 NOTICE_MESSAGES = {
-    "CARD_NOT_FOUND": "Reference card not detected.",
-    "EXPOSURE_DARK": "Scene is too dark.",
-    "EXPOSURE_CLIPPED": "Reference card exposure is clipped.",
-    "TEST_REGION_UNREADABLE": "Test region is unreadable.",
-    "PARTIAL_REACTION": "Reaction is partial or uneven.",
-    "LOW_CONFIDENCE": "Model confidence is below {min:.0%}.",
-    "COLOR_AMBIGUOUS": "Observed color is ambiguous for this reagent.",
-    "COLOR_NOT_EXPECTED": "Observed color is not expected for this reagent.",
-    "EXPOSURE_DIM": "Lighting is dim.",
-    "EXPOSURE_BRIGHT": "Lighting is bright; check for glare.",
-    "CALIBRATION_RESIDUAL_HIGH": "Color calibration residual is high.",
+    "CARD_NOT_FOUND": "Reference card was not detected.",
+    "EXPOSURE_DARK": "Image exposure is too dark.",
+    "EXPOSURE_CLIPPED": "Image exposure is clipped.",
+    "TEST_REGION_UNREADABLE": "The reaction image is unreadable.",
+    "PARTIAL_REACTION": "The reaction is partial.",
+    "LOW_CONFIDENCE": "Model confidence is below the required threshold.",
+    "PREDICTED_CONFOUNDER": "The predicted reaction is consistent with a non-target confounder.",
 }
 
 
-def notice_message(notice: dict) -> str:
-    template = NOTICE_MESSAGES.get(notice["code"], "Analysis notice.")
-    return template.format(**{key: value for key, value in notice.items() if key != "code"})
+def notice_message(notice: dict[str, Any]) -> str:
+    return NOTICE_MESSAGES.get(notice["code"], "Analysis notice.")
 
 
 def decide(
-    kit_id: str,
-    colour: str,
-    conf: float,
+    reagent: str,
+    label: str,
+    confidence: float,
     card_found: bool,
     exposure: str,
-    extra_reasons: list[dict] | None = None,
-) -> dict:
-    """-> {verdict, substance, reaction_color, reasons[]}. verdict in positive | negative | inconclusive."""
-    kit = KITS[kit_id]; reasons = list(extra_reasons or []); label = COLOUR_LABEL.get(colour, colour)
-    out = lambda v, s: dict(verdict=v, substance=s, reaction_color=label, reasons=reasons)
-    if REQUIRE_CARD and not card_found: reasons.append({"code": "CARD_NOT_FOUND"})
-    if exposure == "dark": reasons.append({"code": "EXPOSURE_DARK"})
-    if exposure == "clipped": reasons.append({"code": "EXPOSURE_CLIPPED"})
-    if colour == "unreadable": reasons.append({"code": "TEST_REGION_UNREADABLE"})
-    if colour == "partial": reasons.append({"code": "PARTIAL_REACTION"})
-    if conf < CONF_MIN: reasons.append({"code": "LOW_CONFIDENCE", "min": CONF_MIN})
-    if reasons: return out("inconclusive", "Undetermined")
-    if colour in kit["expected"]: return out("positive", kit["expected"][colour])
-    if colour == "no_reaction": return out("negative", "No controlled substance detected by this test")
-    if colour in kit["ambiguous"]:
-        reasons.append({"code": "COLOR_AMBIGUOUS", "color": colour, "reagent": kit["reagent"]})
+) -> dict[str, Any]:
+    if reagent not in KITS or label not in KITS[reagent]["classes"]:
+        raise ValueError(f"Unknown reagent/class pair: {reagent}/{label}")
+    details = CLASS_DETAILS[(reagent, label)]
+    reasons: list[dict[str, Any]] = []
+    if REQUIRE_CARD and not card_found:
+        reasons.append({"code": "CARD_NOT_FOUND"})
+    if exposure == "dark":
+        reasons.append({"code": "EXPOSURE_DARK"})
+    if exposure == "clipped":
+        reasons.append({"code": "EXPOSURE_CLIPPED"})
+    if label == "unreadable":
+        reasons.append({"code": "TEST_REGION_UNREADABLE"})
+    if label == "partial":
+        reasons.append({"code": "PARTIAL_REACTION"})
+    if confidence < CONF_MIN:
+        reasons.append({"code": "LOW_CONFIDENCE", "min": CONF_MIN})
+    if details["kind"] == "confounder":
+        reasons.append({"code": "PREDICTED_CONFOUNDER"})
+
+    if reasons:
+        verdict = "inconclusive"
+    elif label == "no_reaction":
+        verdict = "inconclusive"
+        reasons.append({"code": "TEST_REGION_UNREADABLE"})
     else:
-        reasons.append({"code": "COLOR_NOT_EXPECTED", "color": colour, "reagent": kit["reagent"]})
-    return out("inconclusive", "Undetermined")
+        verdict = "positive"
+    return {
+        "verdict": verdict,
+        "reasons": reasons,
+        "presumptive_group": details["presumptive_group"],
+        "candidates": (
+            GROUP_CANDIDATES.get((reagent, details["presumptive_group"]), [])
+            if details["presumptive_group"] is not None
+            else []
+        ),
+        "kind": details["kind"],
+        "reaction_color": details["colour_name"],
+    }

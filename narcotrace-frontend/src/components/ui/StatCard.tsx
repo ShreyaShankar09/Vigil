@@ -21,13 +21,13 @@ export function StatCard({
     caution: 'text-caution-400',
   }
   return (
-    <div className="rounded-lg border border-line-800 bg-ink-700/60 p-4">
+    <div className="rounded-2xl border border-line-800 bg-ink-700/60 p-5 shadow-card">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-mist-500">{label}</p>
-        {Icon && <Icon className="h-4 w-4 text-mist-700" />}
+        <p className="text-sm font-medium leading-relaxed text-mist-500">{label}</p>
+        {Icon && <Icon className="h-6 w-6 text-mist-700" />}
       </div>
-      <p className={cn('mt-2 text-2xl font-semibold tabular', toneClasses[tone])}>{value}</p>
-      {sub && <p className="mt-1 text-xs text-mist-700">{sub}</p>}
+      <p className={cn('mt-3 text-4xl font-bold tabular', toneClasses[tone])}>{value}</p>
+      {sub && <p className="mt-1 text-sm text-mist-700">{sub}</p>}
     </div>
   )
 }

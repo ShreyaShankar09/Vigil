@@ -23,7 +23,6 @@ import { cn, formatNumber } from '@/lib/utils'
 import { localizeBackendCode } from '@/lib/localize-code'
 
 type Step = 'identify' | 'capture' | 'review'
-const stepOrder: Step[] = ['identify', 'capture', 'review']
 
 export default function NewTest() {
   const { state: authState, signOut } = useAuth()
@@ -82,7 +81,6 @@ export default function NewTest() {
   }, [current, outbox])
 
   if (authState.status !== 'authed') return null
-  const stepIndex = stepOrder.indexOf(step)
 
   const runAnalysis = async (item: OutboxItem) => {
     if (!navigator.onLine || !(await apiHealthz())) {
@@ -218,26 +216,34 @@ export default function NewTest() {
 
   const record = current?.record
   const kit = kits.find((entry) => entry.id === kitId)
+  const visualSteps = [
+    t('evidence.caseId'),
+    t('test.capture.captureEvidence'),
+    t('test.capture.calibratedImage'),
+    t('test.capture.analyse'),
+    t('evidence.verifyIntegrity'),
+  ]
+  const visualStepIndex = step === 'identify' ? 0 : step === 'capture' ? 1 : 4
 
   return (
     <AppShell title={t('nav.startTest')} subtitle={<bdi dir="ltr" className="font-mono">{authState.user.officerId}</bdi>}>
       <div className="mx-auto max-w-xl">
-        <div className="mb-5 flex items-center gap-1.5" aria-label={t('test.capture.progress')}>
-          {stepOrder.map((item, index) => (
-            <div key={item} className="flex flex-1 items-center gap-1.5">
+        <div className="mb-6 grid grid-cols-5 gap-1" aria-label={t('test.capture.progress')}>
+          {visualSteps.map((item, index) => (
+            <div key={item} className="flex min-w-0 flex-col items-center text-center">
               <div className={cn(
-                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
-                index < stepIndex ? 'bg-verified-500 text-white' : index === stepIndex ? 'bg-evidence-500 text-white' : 'bg-ink-600 text-mist-700',
+                'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold',
+                index < visualStepIndex ? 'bg-verified-500 text-white' : index === visualStepIndex ? 'bg-accent-500 text-white' : 'bg-ink-600 text-mist-500',
               )}>
-                {index < stepIndex ? <Check className="h-3.5 w-3.5" /> : index + 1}
+                {index < visualStepIndex ? <Check className="h-6 w-6" /> : index + 1}
               </div>
-              {index < stepOrder.length - 1 && <div className={cn('h-0.5 flex-1', index < stepIndex ? 'bg-verified-500' : 'bg-ink-600')} />}
+              <span className={cn('mt-2 text-sm font-semibold leading-tight', index === visualStepIndex ? 'text-accent-400' : 'text-mist-500')}>{item}</span>
             </div>
           ))}
         </div>
 
         {step === 'identify' && (
-          <div className="space-y-4 rounded-xl border border-line-800 bg-ink-800 p-5">
+          <div className="space-y-5 rounded-2xl border border-line-800 bg-ink-800 p-5 shadow-card">
             <Field label={t('evidence.caseId')}>
               <input value={caseId} onChange={(event) => setCaseId(event.target.value)} className={inputClass} required />
             </Field>
@@ -250,7 +256,7 @@ export default function NewTest() {
               </select>
             </Field>
             {kitsError && <p role="alert" className="text-sm text-caution-400">{t('capture.kitsUnavailable')}</p>}
-            {kit && <p className="text-xs text-mist-500">{kit.chart_verified ? '' : t('capture.chartUnverified')}</p>}
+            {kit && <p className="text-sm text-mist-500">{kit.chart_verified ? '' : t('capture.chartUnverified')}</p>}
             {reagentAddedAt === null ? (
               <Button variant="outline" className="w-full" onClick={() => setReagentAddedAt(Date.now())}>{t('capture.reagentAdded')}</Button>
             ) : (
@@ -272,7 +278,7 @@ export default function NewTest() {
             <CameraScanner onCapture={(blob) => { void handleCaptured(blob) }} />
             {busy && <p role="status" className="text-center text-sm text-mist-400">{t('sync.healthChecking')}</p>}
             <Button variant="outline" onClick={() => setStep('identify')}>
-              <ArrowLeft className="h-4 w-4" /> {t('test.capture.back')}
+              <ArrowLeft className="h-6 w-6" /> {t('test.capture.back')}
             </Button>
           </div>
         )}
@@ -281,23 +287,23 @@ export default function NewTest() {
           <div className="space-y-4">
             <div className="rounded-lg border border-line-800 bg-ink-800 p-4">
               <p dir="ltr" className="font-mono text-sm text-mist-100">{record.id}</p>
-              <p dir="ltr" className="mt-1 break-all font-mono text-xs text-mist-400">{t('capture.hash')}: {record.sha256}</p>
-              <p className="mt-2 flex items-center gap-1 text-xs text-mist-400">
-                <MapPin className="h-3.5 w-3.5" />
+              <p dir="ltr" className="mt-1 break-all font-mono text-sm text-mist-400">{t('capture.hash')}: {record.sha256}</p>
+              <p className="mt-2 flex items-center gap-1 text-sm text-mist-400">
+                <MapPin className="h-6 w-6" />
                 {record.gpsVerified
                   ? <><bdi dir="ltr" className="font-mono">{record.location}</bdi> · {t('capture.gpsAccuracy', { metres: formatNumber(record.gpsAccuracyM ?? 0) })}</>
                   : t('evidence.locationUnavailable')}
               </p>
               {record.analysisStatus === 'awaiting_analysis' && (
                 <p className="mt-3 flex items-center gap-2 text-sm text-caution-400">
-                  {!online && <WifiOff className="h-4 w-4" />}
+                  {!online && <WifiOff className="h-6 w-6" />}
                   {t('evidence.notYetAnalysed')} — {t('sync.waitingAnalysis')}
                 </p>
               )}
               {record.analysisStatus === 'failed' && errorCode && (
                 <p role="alert" className="mt-3 text-sm text-caution-400">{localizeBackendCode(errorCode, t)}</p>
               )}
-              {notice && <p className="mt-3 text-xs text-caution-400">{notice}</p>}
+              {notice && <p className="mt-3 text-sm text-caution-400">{notice}</p>}
               {errorCode && record.analysisStatus !== 'failed' && <p role="alert" className="mt-3 text-sm text-caution-400">{localizeBackendCode(errorCode, t)}</p>}
               {record.analysisStatus === 'awaiting_analysis' && online && (
                 <Button className="mt-3" onClick={() => { void runAnalysis(current) }} disabled={busy}>
@@ -340,7 +346,7 @@ export default function NewTest() {
               </Button>
             </div>
             {record.inconclusiveReasons?.length ? (
-              <ul className="list-inside list-disc text-xs text-caution-400">
+              <ul className="list-inside list-disc text-sm text-caution-400">
                 {record.inconclusiveReasons.map((reason, index) => (
                   <li key={`${reason.code}-${index}`}>{translateAnalysisNotice(reason, t)}</li>
                 ))}
@@ -353,13 +359,15 @@ export default function NewTest() {
   )
 }
 
-const inputClass = 'w-full rounded-md border border-line-700 bg-ink-900 px-3 py-2.5 text-sm text-mist-100 outline-none focus:border-signal-500'
+const inputClass = 'w-full h-12 rounded-2xl border border-line-700 bg-ink-900 px-4 py-3 text-base text-mist-100 outline-none focus:border-signal-500'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-mist-500">{label}</span>
+      <span className="mb-2 block text-base font-semibold text-mist-500">{label}</span>
       {children}
     </label>
   )
 }
+
+

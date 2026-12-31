@@ -1,77 +1,156 @@
 {
- "name": "narcotrace-cnn",
- "version": "0.2-synthetic-baseline",
- "status": "SYNTHETIC BASELINE - not validated on real lab photos",
- "classes": [
-  "blue",
-  "no_reaction",
-  "orange_brown",
-  "orange_red",
-  "partial",
-  "purple",
-  "purple_black",
-  "unreadable"
- ],
- "input": [
-  1,
-  96,
-  96,
-  3
- ],
- "input_range": "float32 RGB 0..255 of the CALIBRATED 96x96 image (normalisation is inside the model)",
- "trained_on": "synthetic only, calibrated with the reference-card pipeline (app/ml/calibration.py)",
- "test_accuracy_synthetic": 0.885,
- "test_accuracy_synthetic_card_found": 0.925,
- "test_accuracy_synthetic_raw_uncalibrated_baseline": 0.854,
- "policy_eval_synthetic": {
-  "coverage": 0.353,
-  "correct_when_definite": 0.975
- },
- "per_class": {
-  "blue": {
-   "precision": 0.936,
-   "recall": 0.941,
-   "f1-score": 0.939
+  "name": "NarcoTrace drug reaction classifier",
+  "model_version": "narcotrace-drug-mobilenetv3-small-lab-20261231",
+  "architecture": "MobileNetV3-Small + mean Lab + reagent embedding + reagent-masked logits",
+  "status": "SYNTHETIC DATA ONLY - not validated on real laboratory photos",
+  "dataset_version": "v2",
+  "dataset_manifest_sha256": "8744220d60190957241968e068aca6cb25f2a9da020d36b2167099b1ee28ec40",
+  "date": "2026-12-31",
+  "seed": 7,
+  "input": [
+    null,
+    224,
+    224,
+    3
+  ],
+  "reagent_input": [
+    null
+  ],
+  "lab_input": [
+    null,
+    3
+  ],
+  "output_size": 174,
+  "class_count_by_reagent": {
+    "cobalt_thiocyanate": 20,
+    "dille_koppanyi_modified": 7,
+    "duquenois_levine_modified": 6,
+    "mandelin": 30,
+    "marquis": 25,
+    "nitric_acid": 16,
+    "p_dmab_ehrlich": 4,
+    "ferric_chloride": 9,
+    "froehde": 19,
+    "mecke": 21,
+    "zwikker": 10,
+    "simons": 7
   },
-  "no_reaction": {
-   "precision": 0.923,
-   "recall": 0.963,
-   "f1-score": 0.942
+  "training": {
+    "epochs_budget": 20,
+    "train_fraction": 1.0,
+    "train_images": 7656,
+    "validation_images": 1740,
+    "split_sessions_verified": true,
+    "hue_augmentation": false,
+    "augmentation": "small brightness/contrast/white-balance jitter, blur, and sensor noise",
+    "early_stopping_patience": 4,
+    "unfrozen_backbone_layers": 20,
+    "cosine_learning_rate_decay": false,
+    "label_smoothing": 0.0,
+    "mean_lab_features": true
   },
-  "orange_brown": {
-   "precision": 0.773,
-   "recall": 0.802,
-   "f1-score": 0.787
+  "metrics": {
+    "evaluation_data": "synthetic test split",
+    "evaluation_images": 1740,
+    "test_images": 1740,
+    "group_top1_accuracy": 0.6463768115942029,
+    "group_top1_support": 1380,
+    "substance_top1_accuracy": 0.5114942528735632,
+    "substance_top3_accuracy": 0.7839080459770115,
+    "per_reagent_accuracy": {
+      "cobalt_thiocyanate": {
+        "top1_accuracy": 0.205,
+        "count": 200
+      },
+      "dille_koppanyi_modified": {
+        "top1_accuracy": 0.5571428571428572,
+        "count": 70
+      },
+      "duquenois_levine_modified": {
+        "top1_accuracy": 0.8666666666666667,
+        "count": 60
+      },
+      "mandelin": {
+        "top1_accuracy": 0.4633333333333333,
+        "count": 300
+      },
+      "marquis": {
+        "top1_accuracy": 0.464,
+        "count": 250
+      },
+      "nitric_acid": {
+        "top1_accuracy": 0.4,
+        "count": 160
+      },
+      "p_dmab_ehrlich": {
+        "top1_accuracy": 0.95,
+        "count": 40
+      },
+      "ferric_chloride": {
+        "top1_accuracy": 0.6555555555555556,
+        "count": 90
+      },
+      "froehde": {
+        "top1_accuracy": 0.7684210526315789,
+        "count": 190
+      },
+      "mecke": {
+        "top1_accuracy": 0.42857142857142855,
+        "count": 210
+      },
+      "zwikker": {
+        "top1_accuracy": 0.59,
+        "count": 100
+      },
+      "simons": {
+        "top1_accuracy": 0.6714285714285714,
+        "count": 70
+      }
+    },
+    "false_drug_rate_on_confounders": {
+      "rate": 0.3,
+      "predicted_as_drug": 99,
+      "confounder_images": 330
+    },
+    "group_false_drug_rate_on_confounders": {
+      "rate": 0.2636363636363636,
+      "predicted_group_has_no_confounder": 87,
+      "confounder_images": 330
+    },
+    "control_class_accuracy": {
+      "no_reaction": {
+        "accuracy": 0.8,
+        "count": 120
+      },
+      "partial": {
+        "accuracy": 0.8083333333333333,
+        "count": 120
+      },
+      "unreadable": {
+        "accuracy": 0.85,
+        "count": 120
+      }
+    },
+    "test_evaluated_once": true
   },
-  "orange_red": {
-   "precision": 0.825,
-   "recall": 0.807,
-   "f1-score": 0.816
+  "artifacts": {
+    "keras": "narcotrace_drug_classifier.keras",
+    "labels": "labels.json",
+    "tflite_float16": "narcotrace_drug_classifier_fp16.tflite"
   },
-  "partial": {
-   "precision": 0.948,
-   "recall": 0.877,
-   "f1-score": 0.911
-  },
-  "purple": {
-   "precision": 0.913,
-   "recall": 0.957,
-   "f1-score": 0.935
-  },
-  "purple_black": {
-   "precision": 0.918,
-   "recall": 0.957,
-   "f1-score": 0.937
-  },
-  "unreadable": {
-   "precision": 0.843,
-   "recall": 0.775,
-   "f1-score": 0.808
+  "limitations": [
+    "All training and evaluation images are synthetic.",
+    "The model is a presumptive screening aid and cannot identify or confirm a substance.",
+    "Real-kit laboratory validation is required before operational use."
+  ],
+  "evaluation_report": "C:\\Users\\shreya\\Downloads\\narcotrace-full-project-v2\\archive\\run4_lab_features\\reports\\final_test\\metrics.json",
+  "quantization_validation": {
+    "validation_split": "synthetic val",
+    "float32_substance_top1_accuracy": 0.5298850574712644,
+    "float16_substance_top1_accuracy": 0.5310344827586206,
+    "float16_drop": -0.0011494252873562871,
+    "int8_dynamic_substance_top1_accuracy": 0.496551724137931,
+    "int8_dynamic_drop": 0.033333333333333326,
+    "int8_dynamic_exported": false
   }
- },
- "limitations": [
-  "Trained only on synthetic images with invented colour centres",
-  "Colour-time evolution, adulterants and real reagent chemistry are not modelled",
-  "Reports colour only; substance comes from the kit chart (kits.py), which must be verified against the manufacturer chart"
- ]
 }

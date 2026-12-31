@@ -41,9 +41,9 @@ export function CalibrationPanel({ analysis, loading, error, onRetry }: {
   if (error || !analysis) {
     return (
       <div className="space-y-3 rounded-xl border border-evidence-500/40 bg-evidence-950 p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-evidence-400"><XCircle className="h-4 w-4" /> {t('test.capture.analysisFailed')}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-evidence-400"><XCircle className="h-6 w-6" /> {t('test.capture.analysisFailed')}</p>
         <p className="text-sm text-mist-300">{error ? localizeBackendCode(error, t) : t('test.capture.analysisNoResult')}</p>
-        <Button variant="outline" onClick={onRetry}><RefreshCw className="h-4 w-4" /> {t('test.capture.analysisRetry')}</Button>
+        <Button variant="outline" onClick={onRetry}><RefreshCw className="h-6 w-6" /> {t('test.capture.analysisRetry')}</Button>
       </div>
     )
   }
@@ -81,13 +81,13 @@ export function CalibrationPanel({ analysis, loading, error, onRetry }: {
               />
             )}
           </div>
-          <p className="mt-1.5 text-center text-xs font-medium text-mist-500">{t('test.capture.rawCardOutlined')}</p>
+          <p className="mt-1.5 text-center text-sm font-medium text-mist-500">{t('test.capture.rawCardOutlined')}</p>
         </div>
         <div>
           <div className="aspect-square overflow-hidden rounded-lg border border-line-700 bg-ink-950">
             <img src={analysis.images.calibrated} alt={t('test.capture.calibratedImage')} className="h-full w-full object-cover" />
           </div>
-          <p className="mt-1.5 text-center text-xs font-medium text-mist-500">{c.card_found ? t('test.capture.calibratedImage') : t('test.capture.notCalibratedImage')}</p>
+          <p className="mt-1.5 text-center text-sm font-medium text-mist-500">{c.card_found ? t('test.capture.calibratedImage') : t('test.capture.notCalibratedImage')}</p>
         </div>
       </div>
 
@@ -100,27 +100,29 @@ export function CalibrationPanel({ analysis, loading, error, onRetry }: {
               <div key={r.label} className="flex items-center justify-between py-2 text-sm">
                 <span className="text-mist-500">{r.label}</span>
                 <span className={cn('flex items-center gap-1.5 font-medium', st.text)}>
-                  <st.Icon className="h-3.5 w-3.5" />
+                  <st.Icon className="h-6 w-6" />
                   {r.value}
                 </span>
               </div>
             )
           })}
         </div>
-        <p className="mt-2 text-[11px] text-mist-700">{t('test.capture.calibrationExplanation')}</p>
+        <p className="mt-2 text-sm text-mist-700">{t('test.capture.calibrationExplanation')}</p>
       </div>
 
       <div className="rounded-lg border border-line-800 bg-ink-700/50 p-4 text-sm">
         <p className="font-semibold text-mist-100">{t('test.capture.colourRead')} <span className="text-signal-400">{analysis.reaction_color}</span> <span className="font-normal text-mist-500">({t('test.capture.confidenceReagent', { confidence: formatNumber(analysis.confidence, 1), reagent: analysis.kit.reagent })})</span></p>
         {analysis.reasons.length > 0 && (
-          <ul className="mt-2 list-inside list-disc text-xs text-caution-400">{analysis.reasons.map((notice, index) => <li key={`${notice.code}-${index}`}>{translateAnalysisNotice(notice, t)}</li>)}</ul>
+          <ul className="mt-2 list-inside list-disc text-sm text-caution-400">{analysis.reasons.map((notice, index) => <li key={`${notice.code}-${index}`}>{translateAnalysisNotice(notice, t)}</li>)}</ul>
         )}
         {analysis.warnings.length > 0 && (
-          <ul className="mt-2 list-inside list-disc text-xs text-mist-500">{analysis.warnings.map((notice, index) => <li key={`${notice.code}-${index}`}>{translateAnalysisNotice(notice, t)}</li>)}</ul>
+          <ul className="mt-2 list-inside list-disc text-sm text-mist-500">{analysis.warnings.map((notice, index) => <li key={`${notice.code}-${index}`}>{translateAnalysisNotice(notice, t)}</li>)}</ul>
         )}
       </div>
 
-      <p className="rounded-md border border-caution-500/30 bg-ink-900/40 p-3 text-xs text-caution-400">{analysis.model.status} ({analysis.model.name} {analysis.model.version}).</p>
+      <p className="rounded-md border border-caution-500/30 bg-ink-900/40 p-3 text-sm text-caution-400">{analysis.model.status} ({analysis.model.name} {analysis.model.version}).</p>
     </div>
   )
 }
+
+
