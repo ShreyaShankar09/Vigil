@@ -43,7 +43,6 @@ def jpeg_bytes() -> bytes:
     return output.getvalue()
 
 
-@pytest.mark.parametrize("authorization", [None, "Bearer", "Basic abc", "Bearer one two"])
 @pytest.mark.parametrize("officer_id", ["SHORT12", "TOOLONG99", "ABC-1234", "ABC 1234", "ÄBC12345"])
 def test_login_rejects_officer_ids_outside_eight_ascii_alphanumeric_characters(api_client, officer_id):
     client, _ = api_client
@@ -72,6 +71,7 @@ def test_registration_rejects_officer_ids_outside_eight_ascii_alphanumeric_chara
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("authorization", [None, "Bearer", "Basic abc", "Bearer one two"])
 def test_missing_or_malformed_authorization_returns_401(api_client, authorization):
     client, _ = api_client
     headers = {} if authorization is None else {"Authorization": authorization}
