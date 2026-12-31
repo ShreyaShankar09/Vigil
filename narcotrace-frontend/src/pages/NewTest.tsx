@@ -206,7 +206,7 @@ export default function NewTest() {
       setAnalysisDetails(null)
       setStep('review')
       if (!gps.gpsVerified) setNotice(t('capture.gpsUnavailable'))
-      await runAnalysis(item)
+      if (navigator.onLine) await runAnalysis(item)
     } catch {
       setErrorCode('CAPTURE_FAILED')
     } finally {

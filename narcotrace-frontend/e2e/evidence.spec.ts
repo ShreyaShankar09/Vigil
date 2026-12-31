@@ -203,7 +203,7 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
     buffer: png,
   })
   await expect(page.getByText('Not yet analysed')).toBeVisible()
-  await expect(page.getByText('Location unavailable')).toBeVisible()
+  await expect(page.getByText('Location unavailable', { exact: true })).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
   expect(evidenceId).toBeTruthy()
   await page.getByRole('link', { name: 'Sync' }).click()

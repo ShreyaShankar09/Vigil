@@ -190,7 +190,7 @@ def main() -> None:
             if args.lab_features
             else "MobileNetV3-Small + reagent embedding + reagent-masked logits"
         ),
-        "status": "SYNTHETIC DATA ONLY - not validated on real laboratory photos",
+        "status": "SYNTHETIC BASELINE - not validated on real laboratory photos",
         "dataset_version": dataset_version(dataset_dir),
         "dataset_manifest_sha256": manifest_hash,
         "date": datetime.now(timezone.utc).date().isoformat(),

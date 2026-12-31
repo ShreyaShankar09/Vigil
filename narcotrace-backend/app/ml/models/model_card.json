@@ -2,7 +2,7 @@
   "name": "NarcoTrace drug reaction classifier",
   "model_version": "narcotrace-drug-mobilenetv3-small-lab-20261231",
   "architecture": "MobileNetV3-Small + mean Lab + reagent embedding + reagent-masked logits",
-  "status": "SYNTHETIC DATA ONLY - not validated on real laboratory photos",
+  "status": "SYNTHETIC BASELINE - not validated on real laboratory photos",
   "dataset_version": "v2",
   "dataset_manifest_sha256": "8744220d60190957241968e068aca6cb25f2a9da020d36b2167099b1ee28ec40",
   "date": "2026-12-31",
