@@ -551,6 +551,22 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/kits": {
       "get": {
         "summary": "List Kits",
@@ -598,7 +614,7 @@
     "/analyze": {
       "post": {
         "summary": "Analyze",
-        "description": "Stateless: photo -> reference-card calibration -> colour CNN -> kit-specific verdict. Nothing is stored here;\nthe officer's device keeps the image and sends it with /sync/evidence once the evidence record is sealed.",
+        "description": "Stateless: photo -> reference-card calibration -> reagent-conditioned classifier. Nothing is stored here;\nthe officer's device keeps the image and sends it with /sync/evidence once the evidence record is sealed.",
         "operationId": "analyze_analyze_post",
         "parameters": [
           {

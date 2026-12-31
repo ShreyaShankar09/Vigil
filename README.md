@@ -112,6 +112,8 @@ repository workflow cannot change that setting.
 - Background Sync delivery requires a live authenticated app window; when the app is closed,
   the outbox resumes when the officer opens the app.
 
-Set `ENV=prod`, `JWT_SECRET` (at least 32 characters), and `DATA_KEY_HEX` (64 hexadecimal
-characters) before starting a production backend. The backend refuses to start when either
-secret is missing or invalid. Never reuse development credentials in production.
+Set `ENVIRONMENT=production`, `DATABASE_URL`, `CORS_ORIGINS`, `JWT_SECRET` (at least 32
+characters), and `DATA_KEY_HEX` (64 hexadecimal characters) before starting a production
+backend. The backend also accepts the legacy `ENV=prod` setting. It refuses to start when
+either secret is missing or invalid. Never reuse development credentials in production.
+See [DEPLOY.md](DEPLOY.md) for Render and Vercel deployment steps.

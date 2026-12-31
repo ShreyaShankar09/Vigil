@@ -38,12 +38,23 @@ def load_kits() -> dict[str, dict[str, Any]]:
 
     kits: dict[str, dict[str, Any]] = {}
     for reagent, values in raw.items():
+        if not isinstance(values, dict):
+            raise ValueError(f"Invalid reagent entry for {reagent}")
         reagent_id = values.get("reagent_id")
         classes = values.get("classes")
+        chart_verified = values.get("chart_verified", False)
+        verified_by = values.get("verified_by")
+        verified_on = values.get("verified_on")
         if not isinstance(reagent_id, str) or not reagent_id:
             raise ValueError(f"Missing reagent identifier for {reagent}")
         if not isinstance(classes, list) or not classes or len(set(classes)) != len(classes):
             raise ValueError(f"Invalid class list for reagent {reagent}")
+        if not isinstance(chart_verified, bool):
+            raise ValueError(f"Invalid chart verification status for {reagent}")
+        if verified_by is not None and not isinstance(verified_by, str):
+            raise ValueError(f"Invalid chart verifier for {reagent}")
+        if verified_on is not None and not isinstance(verified_on, str):
+            raise ValueError(f"Invalid chart verification date for {reagent}")
         class_details: dict[str, dict[str, Any]] = {}
         for label in classes:
             if label in CONTROL_LABELS:
@@ -72,7 +83,9 @@ def load_kits() -> dict[str, dict[str, Any]]:
             "reagent": reagent,
             "classes": classes,
             "expected": classes,
-            "chart_verified": False,
+            "chart_verified": chart_verified,
+            "verified_by": verified_by,
+            "verified_on": verified_on,
             "read_window_s": None,
             "class_details": class_details,
         }

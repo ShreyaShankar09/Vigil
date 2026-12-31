@@ -3,7 +3,7 @@ import secrets
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
@@ -14,14 +14,28 @@ class Settings(BaseSettings):
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
+        populate_by_name=True,
     )
 
-    env: Literal["dev", "prod"] = "dev"
+    env: Literal["dev", "prod"] = Field(
+        default="dev",
+        validation_alias=AliasChoices("ENVIRONMENT", "ENV"),
+    )
     database_url: str = "sqlite:///./narcotrace-dev.db"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     strip_exif_gps: bool = False
     jwt_secret: SecretStr | None = None
     data_key_hex: str | None = None
+
+    @field_validator("env", mode="before")
+    @classmethod
+    def normalize_environment(cls, value: str) -> str:
+        environment = value.strip().casefold()
+        if environment in {"dev", "development"}:
+            return "dev"
+        if environment in {"prod", "production"}:
+            return "prod"
+        raise ValueError("ENVIRONMENT must be development or production")
 
     @field_validator("jwt_secret", mode="before")
     @classmethod
@@ -59,7 +73,7 @@ class Settings(BaseSettings):
                 if value is None
             ]
             if missing:
-                raise ValueError(f"{', '.join(missing)} must be set when ENV=prod")
+                raise ValueError(f"{', '.join(missing)} must be set when ENVIRONMENT=production")
         return self
 
 

@@ -4,7 +4,8 @@ The root [Quick start](../README.md#quick-start) runs the app with Docker Compos
 development, install `requirements.txt` and run `uvicorn app.main:app --reload` from this
 directory, then run `python -m app.seed --admin` to interactively create the first zonal
 administrator. Development secrets are generated and saved to `.env` on first startup;
-production requires a 32-character `JWT_SECRET` and a 64-character hexadecimal `DATA_KEY_HEX`.
+production requires `ENVIRONMENT=production`, `DATABASE_URL`, comma-separated `CORS_ORIGINS`,
+a 32-character `JWT_SECRET`, and a 64-character hexadecimal `DATA_KEY_HEX`.
 
 Access tokens expire after 15 minutes. Login also sets a rotating, eight-hour refresh cookie
 (`HttpOnly`, `SameSite=Strict`). Authenticated endpoints require `Authorization: Bearer <token>`;
@@ -65,3 +66,10 @@ must be confirmed by laboratory analysis.
 Run and tested here: login, /analyze (auth, validation, calibration, verdicts), CORS preflight, policy tests.
 Not yet connected to the app: /sync/evidence, custody, Form 6, dashboard (custody + AES-GCM were unit-tested earlier). Form 6 wording is a placeholder, not the official NDPS text.
 Security: default JWT secret and all-zero AES key are for local dev only.
+
+### Pillow advisory exception
+CI temporarily ignores only `CVE-2026-137940`: no fixed Pillow release is available. The
+application accepts JPEG, PNG, and WebP uploads (not TIFF), does not call Pillow's vulnerable
+`ImageMath` operations, and does not pass uploaded images to PDF generation. This is a scoped
+scanner exception, not a claim that Pillow is patched. Reassess the exception when Pillow
+publishes a fix, then remove the `pip-audit` and Trivy ignores.

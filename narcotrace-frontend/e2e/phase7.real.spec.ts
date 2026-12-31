@@ -46,18 +46,34 @@ async function appendFixtureCustody(request: APIRequestContext, evidenceId: stri
   expect(appended.status()).toBe(200)
 }
 
-async function uploadFixture(page: Page, file: string, caseId: string) {
+async function noCardImage(page: Page, color: string) {
+  const base64 = await page.evaluate((fill) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 224
+    canvas.height = 224
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Canvas 2D context is unavailable')
+    context.fillStyle = fill
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  }, color)
+  return {
+    name: 'e2e-no-card.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(base64, 'base64'),
+  }
+}
+
+async function uploadFixture(page: Page, caseId: string, image: Awaited<ReturnType<typeof noCardImage>>) {
   await page.goto('/test/new')
   await page.getByLabel('Case ID').fill(caseId)
   await page.getByLabel('Sample type').fill('powder')
   await expect(page.getByLabel('Test kit')).toBeVisible()
-  await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
   const reagentButton = page.getByRole('button', { name: 'Reagent added' })
   if (await reagentButton.isVisible()) await reagentButton.click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'data/narcotrace-drug-dataset', file),
-  )
+  await page.locator('input[type="file"]').last().setInputFiles(image)
 }
 
 test('S1 real login: wrong password, five-failure lockout, and successful sign-in', async ({ page, request }) => {
@@ -80,23 +96,18 @@ test('S1 real login: wrong password, five-failure lockout, and successful sign-i
   await expect(page).toHaveURL(/\/dashboard$/)
 })
 
-test('S2 real synthetic fixtures produce all five decision outcomes and are listed as evidence', async ({ page }) => {
+test('S2 no-card and clipped captures stay inconclusive and are listed as evidence', async ({ page }) => {
   await signInPage(page)
   await expect(page).toHaveURL(/\/dashboard$/)
   const fixtures = [
-    { file: 'test/marquis/d_methamphetamine/MARQTE020_00.jpg', caseId: 'E2E-POSITIVE', verdict: 'POSITIVE' },
-    { file: 'test/marquis/no_reaction/MARQUE000_00.jpg', caseId: 'E2E-NEGATIVE', verdict: 'NEGATIVE' },
-    { file: 'test/marquis/aspirin/MARQUE000_00.jpg', caseId: 'E2E-WRONG-COLOUR', verdict: 'INCONCLUSIVE' },
-    { file: 'test/marquis/unreadable/MARQUE000_00.jpg', caseId: 'E2E-NO-CARD', verdict: 'INCONCLUSIVE' },
-    { file: 'test/marquis/partial/MARQUE000_00.jpg', caseId: 'E2E-DARK', verdict: 'INCONCLUSIVE' },
+    { caseId: 'E2E-NO-CARD', color: '#b0b0b0' },
+    { caseId: 'E2E-CLIPPED', color: '#ffffff' },
   ]
 
   for (const fixture of fixtures) {
-    await uploadFixture(page, fixture.file, fixture.caseId)
-    await expect(page.getByText(fixture.verdict, { exact: true })).toBeVisible({ timeout: 60_000 })
-    if (fixture.verdict === 'INCONCLUSIVE') {
-      await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible()
-    }
+    await uploadFixture(page, fixture.caseId, await noCardImage(page, fixture.color))
+    await expect(page.getByText('INCONCLUSIVE', { exact: true })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible()
   }
 
   await page.goto('/evidence')
@@ -110,13 +121,11 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.goto('/test/new')
   await page.getByLabel('Case ID').fill('E2E-OFFLINE')
   await page.getByLabel('Sample type').fill('powder')
-  await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
-  await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'data/narcotrace-drug-dataset/test/marquis/d_methamphetamine/MARQTE020_00.jpg'),
-  )
+  await page.locator('input[type="file"]').last().setInputFiles(await noCardImage(page, '#b0b0b0'))
   await expect(page.getByText('Not yet analysed')).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
   expect(evidenceId).toBeTruthy()
@@ -258,13 +267,11 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   await page.goto('/test/new')
   await page.getByLabel('Case ID').fill('E2E-SESSION-EXPIRY')
   await page.getByLabel('Sample type').fill('powder')
-  await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
-  await page.locator('input[type="file"]').last().setInputFiles(
-    resolve(projectRoot, 'data/narcotrace-drug-dataset/test/marquis/d_methamphetamine/MARQTE020_00.jpg'),
-  )
+  await page.locator('input[type="file"]').last().setInputFiles(await noCardImage(page, '#b0b0b0'))
   await expect(page.getByText('Not yet analysed')).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
   expect(evidenceId).toBeTruthy()

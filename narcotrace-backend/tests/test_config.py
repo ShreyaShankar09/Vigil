@@ -34,12 +34,25 @@ def test_generated_data_key_encrypts_and_decrypts():
 
 
 def test_production_requires_both_secrets(monkeypatch):
-    monkeypatch.setenv("ENV", "prod")
+    monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.delenv("JWT_SECRET", raising=False)
     monkeypatch.delenv("DATA_KEY_HEX", raising=False)
 
     with pytest.raises(ValidationError, match="JWT_SECRET.*DATA_KEY_HEX"):
         Settings(_env_file=None)
+
+
+def test_environment_name_accepts_production_and_legacy_values():
+    production = Settings(
+        _env_file=None,
+        ENVIRONMENT="production",
+        JWT_SECRET="x" * 32,
+        DATA_KEY_HEX="0" * 64,
+    )
+    legacy = Settings(_env_file=None, ENV="dev")
+
+    assert production.env == "prod"
+    assert legacy.env == "dev"
 
 
 def test_gps_stripping_is_disabled_by_default():

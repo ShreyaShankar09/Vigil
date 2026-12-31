@@ -365,7 +365,7 @@ def test_only_field_officers_can_analyze(api_client, monkeypatch, role, expected
     response = client.post(
         "/analyze",
         headers={"Authorization": f"Bearer {security.make_access_token(officer_id)}"},
-        data={"kit_id": "KIT-COC-04"},
+        data={"kit_id": "cobalt_thiocyanate"},
         files={"file": ("sample.jpg", _image(), "image/jpeg")},
     )
 

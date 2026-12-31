@@ -610,6 +610,7 @@ def model_info(user: Officer = Depends(get_current_user)):
     return classifier.model_info()
 
 
+@app.get("/health")
 @app.get("/healthz")
 def healthz():
     return {"status": "ok"}

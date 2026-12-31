@@ -1,0 +1,2 @@
+# Temporary exact-CVE exception: no fixed Pillow release; accepted scope and reassessment are documented in the backend README.
+CVE-2026-137940

@@ -1,59 +1,49 @@
 import json
-from pathlib import Path
-from unittest.mock import patch
+from datetime import date
 
 import pytest
 
-from app.ml.kits import KITS, decide, load_charts
 from app.ml import verify_chart
+from app.ml.kits import KITS, load_kits
 
 
-def test_kit_charts_loaded_correctly():
-    load_charts()
-    assert len(KITS) >= 5
-    for kit_id, kit in KITS.items():
-        assert "reagent" in kit
-        assert "expected" in kit
-        assert "source_citation" in kit
-        assert len(kit["expected"]) > 0
-        assert "UNODC" in kit["source_citation"] or "NIJ" in kit["source_citation"]
+def test_reagent_taxonomy_uses_reference_colors_and_stays_unverified():
+    loaded = load_kits()
+
+    assert loaded.keys() == KITS.keys()
+    assert loaded["cobalt_thiocyanate"]["classes"] == KITS["cobalt_thiocyanate"]["classes"]
+    assert loaded["cobalt_thiocyanate"]["class_details"]["cocaine"]["kind"] == "drug_or_pharmaceutical"
+    assert loaded["duquenois_levine_modified"]["class_details"]["nutmeg_extract"]["kind"] == "confounder"
+    assert all(not kit["chart_verified"] for kit in loaded.values())
 
 
-def test_verify_chart_workflow(tmp_path, monkeypatch):
-    test_charts = {
-        "KIT-TEST-01": {
-            "reagent": "Test Reagent",
-            "expected": {"blue": "Test Substance"},
-            "ambiguous": {},
-            "read_window_s": 60,
-            "source_citation": "Standard citation",
-            "chart_verified": False,
-            "verified_by": None,
-            "verified_on": None,
-        }
-    }
-    chart_file = tmp_path / "kit_charts.json"
-    chart_file.write_text(json.dumps(test_charts, indent=2), encoding="utf-8")
+def test_verify_chart_records_human_review_for_one_reagent(tmp_path):
+    chart_file = tmp_path / "kits.json"
+    chart_file.write_text(
+        json.dumps({
+            "marquis": {
+                "reagent_id": "A5",
+                "classes": ["d_methamphetamine"],
+                "chart_verified": False,
+            },
+        }),
+        encoding="utf-8",
+    )
 
-    monkeypatch.setattr(verify_chart, "_CHART_PATH", chart_file)
-
-    # Verify using CLI main mock
-    test_args = ["verify_chart.py", "KIT-TEST-01", "--by", "Forensic Chemist Jane Doe"]
-    with patch("sys.argv", test_args):
-        verify_chart.main()
+    verified_on = verify_chart.verify_chart("marquis", " Forensic Chemist ", chart_file)
 
     updated = json.loads(chart_file.read_text(encoding="utf-8"))
-    assert updated["KIT-TEST-01"]["chart_verified"] is True
-    assert updated["KIT-TEST-01"]["verified_by"] == "Forensic Chemist Jane Doe"
-    assert updated["KIT-TEST-01"]["verified_on"] is not None
+    assert updated["marquis"]["chart_verified"] is True
+    assert updated["marquis"]["verified_by"] == "Forensic Chemist"
+    assert date.fromisoformat(updated["marquis"]["verified_on"]).isoformat() == verified_on
 
 
-def test_verify_chart_unknown_kit(tmp_path, monkeypatch):
-    chart_file = tmp_path / "kit_charts.json"
-    chart_file.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(verify_chart, "_CHART_PATH", chart_file)
+def test_verify_chart_rejects_unknown_reagent_without_modifying_file(tmp_path):
+    chart_file = tmp_path / "kits.json"
+    original = "{}"
+    chart_file.write_text(original, encoding="utf-8")
 
-    test_args = ["verify_chart.py", "KIT-NONEXISTENT", "--by", "Tester"]
-    with patch("sys.argv", test_args):
-        with pytest.raises(SystemExit):
-            verify_chart.main()
+    with pytest.raises(ValueError, match="Unknown reagent"):
+        verify_chart.verify_chart("missing_reagent", "Tester", chart_file)
+
+    assert chart_file.read_text(encoding="utf-8") == original

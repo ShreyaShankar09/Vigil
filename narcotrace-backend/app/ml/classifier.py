@@ -166,7 +166,7 @@ def analyze(image_bytes: bytes, kit_id: str) -> dict[str, Any]:
             "reagent": kit["reagent"],
             "reagent_id": kit["reagent_id"],
             "classes": kit["classes"],
-            "chart_verified": False,
+            "chart_verified": kit["chart_verified"],
             "read_window_s": None,
             "note": kits.COMMON_NOTE,
         },

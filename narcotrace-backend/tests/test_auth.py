@@ -316,7 +316,7 @@ def test_evidence_actions_write_audit_records(api_client, monkeypatch):
     analyzed = client.post(
         "/analyze",
         headers=bearer(token),
-        data={"kit_id": "KIT-COC-04"},
+        data={"kit_id": "cobalt_thiocyanate"},
         files={"file": ("sample.jpg", jpeg_bytes(), "text/plain")},
     )
     assert analyzed.status_code == 200

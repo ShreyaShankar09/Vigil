@@ -266,7 +266,7 @@ def test_analyze_returns_machine_notices_and_sniffs_image_bytes(api_client, monk
     response = client.post(
         "/analyze",
         headers={"Authorization": f"Bearer {token}"},
-        data={"kit_id": "KIT-COC-04"},
+        data={"kit_id": "cobalt_thiocyanate"},
         files={"file": ("sample.jpg", output.getvalue(), "image/jpeg")},
     )
 
@@ -283,7 +283,7 @@ def test_analyze_rejects_unsupported_magic_bytes(api_client):
     response = client.post(
         "/analyze",
         headers={"Authorization": f"Bearer {token}"},
-        data={"kit_id": "KIT-COC-04"},
+        data={"kit_id": "cobalt_thiocyanate"},
         files={"file": ("sample.jpg", b"not an image", "image/jpeg")},
     )
 
@@ -299,7 +299,7 @@ def test_analyze_rejects_oversized_upload(api_client):
     response = client.post(
         "/analyze",
         headers={"Authorization": f"Bearer {token}"},
-        data={"kit_id": "KIT-COC-04"},
+        data={"kit_id": "cobalt_thiocyanate"},
         files={"file": ("sample.jpg", image, "image/jpeg")},
     )
 

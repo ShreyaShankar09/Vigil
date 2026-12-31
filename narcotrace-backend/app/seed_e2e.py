@@ -43,7 +43,7 @@ def _add_evidence(session: Session, evidence_id: str, owner: str, *, released: b
         officer_id=owner,
         zone="Bengaluru",
         released=released,
-        test_kit_id="KIT-COC-04",
+        test_kit_id="cobalt_thiocyanate",
         sample_type="powder",
         verdict="positive",
         substance="Suspected Cocaine",

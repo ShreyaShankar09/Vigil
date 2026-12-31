@@ -167,9 +167,11 @@ svg.lucide {
   .bg-ink-700\/95 { background-color: rgba(226, 232, 240, 0.72); }
   .bg-ink-600 { background-color: #e2e8f0; }
   .text-mist-100 { color: #0f172a; }
+  .text-mist-200 { color: #334155; }
   .text-mist-300 { color: #334155; }
   .text-mist-500 { color: #475569; }
   .text-mist-700 { color: #64748b; }
+  .text-signal-400 { color: #315d7c; }
   .border-line-800 { border-color: #cbd5e1; }
   .border-line-700 { border-color: #94a3b8; }
   .border-line-600 { border-color: #64748b; }
