@@ -130,7 +130,7 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
             </p>
             {status !== 'starting' && (
               <Button size="md" onClick={() => startCamera()}>
-                <Camera className="h-6 w-6" />
+                <Camera className="h-5 w-5" />
                 {status === 'error' ? t('test.capture.cameraTryAgain') : t('test.capture.cameraStartButton')}
               </Button>
             )}
@@ -140,10 +140,10 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           <button
             type="button"
             onClick={() => startCamera(facing === 'environment' ? 'user' : 'environment')}
-            className="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-ink-950/90 text-mist-100 hover:bg-ink-950"
+            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-ink-950/90 text-mist-100 hover:bg-ink-950"
             aria-label={t('test.capture.cameraSwitch')}
           >
-            <SwitchCamera className="h-6 w-6" />
+            <SwitchCamera className="h-5 w-5" />
           </button>
         )}
         {streamActive && qualityWarning && (

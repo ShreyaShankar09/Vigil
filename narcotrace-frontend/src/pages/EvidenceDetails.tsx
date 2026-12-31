@@ -177,7 +177,7 @@ export default function EvidenceDetails() {
           ) : (
             <>
               <Button className="mt-3" variant="outline" onClick={() => { void verify() }} disabled={verifying || !online}>
-                <ShieldCheck className="h-6 w-6" /> {verifying ? t('evidence.verifying') : t('evidence.verifyIntegrity')}
+                <ShieldCheck className="h-5 w-5" /> {verifying ? t('evidence.verifying') : t('evidence.verifyIntegrity')}
               </Button>
               {verifyResult && (
                 <div className="mt-3 space-y-1 text-sm">
@@ -202,7 +202,7 @@ export default function EvidenceDetails() {
         <Link to={`/evidence/${record.id}/custody`}>
           <Button variant="secondary" size="lg" className="w-full">
             {t('evidence.viewCustody')}
-            <ArrowRight className="h-6 w-6" />
+            <ArrowRight className="h-5 w-5" />
           </Button>
         </Link>
         {hasAnalysis && (
@@ -222,21 +222,21 @@ export default function EvidenceDetails() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-line-800 bg-ink-700/40 p-4">
-      <p className="mb-2.5 text-sm font-semibold text-mist-100">{title}</p>
+      <p className="mb-2.5 text-lg font-semibold text-mist-100">{title}</p>
       {children}
     </div>
   )
 }
 
 function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3">{children}</div>
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
 }
 
 function Row({ label, value, mono, icon: Icon }: { label: string; value: React.ReactNode; mono?: boolean; icon?: typeof MapPin }) {
   return (
     <div>
       <dt className="flex items-center gap-1 text-sm text-mist-700">
-        {Icon && <Icon className="h-3 w-3" />}
+        {Icon && <Icon className="h-5 w-5" />}
         {label}
       </dt>
       <dd className={`mt-0.5 text-sm font-medium text-mist-100 ${mono ? 'font-mono' : ''}`}>{value}</dd>

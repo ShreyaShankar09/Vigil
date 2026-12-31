@@ -100,7 +100,7 @@ export default function CommandCenter() {
                 <Pie data={pieData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={2}>
                   {pieData.map((entry) => <Cell key={entry.name} fill={entry.color} stroke="none" />)}
                 </Pie>
-                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 16, fontSize: 14 }} />
+                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 10, fontSize: 14 }} />
               </PieChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -111,7 +111,7 @@ export default function CommandCenter() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1c2732" vertical={false} />
                 <XAxis dataKey="day" stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} />
                 <YAxis stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 16, fontSize: 14 }} />
+                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 10, fontSize: 14 }} />
                 <Line type="monotone" dataKey="count" stroke="#4f7fa6" strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -123,7 +123,7 @@ export default function CommandCenter() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1c2732" vertical={false} />
                 <XAxis dataKey="region" stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} />
                 <YAxis stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 16, fontSize: 14 }} />
+                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 10, fontSize: 14 }} />
                 <Bar dataKey="count" fill="#4f7fa6" radius={[16, 16, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -135,8 +135,8 @@ export default function CommandCenter() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1c2732" vertical={false} />
                 <XAxis dataKey="bucket" stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} />
                 <YAxis stroke="#94a3b8" fontSize={14} tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 16, fontSize: 14 }} />
-                <Bar dataKey="count" fill="#c98a2e" radius={[16, 16, 0, 0]} />
+                <Tooltip contentStyle={{ background: '#121a24', border: '1px solid #263440', borderRadius: 10, fontSize: 14 }} />
+                <Bar dataKey="count" fill="#c98a2e" radius={[10, 10, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>

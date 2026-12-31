@@ -72,29 +72,29 @@ export default function Signup() {
       : ''
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink-900 px-4 py-16">
+    <main className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-ink-900 px-4 py-8">
       <div className="fixed end-4 top-4 z-20"><LanguageSelector /></div>
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-line-700 bg-ink-800 shadow-2xl shadow-black/30 md:grid-cols-[0.85fr_1.15fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-10 md:flex">
+      <div className="grid w-full max-w-[60rem] overflow-hidden rounded-xl border border-line-700 bg-ink-800 shadow-2xl shadow-black/30 md:grid-cols-[0.85fr_1.15fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-ink-700 via-ink-800 to-ink-900 p-8 md:flex">
           <div className="pointer-events-none absolute -end-24 -top-20 h-80 w-80 rounded-full border border-signal-400/20" aria-hidden="true" />
-          <div className="relative flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-evidence-500 text-white">
-              <ScanFace className="h-8 w-8" aria-hidden="true" />
+          <div className="relative flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-evidence-500 text-white">
+              <ScanFace className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-bold tracking-[0.18em] text-mist-100">VIGIL</h1>
+            <h1 className="text-2xl font-bold tracking-[0.18em] text-mist-100">VIGIL</h1>
           </div>
 
-          <div className="relative space-y-5">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-line-600 bg-ink-700/80 text-signal-400">
-              <LockKeyhole className="h-8 w-8" aria-hidden="true" />
+          <div className="relative space-y-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-line-600 bg-ink-700/80 text-signal-400">
+              <LockKeyhole className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="text-2xl font-semibold leading-relaxed text-mist-100">{t('signup.title')}</p>
+            <p className="text-xl font-semibold leading-relaxed text-mist-100">{t('signup.title')}</p>
             <p className="text-base leading-relaxed text-mist-300">{t('signup.roleNote')}</p>
             <ul className="space-y-3 pt-2">
               {officerRoles.map((role) => (
-                <li key={role} className="flex items-center gap-3 text-base text-mist-300">
-                  <span className={`flex h-7 w-7 items-center justify-center rounded-full ${role === 'field_officer' ? 'bg-evidence-500 text-white' : 'bg-ink-600 text-mist-500'}`}>
-                    {role === 'field_officer' ? <Check className="h-6 w-6" aria-hidden="true" /> : <span aria-hidden="true">·</span>}
+                <li key={role} className="flex items-center gap-2 text-sm text-mist-300">
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full ${role === 'field_officer' ? 'bg-evidence-500 text-white' : 'bg-ink-600 text-mist-500'}`}>
+                    {role === 'field_officer' ? <Check className="h-5 w-5" aria-hidden="true" /> : <span aria-hidden="true">·</span>}
                   </span>
                   {t(roleTranslationKeys[role])}
                 </li>
@@ -104,20 +104,20 @@ export default function Signup() {
           <p className="relative text-sm text-mist-500">{t('nav.projectTag')}</p>
         </aside>
 
-        <section className="px-5 py-10 sm:px-10 md:py-12">
+        <section className="px-5 py-8 sm:px-8 md:py-8">
           <div className="mx-auto w-full max-w-lg">
-            <Link to="/login" className="mb-7 inline-flex items-center gap-2 text-base font-semibold text-signal-400 hover:text-signal-300">
-              <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+            <Link to="/login" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-signal-400 hover:text-signal-300">
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               {t('signup.backToSignIn')}
             </Link>
             <div className="mb-7 md:hidden">
               <h1 className="text-2xl font-bold tracking-[0.16em] text-mist-100">VIGIL</h1>
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-mist-100">{t('signup.title')}</h2>
-            <p className="mt-2 text-base leading-relaxed text-mist-400">{t('signup.subtitle')}</p>
+            <h2 className="text-2xl font-bold tracking-tight text-mist-100">{t('signup.title')}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-mist-400">{t('signup.subtitle')}</p>
 
-            <form onSubmit={submit} aria-busy={submitting} className="mt-7 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={submit} aria-busy={submitting} className="mt-5 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <TextField id="signup-officer-id" label={t('login.officerId')} value={officerId} onChange={setOfficerId} maxLength={20} autoComplete="username" required />
                 <TextField id="signup-name" label={t('admin.name')} value={name} onChange={setName} maxLength={100} autoComplete="name" required />
               </div>
@@ -126,7 +126,7 @@ export default function Signup() {
                 <p className="text-base font-semibold text-mist-100">{t('role.field_officer')}</p>
                 <p className="mt-1 text-sm leading-relaxed text-mist-300">{t('signup.roleNote')}</p>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <TextField id="signup-password" label={t('login.password')} value={password} onChange={setPassword} type="password" autoComplete="new-password" minLength={10} required />
                 <TextField id="signup-confirm-password" label={t('signup.confirmPassword')} value={confirmPassword} onChange={setConfirmPassword} type="password" autoComplete="new-password" minLength={10} required />
               </div>
@@ -137,7 +137,7 @@ export default function Signup() {
               <Button type="submit" size="lg" className="w-full" disabled={submitting || created}>
                 {submitting ? t('signup.creatingAccount') : t('signup.createAccount')}
               </Button>
-              <p className="border-t border-line-800 pt-5 text-center text-base text-mist-300">
+              <p className="border-t border-line-800 pt-4 text-center text-sm text-mist-300">
                 {t('signup.alreadyHaveAccount')}{' '}
                 <Link to="/login" className="font-semibold text-signal-400 underline-offset-4 hover:text-signal-300 hover:underline">
                   {t('signup.signInLink')}
@@ -174,7 +174,7 @@ function TextField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-base font-semibold text-mist-200">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-mist-200">{label}</label>
       <input
         id={id}
         type={type}
@@ -184,7 +184,7 @@ function TextField({
         minLength={minLength}
         maxLength={maxLength}
         required={required}
-        className="h-14 w-full rounded-xl border border-line-700 bg-ink-900 px-4 text-lg text-mist-100 outline-none transition focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
+        className="h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 text-base text-mist-100 outline-none transition focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
       />
     </div>
   )

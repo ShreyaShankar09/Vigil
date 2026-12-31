@@ -232,10 +232,10 @@ export default function NewTest() {
           {visualSteps.map((item, index) => (
             <div key={item} className="flex min-w-0 flex-col items-center text-center">
               <div className={cn(
-                'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold',
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold',
                 index < visualStepIndex ? 'bg-verified-500 text-white' : index === visualStepIndex ? 'bg-accent-500 text-white' : 'bg-ink-600 text-mist-500',
               )}>
-                {index < visualStepIndex ? <Check className="h-6 w-6" /> : index + 1}
+                {index < visualStepIndex ? <Check className="h-5 w-5" /> : index + 1}
               </div>
               <span className={cn('mt-2 text-sm font-semibold leading-tight', index === visualStepIndex ? 'text-accent-400' : 'text-mist-500')}>{item}</span>
             </div>
@@ -243,7 +243,7 @@ export default function NewTest() {
         </div>
 
         {step === 'identify' && (
-          <div className="space-y-5 rounded-2xl border border-line-800 bg-ink-800 p-5 shadow-card">
+          <div className="space-y-4 rounded-xl border border-line-800 bg-ink-800 p-4 shadow-card">
             <Field label={t('evidence.caseId')}>
               <input value={caseId} onChange={(event) => setCaseId(event.target.value)} className={inputClass} required />
             </Field>
@@ -278,7 +278,7 @@ export default function NewTest() {
             <CameraScanner onCapture={(blob) => { void handleCaptured(blob) }} />
             {busy && <p role="status" className="text-center text-sm text-mist-400">{t('sync.healthChecking')}</p>}
             <Button variant="outline" onClick={() => setStep('identify')}>
-              <ArrowLeft className="h-6 w-6" /> {t('test.capture.back')}
+              <ArrowLeft className="h-5 w-5" /> {t('test.capture.back')}
             </Button>
           </div>
         )}
@@ -289,14 +289,14 @@ export default function NewTest() {
               <p dir="ltr" className="font-mono text-sm text-mist-100">{record.id}</p>
               <p dir="ltr" className="mt-1 break-all font-mono text-sm text-mist-400">{t('capture.hash')}: {record.sha256}</p>
               <p className="mt-2 flex items-center gap-1 text-sm text-mist-400">
-                <MapPin className="h-6 w-6" />
+                <MapPin className="h-5 w-5" />
                 {record.gpsVerified
                   ? <><bdi dir="ltr" className="font-mono">{record.location}</bdi> · {t('capture.gpsAccuracy', { metres: formatNumber(record.gpsAccuracyM ?? 0) })}</>
                   : t('evidence.locationUnavailable')}
               </p>
               {record.analysisStatus === 'awaiting_analysis' && (
                 <p className="mt-3 flex items-center gap-2 text-sm text-caution-400">
-                  {!online && <WifiOff className="h-6 w-6" />}
+                  {!online && <WifiOff className="h-5 w-5" />}
                   {t('evidence.notYetAnalysed')} — {t('sync.waitingAnalysis')}
                 </p>
               )}
@@ -359,7 +359,7 @@ export default function NewTest() {
   )
 }
 
-const inputClass = 'w-full h-12 rounded-2xl border border-line-700 bg-ink-900 px-4 py-3 text-base text-mist-100 outline-none focus:border-signal-500'
+const inputClass = 'h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 py-2 text-base text-mist-100 outline-none focus:border-signal-500'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -16,9 +16,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-700 px-6 py-14 text-center shadow-card">
-      <Icon className="h-12 w-12 text-mist-700" />
-      <p className="mt-4 text-xl font-semibold text-mist-100">{title}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-700 p-6 text-center shadow-card">
+      <Icon className="h-10 w-10 text-mist-700" />
+      <p className="mt-3 text-xl font-semibold text-mist-100">{title}</p>
       <p className="mt-2 max-w-sm text-base text-mist-500">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -70,14 +70,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                'pointer-events-auto flex min-h-14 items-center gap-3 rounded-2xl border bg-ink-700/95 px-5 py-4 text-base text-mist-100 shadow-elevated backdrop-blur animate-fade-in-up',
+                'pointer-events-auto flex min-h-12 items-center gap-3 rounded-xl border bg-ink-700/95 px-4 py-3 text-base text-mist-100 shadow-elevated backdrop-blur animate-fade-in-up',
                 colors[item.variant]
               )}
             >
-              <Icon className="h-6 w-6 shrink-0" />
+              <Icon className="h-5 w-5 shrink-0" />
               <span className="flex-1">{item.message}</span>
-              <button type="button" aria-label={t('common.dismiss')} onClick={() => dismiss(item.id)} className="flex h-12 w-12 items-center justify-center rounded-2xl text-mist-700 hover:bg-ink-600 hover:text-mist-300">
-                <X className="h-6 w-6" />
+              <button type="button" aria-label={t('common.dismiss')} onClick={() => dismiss(item.id)} className="flex h-10 w-10 items-center justify-center rounded-lg text-mist-700 hover:bg-ink-600 hover:text-mist-300">
+                <X className="h-5 w-5" />
               </button>
             </div>
           )

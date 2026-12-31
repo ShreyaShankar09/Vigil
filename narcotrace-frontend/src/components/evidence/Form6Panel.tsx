@@ -170,7 +170,7 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
           <div className="border-b-2 border-neutral-900 pb-2 text-center">
             <p className="text-base font-bold tracking-wide">{t('form6.documentTitle')}</p>
             <p className="text-sm text-neutral-600">{t('form6.legalTemplateNote')}</p>
-            <p className="mt-1 text-[9px] font-semibold text-red-700">{t('form6.placeholder')}</p>
+            <p className="mt-1 text-xs font-semibold text-red-700">{t('form6.placeholder')}</p>
             {!confirmed && <p className="mt-1 text-sm font-bold text-red-700">{t('f6.draft')}</p>}
           </div>
           <table className="mt-3 w-full border-collapse text-sm">
@@ -187,7 +187,7 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
                       ) : pending ? t('f6.pending') : (
                         <span className={k === 'f6.evidenceId' || k === 'f6.hash' || k === 'f6.caseId' ? 'font-mono' : ''}>{v}</span>
                       )}
-                      {!editing && kind === 'auto' && <span className="ms-1.5 rounded bg-emerald-200 px-1 text-[9px] font-semibold text-emerald-900">{t('f6.auto')}</span>}
+                      {!editing && kind === 'auto' && <span className="ms-1.5 rounded bg-emerald-200 px-1 text-xs font-semibold text-emerald-900">{t('f6.auto')}</span>}
                     </td>
                   </tr>
                 )

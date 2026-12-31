@@ -11,10 +11,10 @@ export function Sidebar() {
   if (state.status !== 'authed') return null
   const items = navigationForRole(state.user.role)
   return (
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-line-800 bg-ink-800 md:flex">
-      <div className="flex items-center gap-2 px-5 py-5">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-400">
-          <ScanFace className="h-6 w-6" />
+    <aside className="hidden w-56 shrink-0 flex-col border-r border-line-800 bg-ink-800 md:flex">
+      <div className="flex items-center gap-2 px-4 py-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-500/15 text-accent-400">
+          <ScanFace className="h-5 w-5" />
         </div>
         <div>
           <p className="text-lg font-bold leading-tight text-mist-100">VIGIL</p>
@@ -28,7 +28,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-line-800 px-4 py-4">
+      <div className="border-t border-line-800 px-4 py-3">
         <p className="text-base font-medium text-mist-100">{state.user.name}</p>
         <p className="text-sm text-mist-700">{state.user.officerId} · {state.user.zone}</p>
       </div>
@@ -43,12 +43,12 @@ function SideLink({ to, tk, icon: Icon }: NavigationItem) {
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex min-h-12 items-center gap-3 rounded-2xl px-4 py-3 text-base font-semibold',
+          'flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
           isActive ? 'bg-accent-500/15 text-accent-400 shadow-card' : 'text-mist-500 hover:bg-ink-600/60 hover:text-mist-300'
         )
       }
     >
-      <Icon className="h-6 w-6" />
+      <Icon className="h-5 w-5" />
       {t(tk)}
     </NavLink>
   )

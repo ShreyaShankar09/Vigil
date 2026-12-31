@@ -73,12 +73,12 @@ export default function EvidenceHistory() {
     <AppShell title={t('evidence.history')} subtitle={t('evidence.historyCount', { count: records.length })}>
       <div className="flex flex-col gap-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-mist-700" />
+          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-mist-700" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('evidence.search')}
-            className="w-full rounded-md border border-line-700 bg-ink-800 py-2.5 ps-9 pe-3 text-sm text-mist-100 outline-none focus:border-signal-500"
+            className="h-10 w-full rounded-md border border-line-700 bg-ink-800 py-2 ps-9 pe-3 text-sm text-mist-100 outline-none focus:border-signal-500"
           />
         </div>
         <div className="flex flex-wrap gap-2">
