@@ -1,11 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ToastProvider } from '@/components/ui/Feedback'
-import { AuthProvider } from '@/lib/auth'
-import { dictionaries, LanguageProvider } from '@/lib/i18n'
+import { dictionaries } from '@/lib/i18n'
 import Signup from '@/pages/Signup'
+import { renderWithProviders } from '@/test-utils'
 
 vi.mock('@/lib/font-assets', () => ({
   loadLocaleFont: vi.fn().mockResolvedValue(undefined),
@@ -19,18 +18,11 @@ function jsonResponse(status: number, body?: unknown) {
 }
 
 function renderSignup() {
-  return render(
-    <MemoryRouter initialEntries={['/signup']}>
-      <ToastProvider>
-        <AuthProvider>
-          <LanguageProvider>
-            <Routes>
-              <Route path="/signup" element={<Signup />} />
-            </Routes>
-          </LanguageProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </MemoryRouter>,
+  return renderWithProviders(
+    <Routes>
+      <Route path="/signup" element={<Signup />} />
+    </Routes>,
+    ['/signup'],
   )
 }
 
