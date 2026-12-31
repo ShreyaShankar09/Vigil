@@ -21,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 
 async function signInPage(
   page: Page,
-  officerId = 'OFF-E2E-001',
+  officerId = 'FIELD001',
   password = PASSWORD,
   destination: RegExp = /\/dashboard$/,
 ) {
@@ -37,7 +37,7 @@ async function signInPage(
 }
 
 async function appendFixtureCustody(request: APIRequestContext, evidenceId: string) {
-  const { response, payload } = await loginApi(request, 'LAB-E2E-001')
+  const { response, payload } = await loginApi(request, 'LAB00001')
   expect(response.status()).toBe(200)
   const appended = await request.post(`${API}/evidence/${evidenceId}/custody`, {
     headers: { Authorization: `Bearer ${payload.token}` },
@@ -70,6 +70,7 @@ async function uploadFixture(page: Page, caseId: string, image: Awaited<ReturnTy
   await page.getByLabel('Sample type').fill('powder')
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
+  await page.getByLabel('Suspected substance').selectOption('cocaine')
   const reagentButton = page.getByRole('button', { name: 'Reagent added' })
   if (await reagentButton.isVisible()) await reagentButton.click()
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -78,19 +79,19 @@ async function uploadFixture(page: Page, caseId: string, image: Awaited<ReturnTy
 
 test('S1 real login: wrong password, five-failure lockout, and successful sign-in', async ({ page, request }) => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const failed = await loginApi(request, 'OFF-E2E-LOCK', 'wrong-password-for-e2e')
+    const failed = await loginApi(request, 'LOCK0001', 'wrong-password-for-e2e')
     expect(failed.response.status()).toBe(401)
   }
-  const locked = await loginApi(request, 'OFF-E2E-LOCK', 'wrong-password-for-e2e')
+  const locked = await loginApi(request, 'LOCK0001', 'wrong-password-for-e2e')
   expect(locked.response.status()).toBe(429)
   expect(Number(locked.response.headers()['retry-after'])).toBeGreaterThan(0)
 
   await page.goto('/login')
-  await page.getByLabel('Officer ID').fill('OFF-E2E-001')
+  await page.getByLabel('Officer ID').fill('FIELD001')
   await page.locator('#password').fill('wrong-password-for-e2e')
   await page.locator('form button[type="submit"]').click()
   await expect(page.getByText('Officer ID or password is incorrect.')).toBeVisible()
-  await page.getByLabel('Officer ID').fill('OFF-E2E-001')
+  await page.getByLabel('Officer ID').fill('FIELD001')
   await page.locator('#password').fill(PASSWORD)
   await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(/\/dashboard$/)
@@ -122,6 +123,7 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.getByLabel('Case ID').fill('E2E-OFFLINE')
   await page.getByLabel('Sample type').fill('powder')
   await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
+  await page.getByLabel('Suspected substance').selectOption('cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
@@ -137,7 +139,7 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.context().setOffline(false)
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect(page.getByText('Synced', { exact: true })).toBeVisible({ timeout: 90_000 })
-  const officer = await loginApi(request, 'OFF-E2E-001')
+  const officer = await loginApi(request, 'FIELD001')
   const officerHeaders = { Authorization: `Bearer ${officer.payload.token}` }
   await expect.poll(async () => {
     const result = await request.get(`${API}/evidence/${encodeURIComponent(evidenceId!)}`, { headers: officerHeaders })
@@ -154,7 +156,7 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
 })
 
 test('S4 direct database tampering fails verification and produces an admin alert', async ({ page, request }) => {
-  const { response, payload } = await loginApi(request, 'OFF-E2E-001')
+  const { response, payload } = await loginApi(request, 'FIELD001')
   expect(response.status()).toBe(200)
   const headers = { Authorization: `Bearer ${payload.token}` }
   const composeFile = resolve(projectRoot, 'docker-compose.yml')
@@ -174,13 +176,13 @@ test('S4 direct database tampering fails verification and produces an admin aler
     else expect(integrity.chain_ok).toBe(false)
   }
 
-  await signInPage(page, 'ZONAL-E2E-1', PASSWORD, /\/command$/)
+  await signInPage(page, 'ZONAL001', PASSWORD, /\/command$/)
   await page.goto('/alerts')
   await expect(page.getByText('Evidence integrity failure').first()).toBeVisible({ timeout: 30_000 })
 })
 
 test('S5 API object scopes, prosecutor release filter, and admin first-login password change', async ({ page, request }) => {
-  const officer = await loginApi(request, 'OFF-E2E-001')
+  const officer = await loginApi(request, 'FIELD001')
   const officerHeaders = { Authorization: `Bearer ${officer.payload.token}` }
   expect((await request.get(`${API}/evidence/E2E-OTHER-01`, { headers: officerHeaders })).status()).toBe(403)
   expect((await request.post(`${API}/evidence/E2E-OWN-0001/custody`, {
@@ -191,7 +193,7 @@ test('S5 API object scopes, prosecutor release filter, and admin first-login pas
   await page.goto('/evidence/E2E-OTHER-01')
   await expect(page.getByText('No matching record', { exact: true })).toBeVisible()
 
-  const prosecutor = await loginApi(request, 'PROS-E2E-01')
+  const prosecutor = await loginApi(request, 'PROS0001')
   const prosecutorHeaders = { Authorization: `Bearer ${prosecutor.payload.token}` }
   const released = await request.get(`${API}/evidence`, { headers: prosecutorHeaders })
   expect(released.status()).toBe(200)
@@ -199,11 +201,11 @@ test('S5 API object scopes, prosecutor release filter, and admin first-login pas
     .toContain('E2E-REL-0001')
   expect((await request.get(`${API}/evidence/E2E-OWN-0001`, { headers: prosecutorHeaders })).status()).toBe(403)
 
-  const admin = await loginApi(request, 'ZONAL-E2E-1')
+  const admin = await loginApi(request, 'ZONAL001')
   const created = await request.post(`${API}/admin/officers`, {
     headers: { Authorization: `Bearer ${admin.payload.token}` },
     data: {
-      officer_id: 'E2E-NEW-001',
+      officer_id: 'E2ENEW01',
       name: 'E2E Newly Provisioned',
       role: 'field_officer',
       zone: 'Bengaluru',
@@ -221,7 +223,7 @@ test('S5 API object scopes, prosecutor release filter, and admin first-login pas
   }
   await page.getByRole('main').getByRole('button', { name: 'Log out' }).click()
   await expect(page).toHaveURL(/\/login$/)
-  await signInPage(page, 'E2E-NEW-001', 'Temporary-E2E-2026', /\/change-password$/)
+  await signInPage(page, 'E2ENEW01', 'Temporary-E2E-2026', /\/change-password$/)
   await page.locator('#current-password').fill('Temporary-E2E-2026')
   await page.locator('#new-password').fill('Changed-E2E-Password-2026')
   await page.locator('#confirm-password').fill('Changed-E2E-Password-2026')
@@ -230,7 +232,7 @@ test('S5 API object scopes, prosecutor release filter, and admin first-login pas
 })
 
 test('S6 browser and server Form 6 PDFs include the evidence record and Indic PDF responses', async ({ page, request }) => {
-  const auth = await loginApi(request, 'OFF-E2E-001')
+  const auth = await loginApi(request, 'FIELD001')
   expect(auth.response.status()).toBe(200)
   const evidenceResponse = await request.get(`${API}/evidence/E2E-OWN-0001`, {
     headers: { Authorization: `Bearer ${auth.payload.token}` },
@@ -263,12 +265,13 @@ test('S6 browser and server Form 6 PDFs include the evidence record and Indic PD
 })
 
 test('S8 session expiry preserves a locally queued capture', async ({ page, request }) => {
-  const admin = await loginApi(request, 'ZONAL-E2E-1')
+  const admin = await loginApi(request, 'ZONAL001')
   await signInPage(page)
   await page.goto('/test/new')
   await page.getByLabel('Case ID').fill('E2E-SESSION-EXPIRY')
   await page.getByLabel('Sample type').fill('powder')
   await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
+  await page.getByLabel('Suspected substance').selectOption('cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
@@ -277,7 +280,7 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
   expect(evidenceId).toBeTruthy()
 
-  const disabled = await request.patch(`${API}/admin/officers/OFF-E2E-001`, {
+  const disabled = await request.patch(`${API}/admin/officers/FIELD001`, {
     headers: { Authorization: `Bearer ${admin.payload.token}` },
     data: { disabled: true },
   })
@@ -303,7 +306,7 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   expect(queued?.syncState).not.toBe('synced')
   expect(queued?.imageSize).toBeGreaterThan(0)
 
-  await request.patch(`${API}/admin/officers/OFF-E2E-001`, {
+  await request.patch(`${API}/admin/officers/FIELD001`, {
     headers: { Authorization: `Bearer ${admin.payload.token}` },
     data: { disabled: false },
   })

@@ -7,7 +7,7 @@ import { dictionaries, LANGUAGES } from '@/lib/i18n'
 import { renderWithProviders } from '@/test-utils'
 
 const officer = {
-  officer_id: 'OFF-271',
+  officer_id: 'OFF27100',
   name: 'Test Officer',
   role: 'field_officer',
   zone: 'Zone A',
@@ -43,7 +43,7 @@ function stubUnauthenticatedFetch() {
 }
 
 async function submitCredentials(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'OFF-271')
+  await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'OFF27100')
   await user.type(screen.getByLabelText(dictionaries.en['login.password']), 'correct-password')
   await waitFor(() => expect(screen.getByRole('button', { name: dictionaries.en['login.signIn'] })).toBeEnabled())
   await user.click(screen.getByRole('button', { name: dictionaries.en['login.signIn'] }))
@@ -78,7 +78,7 @@ describe('sign-in localization and UX states', () => {
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
     renderLogin()
-    await user.type(screen.getByLabelText(dictionaries[code]['login.officerId']), 'OFF-271')
+    await user.type(screen.getByLabelText(dictionaries[code]['login.officerId']), 'OFF27100')
     await user.type(screen.getByLabelText(dictionaries[code]['login.password']), 'incorrect-password')
     await waitFor(() => expect(screen.getByRole('button', { name: dictionaries[code]['login.signIn'] })).toBeEnabled())
     await user.click(screen.getByRole('button', { name: dictionaries[code]['login.signIn'] }))
@@ -115,6 +115,18 @@ describe('sign-in localization and UX states', () => {
     expect(errorRegion?.getBoundingClientRect().height).toBe(reservedHeight)
   })
 
+  it('rejects IDs unless they contain exactly eight ASCII letters or digits', async () => {
+    const fetchMock = vi.mocked(fetch)
+    const user = userEvent.setup()
+    renderLogin()
+    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'OFF-271')
+    await user.type(screen.getByLabelText(dictionaries.en['login.password']), 'incorrect-password')
+    await user.click(screen.getByRole('button', { name: dictionaries.en['login.signIn'] }))
+
+    expect(await screen.findByText(dictionaries.en['login.error.invalidOfficerId'])).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([input]) => String(input).endsWith('/auth/login'))).toBe(false)
+  })
+
   it('submits from the password field with Enter', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       return String(input).endsWith('/auth/login')
@@ -124,7 +136,7 @@ describe('sign-in localization and UX states', () => {
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
     renderLogin()
-    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'OFF-271')
+    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'OFF27100')
     const password = screen.getByLabelText(dictionaries.en['login.password'])
     await user.type(password, 'incorrect-password')
     await waitFor(() => expect(screen.getByRole('button', { name: dictionaries.en['login.signIn'] })).toBeEnabled())

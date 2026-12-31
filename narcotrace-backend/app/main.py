@@ -62,16 +62,13 @@ app.add_middleware(
 
 
 class LoginIn(BaseModel):
-    officer_id: str = Field(min_length=1, max_length=80)
+    officer_id: str = Field(min_length=8, max_length=8, pattern=r"^[A-Za-z0-9]{8}$")
     password: str
 
-    @field_validator("officer_id")
+    @field_validator("officer_id", mode="before")
     @classmethod
-    def strip_officer_id(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("Officer ID is required")
-        return value
+    def validate_officer_id(cls, value: object) -> str:
+        return sec.validate_officer_id(value)
 
 
 class PasswordChangeIn(BaseModel):
@@ -84,13 +81,18 @@ class ProfilePatch(BaseModel):
 
 
 class OfficerCreate(BaseModel):
-    officer_id: str = Field(min_length=1, max_length=20)
+    officer_id: str = Field(min_length=8, max_length=8, pattern=r"^[A-Za-z0-9]{8}$")
     name: str = Field(min_length=1, max_length=100)
     role: Literal["field_officer", "zonal_admin", "lab", "prosecutor"] = "field_officer"
     zone: str | None = Field(default=None, max_length=80)
     password: str
 
-    @field_validator("officer_id", "name")
+    @field_validator("officer_id", mode="before")
+    @classmethod
+    def validate_officer_id(cls, value: object) -> str:
+        return sec.validate_officer_id(value)
+
+    @field_validator("name")
     @classmethod
     def strip_required_text(cls, value: str) -> str:
         value = value.strip()
@@ -110,14 +112,19 @@ class OfficerCreate(BaseModel):
 
 
 class OfficerRegister(BaseModel):
-    officer_id: str = Field(min_length=1, max_length=20)
+    officer_id: str = Field(min_length=8, max_length=8, pattern=r"^[A-Za-z0-9]{8}$")
     name: str = Field(min_length=1, max_length=100)
     role: Literal["field_officer"] = "field_officer"
     language: Literal["en", "hi", "kn", "ta", "te", "ml", "mr", "bn", "gu", "pa", "or", "as", "ur"] = "en"
     zone: str = Field(default="Bengaluru", min_length=1, max_length=80)
     password: str
 
-    @field_validator("officer_id", "name", "zone")
+    @field_validator("officer_id", mode="before")
+    @classmethod
+    def validate_officer_id(cls, value: object) -> str:
+        return sec.validate_officer_id(value)
+
+    @field_validator("name", "zone")
     @classmethod
     def strip_required_text(cls, value: str) -> str:
         value = value.strip()
@@ -693,6 +700,7 @@ class CustodyIn(BaseModel):
 
 class EvidenceIn(BaseModel):
     id: str; case_id: str; test_kit_id: str; sample_type: str
+    suspected_substance: str | None = Field(default=None, min_length=1, max_length=80)
     verdict: str; substance: str; confidence: float; reaction_color: str; model_version: str
     captured_at: datetime; lat: float | None = None; lng: float | None = None; location: str = ""
     temperature_c: float | None = None; lighting_lux: float | None = None
@@ -706,6 +714,16 @@ class EvidenceIn(BaseModel):
             raise ValueError("captured_at must include a timezone")
         return value.astimezone(timezone.utc)
 
+    @model_validator(mode="after")
+    def suspected_substance_matches_kit(self) -> "EvidenceIn":
+        if self.suspected_substance is None:
+            return self
+        kit = kit_charts.KITS.get(self.test_kit_id)
+        details = kit["class_details"].get(self.suspected_substance) if kit is not None else None
+        if details is None or details["kind"] != "drug_or_pharmaceutical":
+            raise ValueError("Suspected substance is not supported for the selected kit")
+        return self
+
 
 def _evidence_response(evidence: Evidence) -> dict:
     return {
@@ -715,6 +733,7 @@ def _evidence_response(evidence: Evidence) -> dict:
         "zone": evidence.zone,
         "test_kit_id": evidence.test_kit_id,
         "sample_type": evidence.sample_type,
+        "suspected_substance": evidence.extra.get("suspected_substance"),
         "verdict": evidence.verdict,
         "substance": evidence.substance,
         "confidence": evidence.confidence,
@@ -931,6 +950,13 @@ def sync_evidence(
         )
     stored_image = strip_gps_exif(img) if settings.strip_exif_gps else img
     policy.require(user, "evidence.create")
+    extra = {
+        key: value
+        for key, value in body.extra.items()
+        if key != "suspected_substance"
+    }
+    if body.suspected_substance is not None:
+        extra["suspected_substance"] = body.suspected_substance
     ev = Evidence(
         id=body.id, case_id=body.case_id, officer_id=user.officer_id, zone=user.zone,
         test_kit_id=body.test_kit_id,
@@ -942,7 +968,7 @@ def sync_evidence(
         image_sha256=body.image_sha256.casefold(),
         image_stored_sha256=ch.sha256_hex(stored_image),
         image_enc=sec.encrypt(stored_image),
-        extra=body.extra,
+        extra=extra,
     )
     s.add(ev)
     for i, c in enumerate(body.custody):

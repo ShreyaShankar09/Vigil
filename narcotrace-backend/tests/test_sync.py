@@ -33,7 +33,7 @@ def _seed_officer(
     engine,
     role: str = "field_officer",
     zone: str = "North",
-    officer_id: str = "OFF-SYNC",
+    officer_id: str = "SYNC0001",
 ) -> str:
     with Session(engine) as session:
         session.add(
@@ -60,8 +60,9 @@ def _sync_payload(image: bytes, evidence_id: str = "NT-SYNC-01") -> dict:
     return {
         "id": evidence_id,
         "case_id": "CASE-SYNC",
-        "test_kit_id": "KIT-COC-04",
+        "test_kit_id": "cobalt_thiocyanate",
         "sample_type": "powder",
+        "suspected_substance": "cocaine",
         "verdict": "positive",
         "substance": "Suspected Cocaine",
         "confidence": 95.0,
@@ -103,16 +104,34 @@ def test_sync_is_idempotent_and_records_the_officer_zone(api_client):
     assert first.status_code == 201
     assert repeated.status_code == 200
     assert repeated.json() == {"status": "already_synced"}
+    details = client.get(
+        "/evidence/NT-SYNC-01",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert details.status_code == 200
+    assert details.json()["suspected_substance"] == "cocaine"
     with Session(engine) as session:
         evidence = session.get(Evidence, "NT-SYNC-01")
         assert evidence is not None
         assert evidence.zone == "North"
+        assert evidence.extra["suspected_substance"] == "cocaine"
+
+
+def test_sync_rejects_a_suspected_substance_not_supported_by_the_selected_kit(api_client):
+    client, engine = api_client
+    token = _seed_officer(engine)
+    payload = _sync_payload(_jpeg())
+    payload["suspected_substance"] = "nutmeg_extract"
+
+    response = _post_sync(client, token, payload)
+
+    assert response.status_code == 422
 
 
 def test_field_officer_cannot_resync_another_officers_evidence(api_client):
     client, engine = api_client
     owner_token = _seed_officer(engine)
-    other_token = _seed_officer(engine, officer_id="OFF-OTHER-SYNC")
+    other_token = _seed_officer(engine, officer_id="SYNC0002")
     payload = _sync_payload(_jpeg())
 
     assert _post_sync(client, owner_token, payload).status_code == 201

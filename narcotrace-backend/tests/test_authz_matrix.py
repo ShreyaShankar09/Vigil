@@ -16,11 +16,23 @@ READ_ENDPOINTS = {
     "form6": "/evidence/{id}/form6.pdf",
 }
 ROLES = ("field_officer", "lab", "zonal_admin", "prosecutor")
+ROLE_ID_PREFIX = {
+    "field_officer": "FO",
+    "lab": "LA",
+    "zonal_admin": "ZA",
+    "prosecutor": "PR",
+}
+
+
+def _role_zone_officer_id(role: str, zone: str) -> str:
+    return f"{ROLE_ID_PREFIX[role]}{zone[0].upper()}00001"
+
+
 OBJECTS = (
-    ("own", "NT-OWN", "OFF-OWNER", "North", False),
-    ("same_zone_other", "NT-SAME", "OFF-OTHER", "North", False),
-    ("other_zone_released", "NT-SOUTH", "OFF-SOUTH", "South", True),
-    ("same_zone_released", "NT-RELEASED", "OFF-OTHER", "North", True),
+    ("own", "NT-OWN", "OWNER001", "North", False),
+    ("same_zone_other", "NT-SAME", "OTHER001", "North", False),
+    ("other_zone_released", "NT-SOUTH", "SOUTH001", "South", True),
+    ("same_zone_released", "NT-RELEASED", "OTHER001", "North", True),
 )
 
 
@@ -32,12 +44,12 @@ def _image() -> bytes:
 
 def _seed_matrix(engine) -> None:
     officers = (
-        ("OFF-OWNER", "field_officer", "North"),
-        ("OFF-OTHER", "field_officer", "North"),
-        ("OFF-SOUTH", "field_officer", "South"),
-        ("OFF-LAB", "lab", "North"),
-        ("OFF-ADMIN", "zonal_admin", "North"),
-        ("OFF-PROSECUTOR", "prosecutor", "North"),
+        ("OWNER001", "field_officer", "North"),
+        ("OTHER001", "field_officer", "North"),
+        ("SOUTH001", "field_officer", "South"),
+        ("LAB00001", "lab", "North"),
+        ("ADMIN001", "zonal_admin", "North"),
+        ("PROSEC01", "prosecutor", "North"),
     )
     image = _image()
     with Session(engine) as session:
@@ -52,10 +64,10 @@ def _seed_matrix(engine) -> None:
                 )
             )
         for evidence_id, owner_id, zone, released in (
-            ("NT-OWN", "OFF-OWNER", "North", False),
-            ("NT-SAME", "OFF-OTHER", "North", False),
-            ("NT-SOUTH", "OFF-SOUTH", "South", True),
-            ("NT-RELEASED", "OFF-OTHER", "North", True),
+            ("NT-OWN", "OWNER001", "North", False),
+            ("NT-SAME", "OTHER001", "North", False),
+            ("NT-SOUTH", "SOUTH001", "South", True),
+            ("NT-RELEASED", "OTHER001", "North", True),
         ):
             payload = {
                 "label": "Sealed",
@@ -104,7 +116,7 @@ def _seed_matrix(engine) -> None:
 
 def _expected(role: str, owner: str, zone: str, released: bool) -> int:
     if role == "field_officer":
-        return 200 if owner == "OFF-OWNER" else 403
+        return 200 if owner == "OWNER001" else 403
     if role in {"lab", "zonal_admin"}:
         return 200 if zone == "North" else 403
     return 200 if released else 403
@@ -123,10 +135,10 @@ def test_evidence_read_endpoints_follow_role_and_object_matrix(
     client, engine = api_client
     _seed_matrix(engine)
     officer_id = {
-        "field_officer": "OFF-OWNER",
-        "lab": "OFF-LAB",
-        "zonal_admin": "OFF-ADMIN",
-        "prosecutor": "OFF-PROSECUTOR",
+        "field_officer": "OWNER001",
+        "lab": "LAB00001",
+        "zonal_admin": "ADMIN001",
+        "prosecutor": "PROSEC01",
     }[role]
     token = security.make_access_token(officer_id)
     url = READ_ENDPOINTS[endpoint].format(id=evidence_id)
@@ -156,10 +168,10 @@ def test_evidence_list_is_scoped_by_role(api_client, role, expected_ids):
     client, engine = api_client
     _seed_matrix(engine)
     officer_id = {
-        "field_officer": "OFF-OWNER",
-        "lab": "OFF-LAB",
-        "zonal_admin": "OFF-ADMIN",
-        "prosecutor": "OFF-PROSECUTOR",
+        "field_officer": "OWNER001",
+        "lab": "LAB00001",
+        "zonal_admin": "ADMIN001",
+        "prosecutor": "PROSEC01",
     }[role]
 
     response = client.get(
@@ -175,7 +187,7 @@ def test_evidence_list_is_scoped_by_role(api_client, role, expected_ids):
 def test_evidence_list_filters_and_pagination(api_client):
     client, engine = api_client
     _seed_matrix(engine)
-    token = security.make_access_token("OFF-ADMIN")
+    token = security.make_access_token("ADMIN001")
 
     filtered = client.get(
         "/evidence",
@@ -223,7 +235,7 @@ def test_evidence_list_filters_and_pagination(api_client):
 def test_only_same_zone_labs_append_custody(api_client, role, zone, expected):
     client, engine = api_client
     _seed_matrix(engine)
-    officer_id = f"OFF-APPEND-{role}-{zone}"
+    officer_id = _role_zone_officer_id(role, zone)
     with Session(engine) as session:
         session.add(
             Officer(
@@ -263,7 +275,7 @@ def test_only_same_zone_labs_append_custody(api_client, role, zone, expected):
 def test_release_is_zonal_admin_only_and_zone_scoped(api_client, role, zone, expected):
     client, engine = api_client
     _seed_matrix(engine)
-    officer_id = f"OFF-RELEASE-{role}-{zone}"
+    officer_id = _role_zone_officer_id(role, zone)
     with Session(engine) as session:
         session.add(
             Officer(
@@ -288,10 +300,10 @@ def test_released_evidence_becomes_visible_to_prosecutors_and_is_audited(api_cli
     client, engine = api_client
     _seed_matrix(engine)
     admin_headers = {
-        "Authorization": f"Bearer {security.make_access_token('OFF-ADMIN')}"
+        "Authorization": f"Bearer {security.make_access_token('ADMIN001')}"
     }
     prosecutor_headers = {
-        "Authorization": f"Bearer {security.make_access_token('OFF-PROSECUTOR')}"
+        "Authorization": f"Bearer {security.make_access_token('PROSEC01')}"
     }
 
     released = client.post("/admin/evidence/NT-OWN/release", headers=admin_headers)
@@ -319,10 +331,10 @@ def test_dashboard_is_zonal_admin_only(api_client, role, expected):
     client, engine = api_client
     _seed_matrix(engine)
     officer_id = {
-        "field_officer": "OFF-OWNER",
-        "lab": "OFF-LAB",
-        "zonal_admin": "OFF-ADMIN",
-        "prosecutor": "OFF-PROSECUTOR",
+        "field_officer": "OWNER001",
+        "lab": "LAB00001",
+        "zonal_admin": "ADMIN001",
+        "prosecutor": "PROSEC01",
     }[role]
 
     response = client.get(
@@ -348,10 +360,10 @@ def test_only_field_officers_can_analyze(api_client, monkeypatch, role, expected
     client, engine = api_client
     _seed_matrix(engine)
     officer_id = {
-        "field_officer": "OFF-OWNER",
-        "lab": "OFF-LAB",
-        "zonal_admin": "OFF-ADMIN",
-        "prosecutor": "OFF-PROSECUTOR",
+        "field_officer": "OWNER001",
+        "lab": "LAB00001",
+        "zonal_admin": "ADMIN001",
+        "prosecutor": "PROSEC01",
     }[role]
     monkeypatch.setattr(
         "app.main.classifier.analyze",

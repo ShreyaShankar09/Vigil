@@ -27,6 +27,7 @@
   "auth": {
     "login": {
       "officerId": "Officer ID",
+      "officerIdHint": "Use exactly 8 letters or numbers (A–Z, 0–9).",
       "password": "Password",
       "secureLogin": "Secure login",
       "deviceAuth": "Use device authentication",
@@ -39,6 +40,7 @@
       "language": "Language",
       "error": {
         "wrongCredentials": "Officer ID or password is incorrect.",
+        "invalidOfficerId": "Officer ID must be exactly 8 letters or numbers.",
         "lockedOut": "Too many failed sign-in attempts.",
         "serverUnavailable": "The sign-in service is unavailable. Check your connection and try again.",
         "expired": "Your session expired. Sign in again to continue.",
@@ -299,6 +301,8 @@
       "progress": "Capture progress",
       "caseId": "Case ID",
       "sampleType": "Sample type",
+      "suspectedDrug": "Suspected substance",
+      "selectSuspectedDrug": "Select the suspected substance",
       "kit": "Test kit",
       "continue": "Continue",
       "back": "Back",

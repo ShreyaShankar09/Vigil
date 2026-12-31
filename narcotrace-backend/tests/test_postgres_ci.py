@@ -45,10 +45,10 @@ def test_postgres_schema_migrations(monkeypatch):
 
         with Session(engine) as session:
             session.execute(delete(Evidence).where(Evidence.id == "NT-CI-PG"))
-            session.execute(delete(Officer).where(Officer.officer_id == "OFF-CI-PG"))
+            session.execute(delete(Officer).where(Officer.officer_id == "CIPG0001"))
             session.commit()
             officer = Officer(
-                officer_id="OFF-CI-PG",
+                officer_id="CIPG0001",
                 name="PostgreSQL CI",
                 role="field_officer",
                 zone="CI",
@@ -90,7 +90,7 @@ def test_postgres_schema_migrations(monkeypatch):
                 response = client.get(
                     "/evidence",
                     headers={
-                        "Authorization": f"Bearer {security.make_access_token('OFF-CI-PG')}"
+                        "Authorization": f"Bearer {security.make_access_token('CIPG0001')}"
                     },
                 )
             assert response.status_code == 200
@@ -100,6 +100,6 @@ def test_postgres_schema_migrations(monkeypatch):
     finally:
         with Session(engine) as session:
             session.execute(delete(Evidence).where(Evidence.id == "NT-CI-PG"))
-            session.execute(delete(Officer).where(Officer.officer_id == "OFF-CI-PG"))
+            session.execute(delete(Officer).where(Officer.officer_id == "CIPG0001"))
             session.commit()
         engine.dispose()

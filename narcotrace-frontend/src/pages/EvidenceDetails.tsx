@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth'
 import { useI18n } from '@/lib/i18n'
 import { apiEvidenceImage, apiGetEvidence, apiVerifyEvidence, ApiError } from '@/lib/api'
 import { evidenceFromApi } from '@/lib/evidence-data'
+import { formatSubstanceLabel } from '@/lib/drug-results'
 import { sha256Hex } from '@/lib/custody'
 import { useOnlineStatus } from '@/lib/use-online'
 import { localizeBackendCode } from '@/lib/localize-code'
@@ -133,6 +134,7 @@ export default function EvidenceDetails() {
             <Row label={t('evidence.caseId')} value={record.caseId} mono />
             <Row label={t('evidence.officerId')} value={<><bdi dir="ltr" className="font-mono">{record.officerId}</bdi> · {record.officerName}</>} />
             <Row label={t('evidence.testKitId')} value={record.testKitId} mono />
+            {record.suspectedSubstance && <Row label={t('test.capture.suspectedDrug')} value={formatSubstanceLabel(record.suspectedSubstance)} />}
             <Row label={t('evidence.sampleId')} value={record.id} mono />
           </Grid>
         </Section>

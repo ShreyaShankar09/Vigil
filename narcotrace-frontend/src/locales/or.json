@@ -27,6 +27,7 @@
   "auth": {
     "login": {
       "officerId": "ଅଧିକାରୀ ଆଇଡି",
+      "officerIdHint": "ଠିକ୍ 8ଟି ଇଂରାଜୀ ଅକ୍ଷର କିମ୍ବା ସଂଖ୍ୟା ବ୍ୟବହାର କରନ୍ତୁ (A–Z, 0–9)।",
       "password": "ପାସୱାର୍ଡ",
       "secureLogin": "ସୁରକ୍ଷିତ ଲଗଇନ୍",
       "deviceAuth": "ଡିଭାଇସ୍ ପ୍ରମାଣୀକରଣ ବ୍ୟବହାର କରନ୍ତୁ",
@@ -39,6 +40,7 @@
       "language": "ଭାଷା",
       "error": {
         "wrongCredentials": "ଅଧିକାରୀ ID କିମ୍ବା ପାସୱାର୍ଡ ଭୁଲ୍।",
+        "invalidOfficerId": "ଅଧିକାରୀ IDରେ ଠିକ୍ 8ଟି ଇଂରାଜୀ ଅକ୍ଷର କିମ୍ବା ସଂଖ୍ୟା ରହିବା ଆବଶ୍ୟକ।",
         "lockedOut": "ଅଧିକ ଚେଷ୍ଟା ହୋଇଛି।",
         "serverUnavailable": "ସାଇନ୍-ଇନ୍ ସେବା ଉପଲବ୍ଧ ନାହିଁ। ସଂଯୋଗ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
         "expired": "ଆପଣଙ୍କ ସେସନ୍ ସମାପ୍ତ ହୋଇଛି। ଜାରି ରଖିବାକୁ ପୁଣି ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।",
@@ -299,6 +301,8 @@
       "progress": "Capture progress",
       "caseId": "Case ID",
       "sampleType": "Sample type",
+      "suspectedDrug": "ସନ୍ଦିଗ୍ଧ ପଦାର୍ଥ",
+      "selectSuspectedDrug": "ସନ୍ଦିଗ୍ଧ ପଦାର୍ଥ ବାଛନ୍ତୁ",
       "kit": "Test kit",
       "continue": "Continue",
       "back": "Back",

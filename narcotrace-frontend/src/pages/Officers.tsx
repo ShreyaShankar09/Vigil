@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { ApiError, apiCreateOfficer, apiListOfficers, apiUpdateOfficer, type AuthUser, type ManagedOfficer } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { roleTranslationKeys, useI18n, type TKey } from '@/lib/i18n'
+import { isValidOfficerId } from '@/lib/officer-id'
 
 const roles: AuthUser['role'][] = ['field_officer', 'lab', 'zonal_admin', 'prosecutor']
 type AdminError = 'validation' | 'duplicate' | 'generic'
@@ -39,6 +40,10 @@ export default function Officers() {
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setCreateError(null)
+    if (!isValidOfficerId(officerId)) {
+      setCreateError('validation')
+      return
+    }
     if (temporaryPassword.length < 10 || temporaryPassword.toLocaleLowerCase() === officerId.toLocaleLowerCase()) {
       setCreateError('validation')
       return
@@ -46,7 +51,7 @@ export default function Officers() {
     setBusy(true)
     try {
       const created = await apiCreateOfficer({
-        officer_id: officerId.trim(),
+        officer_id: officerId,
         name: name.trim(),
         role,
         zone: zone.trim() || undefined,
@@ -95,7 +100,10 @@ export default function Officers() {
     <AppShell title={t('admin.title')} subtitle={t('admin.subtitle')}>
       <div className="mx-auto max-w-4xl space-y-6">
         <form onSubmit={create} className="grid gap-3 rounded-xl border border-line-800 bg-ink-800 p-4 sm:grid-cols-2">
-          <TextField id="new-officer-id" label={t('admin.officerId')} value={officerId} onChange={setOfficerId} maxLength={20} required />
+          <div>
+            <TextField id="new-officer-id" label={t('admin.officerId')} value={officerId} onChange={setOfficerId} maxLength={8} required />
+            <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
+          </div>
           <TextField id="new-officer-name" label={t('admin.name')} value={name} onChange={setName} maxLength={100} required />
           <TextField id="new-officer-zone" label={t('admin.zone')} value={zone} onChange={setZone} maxLength={80} />
           <div>

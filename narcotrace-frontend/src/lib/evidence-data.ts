@@ -104,6 +104,7 @@ export function evidenceFromApi(api: EvidenceApiRecord): EvidenceRecord {
     officerName: typeof api.extra.officer_name === 'string' ? api.extra.officer_name : api.officer_id,
     testKitId: api.test_kit_id,
     sampleType: api.sample_type,
+    suspectedSubstance: typeof api.suspected_substance === 'string' ? api.suspected_substance : null,
     verdict: api.verdict,
     substance: api.substance,
     confidence: api.confidence,

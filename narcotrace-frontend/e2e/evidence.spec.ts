@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 
 const officer = {
-  officer_id: 'OFF-271',
+  officer_id: 'OFF27100',
   name: 'Test Officer',
   role: 'field_officer',
   zone: 'Zone A',
@@ -193,6 +193,8 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await page.getByLabel('Case ID').fill('CASE-123')
   await page.getByLabel('Sample type').fill('powder')
+  await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
+  await page.getByLabel('Suspected substance').selectOption('cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
 

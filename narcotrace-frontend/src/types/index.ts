@@ -91,6 +91,7 @@ export interface EvidenceRecord {
   officerName: string
   testKitId: string
   sampleType: string
+  suspectedSubstance?: string | null
   verdict: ResultVerdict | null
   substance: string | null
   confidence: number | null
@@ -144,6 +145,7 @@ export interface EvidenceApiRecord {
   zone: string
   test_kit_id: string
   sample_type: string
+  suspected_substance?: string | null
   verdict: ResultVerdict
   substance: string
   confidence: number

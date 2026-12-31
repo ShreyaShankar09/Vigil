@@ -18,7 +18,7 @@ const locales = [
 ] as const
 
 async function signIn(page: Page) {
-  await page.locator('#officer-id').fill('OFF-E2E-001')
+  await page.locator('#officer-id').fill('FIELD001')
   await page.locator('#password').fill('E2E-Password-2026')
   await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(/\/dashboard$/)
@@ -86,7 +86,7 @@ test('language switch persists through login and role pages have no raw translat
 
 test.afterEach(async ({ request }) => {
   const login = await request.post('http://localhost:8000/auth/login', {
-    data: { officer_id: 'OFF-E2E-001', password: 'E2E-Password-2026' },
+    data: { officer_id: 'FIELD001', password: 'E2E-Password-2026' },
   })
   if (login.status() === 200) {
     const payload = (await login.json()) as { token?: string }

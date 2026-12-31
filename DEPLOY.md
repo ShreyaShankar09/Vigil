@@ -61,12 +61,15 @@ characters; `DATA_KEY_HEX` must be exactly 64 hex characters.
 ### Bootstrap an administrator and demo officer
 
 1. From the Render service shell, run `python -m app.seed --admin` once. Enter the initial
-   zonal administrator ID, name, zone, and a unique password when prompted. This command
-   refuses to create another initial administrator if one already exists.
+   zonal administrator ID, name, zone, and a unique password when prompted. The ID must be
+   exactly 8 ASCII letters and digits (no spaces or punctuation), matching the sign-in and
+   account-management rules. This command refuses to create another initial administrator
+   if one already exists.
 2. Open the deployed VIGIL frontend and sign in as that administrator.
 3. Open **Officers** (`/admin/officers`) and create a `field_officer` demo account with a
-   temporary password of at least 10 characters. Give those credentials only to the demo
-   operator and change the password on first sign-in.
+   unique ID of exactly 8 ASCII letters and digits and a temporary password of at least 10
+   characters. Give those credentials only to the demo operator and change the password on
+   first sign-in.
 4. Do not use the checked-in E2E test accounts in a public deployment.
 
 ## 3. Deploy the frontend on Vercel

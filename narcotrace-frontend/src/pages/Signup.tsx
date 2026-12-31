@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/Button'
 import { LanguageSelector } from '@/components/ui/LanguageSelector'
 import { ApiError, apiRegisterOfficer } from '@/lib/api'
 import { useI18n, roleTranslationKeys } from '@/lib/i18n'
+import { isValidOfficerId } from '@/lib/officer-id'
 
-type SignupError = 'duplicate' | 'validation' | 'serverUnavailable' | 'generic'
+type SignupError = 'duplicate' | 'validation' | 'serverUnavailable' | 'invalidOfficerId' | 'generic'
 
 const officerRoles = ['field_officer', 'lab', 'zonal_admin', 'prosecutor'] as const
 
@@ -25,11 +26,15 @@ export default function Signup() {
     event.preventDefault()
     if (submitting) return
     setError(null)
+    if (!isValidOfficerId(officerId)) {
+      setError('invalidOfficerId')
+      return
+    }
     if (password !== confirmPassword) {
       setError('passwordMismatch')
       return
     }
-    if (password.length < 10 || password.toLocaleLowerCase() === officerId.trim().toLocaleLowerCase()) {
+    if (password.length < 10 || password.toLocaleLowerCase() === officerId.toLocaleLowerCase()) {
       setError('validation')
       return
     }
@@ -37,7 +42,7 @@ export default function Signup() {
     setSubmitting(true)
     try {
       await apiRegisterOfficer({
-        officer_id: officerId.trim(),
+        officer_id: officerId,
         name: name.trim(),
         zone: zone.trim(),
         language: lang === 'en-XA' ? 'en' : lang,
@@ -61,7 +66,9 @@ export default function Signup() {
 
   const errorText = error === 'passwordMismatch'
     ? t('auth.changePassword.mismatch')
-    : error
+    : error === 'invalidOfficerId'
+      ? t('login.error.invalidOfficerId')
+      : error
       ? t(error === 'duplicate'
         ? 'admin.error.duplicate'
         : error === 'validation'
@@ -118,7 +125,10 @@ export default function Signup() {
 
             <form onSubmit={submit} aria-busy={submitting} className="mt-5 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                <TextField id="signup-officer-id" label={t('login.officerId')} value={officerId} onChange={setOfficerId} maxLength={20} autoComplete="username" required />
+                <div>
+                  <TextField id="signup-officer-id" label={t('login.officerId')} value={officerId} onChange={setOfficerId} maxLength={8} autoComplete="username" required />
+                  <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
+                </div>
                 <TextField id="signup-name" label={t('admin.name')} value={name} onChange={setName} maxLength={100} autoComplete="name" required />
               </div>
               <TextField id="signup-zone" label={t('admin.zone')} value={zone} onChange={setZone} maxLength={80} required />

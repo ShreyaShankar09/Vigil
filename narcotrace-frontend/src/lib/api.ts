@@ -405,6 +405,7 @@ export async function apiSyncEvidence(
       case_id: record.caseId,
       test_kit_id: record.testKitId,
       sample_type: record.sampleType,
+      suspected_substance: record.suspectedSubstance ?? null,
       verdict: record.verdict,
       substance: record.substance,
       confidence: record.confidence,

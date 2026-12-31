@@ -90,7 +90,7 @@ def test_database_daily_anchor():
             Evidence(
                 id=eid,
                 case_id="CASE-01",
-                officer_id="OFF-01",
+                officer_id="ANCHOR01",
                 zone="North",
                 test_kit_id="KIT-COC-04",
                 sample_type="powder",

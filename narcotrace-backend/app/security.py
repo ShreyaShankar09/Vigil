@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -16,8 +17,15 @@ SECRET = settings.jwt_secret.get_secret_value()
 DATA_KEY = bytes.fromhex(settings.data_key_hex)
 pwd = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 ROLES = ("field_officer", "zonal_admin", "lab", "prosecutor")  # prosecutor/lab = read-only
+OFFICER_ID_PATTERN = re.compile(r"[A-Za-z0-9]{8}")
 ACCESS_TOKEN_TTL = timedelta(minutes=15)
 REFRESH_TOKEN_TTL = timedelta(hours=8)
+
+
+def validate_officer_id(value: object) -> str:
+    if not isinstance(value, str) or OFFICER_ID_PATTERN.fullmatch(value) is None:
+        raise ValueError("Officer ID must be exactly 8 ASCII letters or digits")
+    return value
 
 
 def make_access_token(officer_id: str) -> str:

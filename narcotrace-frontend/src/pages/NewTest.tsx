@@ -21,6 +21,7 @@ import { useOnlineStatus } from '@/lib/use-online'
 import type { AnalyzeResponse, EvidenceRecord, KitInfo } from '@/types'
 import { cn, formatNumber } from '@/lib/utils'
 import { localizeBackendCode } from '@/lib/localize-code'
+import { formatSubstanceLabel, supportedSubstancesForReagent } from '@/lib/drug-results'
 
 type Step = 'identify' | 'capture' | 'review'
 
@@ -34,6 +35,7 @@ export default function NewTest() {
   const [sampleType, setSampleType] = useState('')
   const [kits, setKits] = useState<KitInfo[]>([])
   const [kitId, setKitId] = useState('')
+  const [selectedSuspectedSubstance, setSelectedSuspectedSubstance] = useState('')
   const [kitsError, setKitsError] = useState(false)
   const [reagentAddedAt, setReagentAddedAt] = useState<number | null>(null)
   const [secondsSinceReagent, setSecondsSinceReagent] = useState<number | null>(null)
@@ -159,6 +161,7 @@ export default function NewTest() {
         officerName: actor,
         testKitId: kitId,
         sampleType: sampleType.trim(),
+        suspectedSubstance: selectedSuspectedSubstance,
         verdict: null,
         substance: null,
         confidence: null,
@@ -216,6 +219,10 @@ export default function NewTest() {
 
   const record = current?.record
   const kit = kits.find((entry) => entry.id === kitId)
+  const suspectedSubstances = kit ? supportedSubstancesForReagent(kit.id) : []
+  const suspectedSubstance = suspectedSubstances.includes(selectedSuspectedSubstance)
+    ? selectedSuspectedSubstance
+    : ''
   const visualSteps = [
     t('evidence.caseId'),
     t('test.capture.captureEvidence'),
@@ -251,8 +258,31 @@ export default function NewTest() {
               <input value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} required />
             </Field>
             <Field label={t('test.capture.kit')}>
-              <select value={kitId} onChange={(event) => setKitId(event.target.value)} className={inputClass} disabled={kits.length === 0} required>
+              <select
+                value={kitId}
+                onChange={(event) => {
+                  setKitId(event.target.value)
+                  setSelectedSuspectedSubstance('')
+                }}
+                className={inputClass}
+                disabled={kits.length === 0}
+                required
+              >
                 {kits.map((entry) => <option key={entry.id} value={entry.id}>{entry.id} — {entry.reagent}</option>)}
+              </select>
+            </Field>
+            <Field label={t('test.capture.suspectedDrug')}>
+              <select
+                value={suspectedSubstance}
+                onChange={(event) => setSelectedSuspectedSubstance(event.target.value)}
+                className={inputClass}
+                disabled={suspectedSubstances.length === 0}
+                required
+              >
+                <option value="">{t('test.capture.selectSuspectedDrug')}</option>
+                {suspectedSubstances.map((substance) => (
+                  <option key={substance} value={substance}>{formatSubstanceLabel(substance)}</option>
+                ))}
               </select>
             </Field>
             {kitsError && <p role="alert" className="text-sm text-caution-400">{t('capture.kitsUnavailable')}</p>}
@@ -265,7 +295,7 @@ export default function NewTest() {
             <Button
               size="lg"
               className="w-full"
-              disabled={!caseId.trim() || !sampleType.trim() || !kitId || kits.length === 0}
+              disabled={!caseId.trim() || !sampleType.trim() || !kitId || !suspectedSubstance || kits.length === 0}
               onClick={() => setStep('capture')}
             >
               {t('test.capture.continue')}
@@ -286,6 +316,11 @@ export default function NewTest() {
         {step === 'review' && record && current && (
           <div className="space-y-4">
             <div className="rounded-lg border border-line-800 bg-ink-800 p-4">
+              {record.suspectedSubstance && (
+                <p className="mb-2 text-sm text-mist-300">
+                  {t('test.capture.suspectedDrug')}: {formatSubstanceLabel(record.suspectedSubstance)}
+                </p>
+              )}
               <p dir="ltr" className="font-mono text-sm text-mist-100">{record.id}</p>
               <p dir="ltr" className="mt-1 break-all font-mono text-sm text-mist-400">{t('capture.hash')}: {record.sha256}</p>
               <p className="mt-2 flex items-center gap-1 text-sm text-mist-400">

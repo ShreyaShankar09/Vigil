@@ -44,6 +44,34 @@ def jpeg_bytes() -> bytes:
 
 
 @pytest.mark.parametrize("authorization", [None, "Bearer", "Basic abc", "Bearer one two"])
+@pytest.mark.parametrize("officer_id", ["SHORT12", "TOOLONG99", "ABC-1234", "ABC 1234", "ÄBC12345"])
+def test_login_rejects_officer_ids_outside_eight_ascii_alphanumeric_characters(api_client, officer_id):
+    client, _ = api_client
+
+    response = client.post(
+        "/auth/login",
+        json={"officer_id": officer_id, "password": "secure-password"},
+    )
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("officer_id", ["SHORT12", "TOOLONG99", "ABC-1234", "ABC 1234", "ÄBC12345"])
+def test_registration_rejects_officer_ids_outside_eight_ascii_alphanumeric_characters(api_client, officer_id):
+    client, _ = api_client
+
+    response = client.post(
+        "/auth/register",
+        json={
+            "officer_id": officer_id,
+            "name": "Invalid ID",
+            "password": "Secure-Password-2026",
+        },
+    )
+
+    assert response.status_code == 422
+
+
 def test_missing_or_malformed_authorization_returns_401(api_client, authorization):
     client, _ = api_client
     headers = {} if authorization is None else {"Authorization": authorization}
@@ -54,10 +82,10 @@ def test_missing_or_malformed_authorization_returns_401(api_client, authorizatio
 
 def test_officer_language_can_be_updated_on_profile(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-LANGUAGE")
+    add_officer(engine, "LANG0001")
     login_response = client.post(
         "/auth/login",
-        json={"officer_id": "OFF-LANGUAGE", "password": "secure-password"},
+        json={"officer_id": "LANG0001", "password": "secure-password"},
     )
     headers = bearer(login_response.json()["token"])
 
@@ -70,11 +98,11 @@ def test_officer_language_can_be_updated_on_profile(api_client):
 
 def test_login_issues_short_access_token_and_rotating_http_only_refresh_cookie(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-2001")
+    add_officer(engine, "LOGIN001")
 
     login_response = client.post(
         "/auth/login",
-        json={"officer_id": "OFF-2001", "password": "secure-password"},
+        json={"officer_id": "LOGIN001", "password": "secure-password"},
     )
     assert login_response.status_code == 200
     access_token = login_response.json()["token"]
@@ -105,22 +133,22 @@ def test_login_issues_short_access_token_and_rotating_http_only_refresh_cookie(a
 
 def test_disabled_account_login_returns_machine_readable_error_and_audit(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-DISABLED")
+    add_officer(engine, "DISABL01")
     with Session(engine) as session:
-        officer = session.get(Officer, "OFF-DISABLED")
+        officer = session.get(Officer, "DISABL01")
         assert officer is not None
         officer.is_disabled = True
         session.commit()
 
     response = client.post(
         "/auth/login",
-        json={"officer_id": "OFF-DISABLED", "password": "secure-password"},
+        json={"officer_id": "DISABL01", "password": "secure-password"},
     )
 
     assert response.status_code == 403
     assert response.json()["detail"] == {"code": "ACCOUNT_DISABLED"}
     with Session(engine) as session:
-        attempt = session.scalar(select(LoginAttempt).where(LoginAttempt.officer_id == "off-disabled"))
+        attempt = session.scalar(select(LoginAttempt).where(LoginAttempt.officer_id == "disabl01"))
         assert attempt is not None and not attempt.succeeded
         assert session.scalar(
             select(AuditLog).where(AuditLog.action == "auth.login.disabled")
@@ -129,8 +157,8 @@ def test_disabled_account_login_returns_machine_readable_error_and_audit(api_cli
 
 def test_password_change_required_and_password_policy(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-2002", must_change_password=True)
-    token = security.make_access_token("OFF-2002")
+    add_officer(engine, "CHANG002", must_change_password=True)
+    token = security.make_access_token("CHANG002")
 
     assert client.get("/model/info", headers=bearer(token)).status_code == 403
     profile = client.get("/me", headers=bearer(token))
@@ -140,7 +168,7 @@ def test_password_change_required_and_password_policy(api_client):
     rejected = client.post(
         "/auth/change-password",
         headers=bearer(token),
-        json={"current_password": "secure-password", "new_password": "OFF-2002"},
+        json={"current_password": "secure-password", "new_password": "CHANG002"},
     )
     assert rejected.status_code == 422
 
@@ -152,7 +180,7 @@ def test_password_change_required_and_password_policy(api_client):
     assert changed.status_code == 200
     assert client.get("/model/info", headers=bearer(token)).status_code == 200
     with Session(engine) as session:
-        officer = session.get(Officer, "OFF-2002")
+        officer = session.get(Officer, "CHANG002")
         assert officer is not None
         assert security.pwd.verify("new-secure-password", officer.password_hash)
         assert not officer.must_change_password
@@ -164,12 +192,12 @@ def test_officer_login_limit_records_attempts_and_retry_after(api_client):
     for _ in range(5):
         response = client.post(
             "/auth/login",
-            json={"officer_id": "OFF-LOCKED", "password": "incorrect"},
+            json={"officer_id": "LOCK0001", "password": "incorrect"},
         )
         assert response.status_code == 401
     officer_limited = client.post(
         "/auth/login",
-        json={"officer_id": "OFF-LOCKED", "password": "incorrect"},
+        json={"officer_id": "LOCK0001", "password": "incorrect"},
     )
     assert officer_limited.status_code == 429
     assert int(officer_limited.headers["Retry-After"]) > 0
@@ -187,12 +215,12 @@ def test_ip_login_limit_records_attempts_and_retry_after(api_client):
     for index in range(10):
         response = client.post(
             "/auth/login",
-            json={"officer_id": f"UNKNOWN-{index}", "password": "incorrect"},
+            json={"officer_id": f"UNK{index:05d}", "password": "incorrect"},
         )
         assert response.status_code == 401
     ip_limited = client.post(
         "/auth/login",
-        json={"officer_id": "UNKNOWN-LAST", "password": "incorrect"},
+        json={"officer_id": "UNK99999", "password": "incorrect"},
     )
     assert ip_limited.status_code == 429
     assert int(ip_limited.headers["Retry-After"]) > 0
@@ -206,12 +234,12 @@ def test_ip_login_limit_records_attempts_and_retry_after(api_client):
 
 def test_only_zonal_admins_can_provision_and_reset_officers(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-ADMIN", role="zonal_admin")
-    add_officer(engine, "OFF-FIELD")
-    admin_token = security.make_access_token("OFF-ADMIN")
-    field_token = security.make_access_token("OFF-FIELD")
+    add_officer(engine, "ADMIN001", role="zonal_admin")
+    add_officer(engine, "FIELD001")
+    admin_token = security.make_access_token("ADMIN001")
+    field_token = security.make_access_token("FIELD001")
     payload = {
-        "officer_id": "OFF-NEW",
+        "officer_id": "NEWUSER1",
         "name": "New Officer",
         "password": "initial-password",
     }
@@ -235,42 +263,61 @@ def test_only_zonal_admins_can_provision_and_reset_officers(api_client):
     assert created.json().get("password_hash") is None
     listed = client.get("/admin/officers", headers=bearer(admin_token))
     assert listed.status_code == 200
-    assert any(officer["officer_id"] == "OFF-NEW" for officer in listed.json())
+    assert any(officer["officer_id"] == "NEWUSER1" for officer in listed.json())
 
     reset = client.patch(
-        "/admin/officers/OFF-NEW",
+        "/admin/officers/NEWUSER1",
         headers=bearer(admin_token),
         json={"temporary_password": "reset-password", "disabled": True},
     )
     assert reset.status_code == 200
     assert reset.json()["is_disabled"] is True
     enabled = client.patch(
-        "/admin/officers/OFF-NEW",
+        "/admin/officers/NEWUSER1",
         headers=bearer(admin_token),
         json={"disabled": False},
     )
     assert enabled.json()["must_change_password"] is True
 
     with Session(engine) as session:
-        created_officer = session.get(Officer, "OFF-NEW")
+        created_officer = session.get(Officer, "NEWUSER1")
         assert created_officer is not None
         assert created_officer.password_hash.startswith("$2b$12$")
         actions = set(session.scalars(select(AuditLog.action)).all())
         assert {"admin.officer.created", "admin.officers.listed", "admin.officer.updated"} <= actions
 
 
+def test_admin_cannot_create_officer_with_invalid_id(api_client):
+        client, engine = api_client
+        add_officer(engine, "ADMIN003", role="zonal_admin")
+        token = security.make_access_token("ADMIN003")
+
+        response = client.post(
+            "/admin/officers",
+            headers=bearer(token),
+            json={
+                "officer_id": "BAD-0001",
+                "name": "Invalid ID",
+                "password": "Secure-Password-2026",
+            },
+        )
+
+        assert response.status_code == 422
+
+
+
 def test_officer_management_is_limited_to_admin_zone(api_client):
     client, engine = api_client
-    add_officer(engine, "OFF-ADMIN-ZONE", role="zonal_admin", zone="North")
-    add_officer(engine, "OFF-IN-ZONE", zone="North")
-    add_officer(engine, "OFF-OUT-ZONE", zone="South")
-    token = security.make_access_token("OFF-ADMIN-ZONE")
+    add_officer(engine, "ADMIN002", role="zonal_admin", zone="North")
+    add_officer(engine, "INZONE01", zone="North")
+    add_officer(engine, "OUTZONE1", zone="South")
+    token = security.make_access_token("ADMIN002")
 
     created = client.post(
         "/admin/officers",
         headers=bearer(token),
         json={
-            "officer_id": "OFF-CREATED-ZONE",
+            "officer_id": "NEWZONE1",
             "name": "Created in North",
             "password": "initial-password",
         },
@@ -279,7 +326,7 @@ def test_officer_management_is_limited_to_admin_zone(api_client):
         "/admin/officers",
         headers=bearer(token),
         json={
-            "officer_id": "OFF-CREATED-SOUTH",
+            "officer_id": "NEWSOUT1",
             "name": "Created in South",
             "zone": "South",
             "password": "initial-password",
@@ -287,7 +334,7 @@ def test_officer_management_is_limited_to_admin_zone(api_client):
     )
     listed = client.get("/admin/officers", headers=bearer(token))
     outside_patch = client.patch(
-        "/admin/officers/OFF-OUT-ZONE",
+        "/admin/officers/OUTZONE1",
         headers=bearer(token),
         json={"disabled": True},
     )
@@ -296,19 +343,19 @@ def test_officer_management_is_limited_to_admin_zone(api_client):
     assert created.json()["zone"] == "North"
     assert outside_create.status_code == 403
     assert {officer["officer_id"] for officer in listed.json()} == {
-        "OFF-ADMIN-ZONE",
-        "OFF-IN-ZONE",
-        "OFF-CREATED-ZONE",
+        "ADMIN002",
+        "INZONE01",
+        "NEWZONE1",
     }
     assert outside_patch.status_code == 403
 
 
 def test_evidence_actions_write_audit_records(api_client, monkeypatch):
     client, engine = api_client
-    add_officer(engine, "OFF-EVIDENCE")
-    add_officer(engine, "OFF-LAB", role="lab")
-    token = security.make_access_token("OFF-EVIDENCE")
-    lab_token = security.make_access_token("OFF-LAB")
+    add_officer(engine, "EVID0001")
+    add_officer(engine, "LAB00001", role="lab")
+    token = security.make_access_token("EVID0001")
+    lab_token = security.make_access_token("LAB00001")
     monkeypatch.setattr(
         "app.main.classifier.analyze",
         lambda image, kit_id: {"verdict": "positive", "kit_id": kit_id},
@@ -325,7 +372,7 @@ def test_evidence_actions_write_audit_records(api_client, monkeypatch):
     payload = {
         "label": "Sealed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "actor": "OFF-EVIDENCE",
+        "actor": "EVID0001",
         "location": "Test",
         "gpsVerified": True,
     }
@@ -340,8 +387,9 @@ def test_evidence_actions_write_audit_records(api_client, monkeypatch):
         json={
             "id": "NT-TEST-01",
             "case_id": "CASE-TEST",
-            "test_kit_id": "KIT-COC-04",
+            "test_kit_id": "cobalt_thiocyanate",
             "sample_type": "powder",
+            "suspected_substance": "cocaine",
             "verdict": "positive",
             "substance": "cocaine",
             "confidence": 95.0,
@@ -382,7 +430,7 @@ def test_officer_registration_and_login(api_client):
     res = client.post(
         "/auth/register",
         json={
-            "officer_id": "OFF-REG-01",
+            "officer_id": "REG00001",
             "name": "Registered Officer",
             "role": "field_officer",
             "zone": "Bengaluru",
@@ -392,7 +440,7 @@ def test_officer_registration_and_login(api_client):
     )
     assert res.status_code == 201
     payload = res.json()
-    assert payload["officer_id"] == "OFF-REG-01"
+    assert payload["officer_id"] == "REG00001"
     assert payload["role"] == "field_officer"
     assert payload["language"] == "kn"
     assert payload["must_change_password"] is False
@@ -402,7 +450,7 @@ def test_officer_registration_and_login(api_client):
     dup = client.post(
         "/auth/register",
         json={
-            "officer_id": "OFF-REG-01",
+            "officer_id": "REG00001",
             "name": "Duplicate Officer",
             "role": "field_officer",
             "zone": "Bengaluru",
@@ -416,7 +464,7 @@ def test_officer_registration_and_login(api_client):
     short = client.post(
         "/auth/register",
         json={
-            "officer_id": "OFF-REG-02",
+            "officer_id": "REG00002",
             "name": "Short Pass",
             "role": "field_officer",
             "zone": "Bengaluru",
@@ -429,7 +477,7 @@ def test_officer_registration_and_login(api_client):
     # Now login with the newly registered account
     login = client.post(
         "/auth/login",
-        json={"officer_id": "OFF-REG-01", "password": "Secure-Password-2026"},
+        json={"officer_id": "REG00001", "password": "Secure-Password-2026"},
     )
     assert login.status_code == 200
     login_payload = login.json()
@@ -441,10 +489,15 @@ def test_officer_registration_and_login(api_client):
 @pytest.mark.parametrize("role", ["zonal_admin", "lab", "prosecutor"])
 def test_public_registration_cannot_create_privileged_officers(api_client, role):
     client, engine = api_client
+    officer_id = {
+        "zonal_admin": "REGADMIN",
+        "lab": "REGLAB01",
+        "prosecutor": "REGPROS1",
+    }[role]
     response = client.post(
         "/auth/register",
         json={
-            "officer_id": f"OFF-REG-{role.upper()}",
+            "officer_id": officer_id,
             "name": "Unprivileged Registration",
             "role": role,
             "zone": "Bengaluru",
@@ -455,5 +508,5 @@ def test_public_registration_cannot_create_privileged_officers(api_client, role)
 
     assert response.status_code == 422
     with Session(engine) as session:
-        assert session.get(Officer, f"OFF-REG-{role.upper()}") is None
+        assert session.get(Officer, officer_id) is None
 

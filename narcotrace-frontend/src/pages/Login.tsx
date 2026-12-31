@@ -7,8 +7,9 @@ import { useAuth } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
 import { useI18n } from '@/lib/i18n'
 import { homeForRole } from '@/lib/nav'
+import { isValidOfficerId } from '@/lib/officer-id'
 
-type LoginError = 'wrongCredentials' | 'lockedOut' | 'serverUnavailable' | 'expired' | 'disabled' | 'generic'
+type LoginError = 'wrongCredentials' | 'lockedOut' | 'serverUnavailable' | 'expired' | 'disabled' | 'invalidOfficerId' | 'generic'
 
 function messageKey(error: LoginError) {
   return `login.error.${error}` as const
@@ -52,11 +53,15 @@ export default function Login() {
     if (submitting || retrySeconds > 0) return
     setError(null)
     setRetrySeconds(0)
+    if (!isValidOfficerId(officerId)) {
+      setError('invalidOfficerId')
+      return
+    }
     const submittedPassword = password
     setPassword('')
     setSubmitting(true)
     try {
-      const user = await signIn(officerId.trim(), submittedPassword)
+      const user = await signIn(officerId, submittedPassword)
       navigate(user.mustChangePassword ? '/change-password' : homeForRole(user.role), { replace: true })
     } catch (caught) {
       if (caught instanceof ApiError) {
@@ -130,10 +135,12 @@ export default function Login() {
               name="username"
               autoComplete="username"
               required
+              maxLength={8}
               value={officerId}
               onChange={(event) => setOfficerId(event.target.value)}
               className="h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 text-base text-mist-100 outline-none transition focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
             />
+            <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
           </div>
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-mist-200">{t('login.password')}</label>

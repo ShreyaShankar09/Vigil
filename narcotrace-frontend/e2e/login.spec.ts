@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
 
 const officer = {
-  officer_id: 'OFF-271',
+  officer_id: 'OFF27100',
   name: 'Test Officer',
   role: 'field_officer',
   zone: 'Zone A',

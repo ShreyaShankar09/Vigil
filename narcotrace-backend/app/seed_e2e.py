@@ -18,14 +18,22 @@ from .models import CustodyEvent, Evidence, LoginAttempt, Officer, RefreshToken
 
 PASSWORD = "E2E-Password-2026"
 OFFICERS = (
-    ("ZONAL-E2E-1", "E2E Administrator", "zonal_admin", "Bengaluru"),
-    ("OFF-E2E-001", "E2E Officer", "field_officer", "Bengaluru"),
-    ("OFF-E2E-002", "E2E Other Officer", "field_officer", "Bengaluru"),
-    ("OFF-E2E-LOCK", "E2E Lockout Officer", "field_officer", "Bengaluru"),
-    ("LAB-E2E-001", "E2E Laboratory Officer", "lab", "Bengaluru"),
-    ("PROS-E2E-01", "E2E Prosecutor", "prosecutor", "Bengaluru"),
+    ("ZONAL001", "E2E Administrator", "zonal_admin", "Bengaluru"),
+    ("FIELD001", "E2E Officer", "field_officer", "Bengaluru"),
+    ("FIELD002", "E2E Other Officer", "field_officer", "Bengaluru"),
+    ("LOCK0001", "E2E Lockout Officer", "field_officer", "Bengaluru"),
+    ("LAB00001", "E2E Laboratory Officer", "lab", "Bengaluru"),
+    ("PROS0001", "E2E Prosecutor", "prosecutor", "Bengaluru"),
 )
 OFFICER_IDS = tuple(officer[0] for officer in OFFICERS)
+LEGACY_OFFICER_IDS = (
+    "ZONAL-E2E-1",
+    "OFF-E2E-001",
+    "OFF-E2E-002",
+    "OFF-E2E-LOCK",
+    "LAB-E2E-001",
+    "PROS-E2E-01",
+)
 
 
 def _tiny_png() -> bytes:
@@ -81,7 +89,8 @@ def _add_evidence(session: Session, evidence_id: str, owner: str, *, released: b
 def _reset(session: Session) -> None:
     officer_id_filter = or_(
         Officer.officer_id.in_(OFFICER_IDS),
-        Officer.officer_id.like("E2E-NEW-%"),
+        Officer.officer_id.in_(LEGACY_OFFICER_IDS),
+        Officer.officer_id.like("E2ENEW%"),
     )
     evidence_filter = or_(Evidence.id.like("E2E-%"), Evidence.case_id.like("E2E-%"))
     evidence_ids = select(Evidence.id).where(evidence_filter)
@@ -91,15 +100,18 @@ def _reset(session: Session) -> None:
         delete(RefreshToken).where(
             or_(
                 RefreshToken.officer_id.in_(OFFICER_IDS),
-                RefreshToken.officer_id.like("E2E-NEW-%"),
+                RefreshToken.officer_id.in_(LEGACY_OFFICER_IDS),
+                RefreshToken.officer_id.like("E2ENEW%"),
             )
         )
     )
     session.execute(
         delete(LoginAttempt).where(
             or_(
-                LoginAttempt.officer_id.in_([value.casefold() for value in OFFICER_IDS]),
-                LoginAttempt.officer_id.like("e2e-new-%"),
+                LoginAttempt.officer_id.in_(
+                    [value.casefold() for value in (*OFFICER_IDS, *LEGACY_OFFICER_IDS)]
+                ),
+                LoginAttempt.officer_id.like("e2enew%"),
             )
         )
     )
@@ -125,11 +137,11 @@ def main() -> None:
                 )
             )
         session.flush()
-        _add_evidence(session, "E2E-OWN-0001", "OFF-E2E-001")
-        _add_evidence(session, "E2E-OTHER-01", "OFF-E2E-002")
-        _add_evidence(session, "E2E-REL-0001", "OFF-E2E-002", released=True)
-        _add_evidence(session, "E2E-TAMPER-I", "OFF-E2E-001")
-        _add_evidence(session, "E2E-TAMPER-C", "OFF-E2E-001")
+        _add_evidence(session, "E2E-OWN-0001", "FIELD001")
+        _add_evidence(session, "E2E-OTHER-01", "FIELD002")
+        _add_evidence(session, "E2E-REL-0001", "FIELD002", released=True)
+        _add_evidence(session, "E2E-TAMPER-I", "FIELD001")
+        _add_evidence(session, "E2E-TAMPER-C", "FIELD001")
         session.commit()
     print("Seeded E2E roles and evidence: " + ", ".join(OFFICER_IDS))
 

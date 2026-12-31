@@ -21,18 +21,20 @@ def main() -> None:
         if existing_admin is not None:
             raise SystemExit("A zonal administrator already exists")
 
-        officer_id = input("Admin officer ID: ").strip()
+        officer_id = input("Admin officer ID: ")
         name = input("Admin name: ").strip()
         zone = input("Zone: ").strip()
+        try:
+            security.validate_officer_id(officer_id)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
         if (
-            not officer_id
-            or len(officer_id) > 20
-            or not name
+            not name
             or len(name) > 100
             or not zone
             or len(zone) > 80
         ):
-            raise SystemExit("Officer ID, name, or zone is invalid")
+            raise SystemExit("Admin name or zone is invalid")
         if session.get(Officer, officer_id) is not None:
             raise SystemExit("That officer ID already exists")
 

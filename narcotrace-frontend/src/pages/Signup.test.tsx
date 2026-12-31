@@ -32,7 +32,7 @@ describe('field officer registration', () => {
       String(input).endsWith('/me')
         ? jsonResponse(401, { detail: 'Unauthorized' })
         : jsonResponse(201, {
-            officer_id: 'FIELD-21',
+            officer_id: 'FIELD001',
             name: 'Field Officer',
             role: 'field_officer',
             zone: 'Mysuru',
@@ -49,7 +49,7 @@ describe('field officer registration', () => {
 
     await screen.findByRole('heading', { name: dictionaries.en['signup.title'] })
     expect(screen.getByRole('link', { name: dictionaries.en['signup.signInLink'] })).toHaveAttribute('href', '/login')
-    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'FIELD-21')
+    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'FIELD001')
     await user.type(screen.getByLabelText(dictionaries.en['admin.name']), 'Field Officer')
     await user.type(screen.getByLabelText(dictionaries.en['admin.zone']), 'Mysuru')
     await user.type(screen.getByLabelText(dictionaries.en['login.password']), 'Strong-Password-21')
@@ -60,10 +60,26 @@ describe('field officer registration', () => {
     const registration = fetchMock.mock.calls.find(([input]) => String(input).endsWith('/auth/register'))
     expect(registration).toBeDefined()
     expect(JSON.parse(String(registration?.[1]?.body))).toMatchObject({
-      officer_id: 'FIELD-21',
+      officer_id: 'FIELD001',
       role: 'field_officer',
       language: 'en',
     })
+  })
+
+  it('requires an eight-character alphanumeric officer ID', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi.mocked(fetch)
+    renderSignup()
+    await screen.findByRole('heading', { name: dictionaries.en['signup.title'] })
+    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'FIELD-21')
+    await user.type(screen.getByLabelText(dictionaries.en['admin.name']), 'Field Officer')
+    await user.type(screen.getByLabelText(dictionaries.en['admin.zone']), 'Mysuru')
+    await user.type(screen.getByLabelText(dictionaries.en['login.password']), 'Strong-Password-21')
+    await user.type(screen.getByLabelText(dictionaries.en['signup.confirmPassword']), 'Strong-Password-21')
+    await user.click(screen.getByRole('button', { name: dictionaries.en['signup.createAccount'] }))
+
+    expect(await screen.findByText(dictionaries.en['login.error.invalidOfficerId'])).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([input]) => String(input).endsWith('/auth/register'))).toBe(false)
   })
 
   it('rejects mismatched passwords without sending registration data', async () => {
@@ -72,7 +88,7 @@ describe('field officer registration', () => {
     renderSignup()
 
     await screen.findByRole('heading', { name: dictionaries.en['signup.title'] })
-    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'FIELD-22')
+    await user.type(screen.getByLabelText(dictionaries.en['login.officerId']), 'FIELD002')
     await user.type(screen.getByLabelText(dictionaries.en['admin.name']), 'Field Officer')
     await user.type(screen.getByLabelText(dictionaries.en['admin.zone']), 'Mysuru')
     await user.type(screen.getByLabelText(dictionaries.en['login.password']), 'Strong-Password-22')
