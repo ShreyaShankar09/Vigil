@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr | None = None
     data_key_hex: str | None = None
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if value.startswith("postgres://") or value.startswith("postgresql://"):
+            return f"postgresql+psycopg://{value.partition('://')[2]}"
+        return value
+
     @field_validator("env", mode="before")
     @classmethod
     def normalize_environment(cls, value: str) -> str:

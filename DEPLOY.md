@@ -1,109 +1,133 @@
-# Deployment guide
+# Vigil demo deployment runbook (60 minutes)
 
-VIGIL is a demo application using **fake/synthetic data only**. It is not approved for real
-casework or real evidence. Never upload actual case records, personal information, or real
-investigation photos to this demo.
+This deploys a **demo using synthetic/fake data only**. Do not enter real case,
+personal, or evidence data. The analysis is presumptive, not a laboratory result.
 
-## 1. Prepare production values
+## Before starting
 
-Generate two different 32-byte values, once for `JWT_SECRET` and once for `DATA_KEY_HEX`.
-In PowerShell, run this block twice and copy each output directly into the hosting dashboard:
+- Use the `model-v2-drug-specific` branch in `ShreyaShankar09/Vigil`.
+- Have Render and Vercel accounts, and access to this repository.
+- Keep `.env.render.local` private. Never commit it, paste its contents into
+  chat, or put secret values in screenshots or logs.
+- Evidence photos are encrypted and stored in the database, not on the web
+  service's local disk. The free Postgres database expires after 30 days, so
+  this is not durable evidence storage. Export or discard demo data before then.
+
+## Timed deployment
+
+### 0–5 minutes: confirm the source
+
+Confirm the intended branch is selected and that `render.yaml` is at the
+repository root. Do not deploy `main`.
+
+### 5–10 minutes: generate deployment credentials
+
+In PowerShell at the repository root, run:
 
 ```powershell
-$bytes = New-Object byte[] 32
-$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($bytes)
-[BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
-$rng.Dispose()
+.\scripts\gen-secrets.ps1
 ```
 
-Each output is 64 hexadecimal characters. Keep both private, do not reuse either value from
-development, and do not put them in source control. `JWT_SECRET` must be at least 32
-characters; `DATA_KEY_HEX` must be exactly 64 hex characters.
+It creates `.env.render.local` with a JWT secret, a 32-byte data-encryption key,
+and strong demo officer/admin credentials. It prints only `written`. The file is
+git-ignored. Keep it local and use its values privately in the Render dashboard.
+The generated officer ID satisfies the application's eight-character
+letter/digit rule.
 
-## 2. Deploy the backend and managed PostgreSQL on Render
+### 10–25 minutes: create the Render Blueprint (backend first)
 
-1. Sign in to the Render dashboard and select **New + > PostgreSQL**.
-2. Choose a database name and region. Keep the database and web service in the same region,
-   create the database, then open its **Info** page.
-3. Copy the **Internal Database URL** for use as a secret in the web service settings. Use
-   the URL with SQLAlchemy's psycopg driver scheme:
-   `postgresql+psycopg://<user>:<password>@<host>:<port>/<database>`. Preserve the credentials
-   from Render; only change a leading `postgres://` or `postgresql://` to
-   `postgresql+psycopg://` if required.
-4. Select **New + > Web Service**, connect the `ShreyaShankar09/Vigil` repository, and choose
-   the `model-v2-drug-specific` branch.
-5. Set **Root Directory** to `narcotrace-backend`, choose **Docker** as the runtime, and leave
-   the Dockerfile path as `Dockerfile`. The Dockerfile installs `requirements-prod.txt` and
-   starts Uvicorn on Render's injected `$PORT`.
-6. Set the health check path to `/health`.
-7. Add these web-service environment variables under **Environment**:
+1. In Render, choose **New + → Blueprint** (or **Blueprints → New Blueprint
+   Instance**) and connect `ShreyaShankar09/Vigil`.
+2. Select `model-v2-drug-specific`, review the root `render.yaml`, and apply the
+   Blueprint.
+3. For the prompted `sync: false` values, enter `JWT_SECRET`, `DATA_KEY_HEX`,
+   and the bootstrap officer/admin values from `.env.render.local`. For initial
+   `CORS_ORIGINS`, use `https://example.invalid`; replace it with the actual
+   Vercel origin later. Never generate `DATA_KEY_HEX` through Render because it
+   must be exactly 64 hexadecimal characters.
+4. `DATABASE_URL` is connected to the Blueprint's free Postgres database.
+   Render supplies `PORT`. The container migrates the database, creates tables,
+   bootstraps only missing accounts, then starts the API.
+5. Wait for the web service deploy to finish and confirm
+   `https://<backend-hostname>/health` returns HTTP 200.
 
-   | Name | Value |
-   | --- | --- |
-   | `ENVIRONMENT` | `production` |
-   | `DATABASE_URL` | The managed database URL in `postgresql+psycopg://` form |
-   | `JWT_SECRET` | First independently generated 64-character value |
-   | `DATA_KEY_HEX` | Second independently generated 64-character value |
-   | `CORS_ORIGINS` | Comma-separated exact browser origins; add the Vercel URL after step 3 |
-   | `STRIP_EXIF_GPS` | `false`, unless GPS EXIF removal is specifically required |
-   | `PORT` | Supplied by Render; do not set a fixed value |
+The Blueprint places the free web service and free database in the same
+Singapore region. The free web service sleeps after about 15 minutes idle and
+may take about one minute to cold-start.
 
-   Do not add these values to GitHub, a Dockerfile, or a committed `.env` file.
-8. Before using the API, apply the database migrations with `alembic upgrade head` from the
-   service working directory. If the service plan exposes a pre-deploy command, set that
-   command there; otherwise run it once from the Render service shell before creating users.
-   The production app intentionally does not run migrations automatically at startup.
-9. Deploy the service. Copy its public URL, for example
-   `https://<service-name>.onrender.com`, and confirm
-   `https://<service-name>.onrender.com/health` returns `{"status":"ok"}`.
+### 25–40 minutes: deploy the frontend to Vercel
 
-### Bootstrap an administrator and demo officer
+1. In Vercel, import `ShreyaShankar09/Vigil` and select
+   `model-v2-drug-specific`.
+2. Set the project Root Directory to `narcotrace-frontend`.
+3. Set the build-time environment variable `VITE_API_URL` to the backend URL,
+   with no trailing slash (for example, `https://<backend hostname>`).
+4. Deploy and confirm the Vercel deployment serves the sign-in page.
 
-1. From the Render service shell, run `python -m app.seed --admin` once. Enter the initial
-   zonal administrator ID, name, zone, and a unique password when prompted. The ID must be
-   exactly 8 ASCII letters and digits (no spaces or punctuation), matching the sign-in and
-   account-management rules. This command refuses to create another initial administrator
-   if one already exists.
-2. Open the deployed VIGIL frontend and sign in as that administrator.
-3. Open **Officers** (`/admin/officers`) and create a `field_officer` demo account with a
-   unique ID of exactly 8 ASCII letters and digits and a temporary password of at least 10
-   characters. Give those credentials only to the demo operator and change the password on
-   first sign-in.
-4. Do not use the checked-in E2E test accounts in a public deployment.
+Vercel uses `vercel.json` for the single-page-app route rewrite. Changes to
+`VITE_API_URL` require a new frontend build/deployment.
 
-## 3. Deploy the frontend on Vercel
+### 40–50 minutes: configure CORS and redeploy the backend
 
-1. In Vercel, select **Add New > Project**, import `ShreyaShankar09/Vigil`, and choose the
-   `model-v2-drug-specific` branch.
-2. Set **Root Directory** to `narcotrace-frontend` and confirm the framework preset is
-   **Vite**. Use `npm run build` as the build command and `dist` as the output directory.
-3. Add the frontend environment variable:
+1. Copy the exact Vercel origin (scheme and hostname only; no path or trailing
+   slash), for example `https://<project>.vercel.app`.
+2. The initial backend boot has now completed. Remove all `BOOTSTRAP_*`
+   variables from the Render service's Environment settings; the officer/admin
+   records remain, and bootstrap never overwrites existing accounts.
+3. Set `CORS_ORIGINS` to the exact Vercel origin, save, and redeploy the
+   backend once. Do not include the API URL; this must be the browser-visible
+   frontend origin.
+4. Wait for `/health` to return HTTP 200 again.
 
-   | Name | Value |
-   | --- | --- |
-   | `VITE_API_URL` | The Render backend origin, such as `https://<service-name>.onrender.com`, with no trailing slash |
+### 50–60 minutes: smoke-test and secure the demo
 
-   No backend secret belongs in Vercel. `.env.example` contains only the local development
-   API URL.
-4. Deploy the project and copy its production URL, such as
-   `https://<project-name>.vercel.app`.
-5. Return to Render > backend service > **Environment**. Set `CORS_ORIGINS` to the exact
-   Vercel origin (for example, `https://<project-name>.vercel.app`; add additional trusted
-   origins as comma-separated values only if needed), save, and redeploy the backend.
+In a PowerShell window at the repository root, set the deployment URLs and load
+the officer credentials without printing them:
 
-The frontend's `vercel.json` rewrites client-side routes to `/index.html`; the frontend API
-client reads `VITE_API_URL` and falls back to `http://localhost:8000` for local development.
+```powershell
+$secrets = ConvertFrom-StringData (Get-Content .env.render.local -Raw)
+$env:BACKEND_URL = 'https://<backend hostname>'
+$env:FRONTEND_URL = 'https://<project>.vercel.app'
+$env:OFFICER_ID = $secrets.BOOTSTRAP_OFFICER_ID
+$env:OFFICER_PASSWORD = $secrets.BOOTSTRAP_OFFICER_PASSWORD
+.\scripts\smoke-live.ps1
+Remove-Variable secrets
+```
 
-## 4. Post-deployment checklist
+The script checks health, CORS preflight, officer login, an authenticated
+`/me` read, and frontend `/` and `/login`. It prints PASS/FAIL per check and
+does not print credentials or tokens. Resolve any FAIL before sharing the demo.
+Change the demo officer/admin passwords on first sign-in if prompted. Keep the
+JWT and data-encryption keys private and stable; changing the data key makes
+existing encrypted photos unreadable.
 
-- [ ] `GET /health` returns HTTP 200 and `{"status":"ok"}`.
-- [ ] The frontend opens at the Vercel URL and browser requests to the Render API pass CORS.
-- [ ] The demo field officer can sign in, change the temporary password, and sign out.
-- [ ] An administrator can list and manage officers; access is denied to other roles.
-- [ ] Use only a generated synthetic fixture to exercise capture/analysis and confirm results
-      remain marked presumptive and synthetic.
-- [ ] Verify a demo evidence record and its custody chain; download a demo Form 6 PDF.
-- [ ] Restart the backend and verify PostgreSQL-backed demo records remain available.
-- [ ] Confirm no secrets or real personal/case data were added to logs, artifacts, or source
-      control.
+## Rollback
+
+1. In Render, open the web service's **Events** and redeploy the last known-good
+   deployment. Do not switch to `main`.
+2. In Vercel, open **Deployments** and promote the last known-good deployment.
+3. If a database migration or encryption-key change is involved, stop and
+   preserve the database before attempting recovery. Do not manually downgrade
+   the schema or replace the data key. The free database is not a backup and
+   expires after 30 days.
+
+## Troubleshooting
+
+| Symptom | Check and recovery |
+| --- | --- |
+| Render build fails | Confirm the selected branch and backend root directory (`narcotrace-backend`). Read the deploy build log for the first error and verify the production requirements file is present. |
+| `/health` returns 502 | Check Render deploy/runtime logs for startup or migration errors; confirm the Blueprint database is available and `DATABASE_URL` is connected. Wait for the free service to finish starting. Do not print secrets while diagnosing. |
+| Browser reports CORS | Set `CORS_ORIGINS` to the exact Vercel origin, without a path or trailing slash, then save and redeploy the backend. |
+| Login returns 401 | Use the generated officer ID/password from the local ignored file. IDs must be exactly eight ASCII letters/digits. Bootstrap does not reset an account that already exists; change/reset that account through the app's supported account flow. |
+| Frontend is blank | Check the Vercel build log and browser console; verify the project root is `narcotrace-frontend`, `VITE_API_URL` is the correct backend URL, and redeploy after changing build-time variables. |
+
+## Free-tier limitations
+
+- Render's free web service sleeps after roughly 15 minutes without traffic; a
+  cold start can take roughly one minute.
+- Render's free Postgres expires after 30 days. Back up/export anything needed
+  before expiration; do not use this demo for real evidence or production
+  retention.
+- Photos are encrypted in the database. They are not persisted on the web
+  service's local filesystem, but are subject to the database's free-tier
+  expiration.

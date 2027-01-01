@@ -55,6 +55,18 @@ def test_environment_name_accepts_production_and_legacy_values():
     assert legacy.env == "dev"
 
 
+@pytest.mark.parametrize(
+    ("database_url", "expected"),
+    [
+        ("postgres://db-user:db-password@db.example/vigil", "postgresql+psycopg://db-user:db-password@db.example/vigil"),
+        ("postgresql://db-user:db-password@db.example/vigil", "postgresql+psycopg://db-user:db-password@db.example/vigil"),
+        ("postgresql+psycopg://db-user:db-password@db.example/vigil", "postgresql+psycopg://db-user:db-password@db.example/vigil"),
+    ],
+)
+def test_database_url_uses_psycopg_driver(database_url, expected):
+    assert Settings(_env_file=None, env="dev", database_url=database_url).database_url == expected
+
+
 def test_gps_stripping_is_disabled_by_default():
     assert Settings(_env_file=None, env="dev").strip_exif_gps is False
 
