@@ -193,11 +193,16 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await page.getByLabel('Case ID').fill('CASE-123')
   await page.getByLabel('Sample type').fill('powder')
-  await page.getByLabel('Test kit').selectOption('cobalt_thiocyanate')
-  await page.getByLabel('Suspected substance').selectOption('cocaine')
+  await page.getByLabel('Test kit').selectOption('marquis')
+  await page.getByLabel('Suspected substance').selectOption('d_methamphetamine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
 
+  await expect.poll(() => page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return false
+    const registration = await navigator.serviceWorker.getRegistration()
+    return Boolean(registration?.active && navigator.serviceWorker.controller)
+  }), { timeout: 30_000 }).toBe(true)
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles({
     name: 'capture.png',

@@ -102,7 +102,7 @@ export default function Officers() {
         <form onSubmit={create} className="grid gap-3 rounded-xl border border-line-800 bg-ink-800 p-4 sm:grid-cols-2">
           <div>
             <TextField id="new-officer-id" label={t('admin.officerId')} value={officerId} onChange={setOfficerId} maxLength={8} required />
-            <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
+            <p className="mt-1 text-sm text-mist-300">{t('login.officerIdHint')}</p>
           </div>
           <TextField id="new-officer-name" label={t('admin.name')} value={name} onChange={setName} maxLength={100} required />
           <TextField id="new-officer-zone" label={t('admin.zone')} value={zone} onChange={setZone} maxLength={80} />

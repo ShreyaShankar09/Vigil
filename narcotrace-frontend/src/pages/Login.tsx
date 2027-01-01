@@ -140,7 +140,7 @@ export default function Login() {
               onChange={(event) => setOfficerId(event.target.value)}
               className="h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 text-base text-mist-100 outline-none transition focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
             />
-            <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
+            <p className="mt-1 text-sm text-mist-300">{t('login.officerIdHint')}</p>
           </div>
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-mist-200">{t('login.password')}</label>

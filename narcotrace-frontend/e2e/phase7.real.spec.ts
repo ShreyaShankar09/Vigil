@@ -126,6 +126,11 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.getByLabel('Suspected substance').selectOption('cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
+  await expect.poll(() => page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return false
+    const registration = await navigator.serviceWorker.getRegistration()
+    return Boolean(registration?.active && navigator.serviceWorker.controller)
+  }), { timeout: 30_000 }).toBe(true)
   await page.context().setOffline(true)
   await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
   await page.locator('input[type="file"]').last().setInputFiles(await noCardImage(page, '#b0b0b0'))

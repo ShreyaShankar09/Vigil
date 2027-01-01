@@ -127,7 +127,7 @@ export default function Signup() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <TextField id="signup-officer-id" label={t('login.officerId')} value={officerId} onChange={setOfficerId} maxLength={8} autoComplete="username" required />
-                  <p className="mt-1 text-sm text-mist-400">{t('login.officerIdHint')}</p>
+                  <p className="mt-1 text-sm text-mist-300">{t('login.officerIdHint')}</p>
                 </div>
                 <TextField id="signup-name" label={t('admin.name')} value={name} onChange={setName} maxLength={100} autoComplete="name" required />
               </div>
