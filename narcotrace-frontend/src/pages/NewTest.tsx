@@ -31,7 +31,7 @@ export default function NewTest() {
   const { t } = useI18n()
   const online = useOnlineStatus()
   const [step, setStep] = useState<Step>('identify')
-  const [caseId, setCaseId] = useState(() => newCaseId(outbox.map((item) => item.record.caseId)))
+  const [caseId] = useState(() => newCaseId(outbox.map((item) => item.record.caseId)))
   const [sampleType, setSampleType] = useState('')
   const [drugs, setDrugs] = useState<string[]>([])
   const [kits, setKits] = useState<KitInfo[]>([])

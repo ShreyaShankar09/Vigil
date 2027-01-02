@@ -128,7 +128,8 @@ export async function getOutboxItem(id: string): Promise<OutboxItem | undefined>
 
 export async function putOutbox(item: OutboxItem): Promise<void> {
   const encryptedImage = await encryptOutboxImage(item.imageBlob)
-  const { imageBlob: _imageBlob, ...rest } = item
+  const { imageBlob, ...rest } = item
+  void imageBlob
   await (await db()).put('outbox', { ...rest, encryptedImage })
   window.dispatchEvent(new Event('vigil:outbox-updated'))
   void registerOutboxBackgroundSync().catch((error: unknown) => {

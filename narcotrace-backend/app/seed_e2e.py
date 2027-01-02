@@ -37,9 +37,10 @@ def _tiny_png() -> bytes:
 def _add_evidence(session: Session, evidence_id: str, owner: str, *, released: bool = False) -> None:
     image = _tiny_png()
     now = datetime.now(timezone.utc)
+    case_suffix = sha256(evidence_id.upper().encode("utf-8")).hexdigest()[:4].upper()
     evidence = Evidence(
         id=evidence_id,
-        case_id=f"NT-20260101-{''.join(c for c in evidence_id.upper() if c.isalnum())[-4:].rjust(4,'X')}",
+        case_id=f"NT-20260101-{case_suffix}",
         officer_id=owner,
         zone="Bengaluru",
         released=released,
