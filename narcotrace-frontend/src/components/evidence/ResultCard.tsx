@@ -53,7 +53,7 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
                 ))}
               </ul>
               {candidateMatches.some((candidate) => candidate.match === 'approximate') && (
-                <p className="mt-2 text-sm text-caution-300">{t('result.approximateMatch')}</p>
+                <p className="mt-2 text-sm text-caution-400">{t('result.approximateMatch')}</p>
               )}
             </>
           )}

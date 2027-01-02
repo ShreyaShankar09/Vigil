@@ -200,6 +200,7 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
     mimeType: 'image/png',
     buffer: Buffer.from(offlineImage, 'base64'),
   })
+  await page.getByRole('button', { name: 'Use this photo' }).click()
   await expect(page.getByText('INCONCLUSIVE')).toBeVisible()
   await expect(page.getByText(/0\.2-synthetic-baseline\+local/).first()).toBeVisible()
   await expect(page.getByText('Location unavailable')).toBeVisible()

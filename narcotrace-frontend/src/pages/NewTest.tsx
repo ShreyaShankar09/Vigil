@@ -240,8 +240,8 @@ export default function NewTest() {
 
         {step === 'identify' && (
           <div className="space-y-4 rounded-xl border border-line-800 bg-ink-800 p-5">
-            <Field label={t('test.capture.kit')}>
-              <select value={kitId} onChange={(event) => {
+            <Field id="test-kit" label={t('test.capture.kit')}>
+              <select id="test-kit" value={kitId} onChange={(event) => {
                 setKitId(event.target.value)
                 setSampleType('')
               }} className={inputClass} disabled={kits.length === 0} required>
@@ -249,14 +249,14 @@ export default function NewTest() {
                 {kits.map((entry) => <option key={entry.id} value={entry.id}>{entry.id} — {entry.reagent}</option>)}
               </select>
             </Field>
-            <Field label={`${t('test.capture.sampleType')} — ${t('test.capture.officerDeclared')}`}>
-              <select value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} disabled={!kitId || sampleOptions.length === 0} required>
+            <Field id="sample-type" label={`${t('test.capture.sampleType')} — ${t('test.capture.officerDeclared')}`}>
+              <select id="sample-type" value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} disabled={!kitId || sampleOptions.length === 0} required>
                 <option value="" disabled>{kitId ? t('test.capture.selectDrug') : t('test.capture.selectKitFirst')}</option>
                 {sampleOptions.map((sample) => <option key={sample} value={sample}>{sample}</option>)}
               </select>
             </Field>
-            <Field label={t('evidence.caseId')}>
-              <input value={caseId} readOnly className={inputClass} required />
+            <Field id="case-id" label={t('evidence.caseId')}>
+              <input id="case-id" value={caseId} readOnly className={inputClass} required />
             </Field>
             {kitsError && <p role="alert" className="text-sm text-caution-400">{t('capture.kitsUnavailable')}</p>}
             {kit && <p className="text-xs text-mist-500">{kit.chart_verified ? '' : t('capture.chartUnverified')}</p>}
@@ -364,11 +364,11 @@ export default function NewTest() {
 
 const inputClass = 'h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 py-2 text-base text-mist-100 outline-none focus:border-signal-500'
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-mist-500">{label}</span>
+    <div className="block">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-mist-500">{label}</label>
       {children}
-    </label>
+    </div>
   )
 }

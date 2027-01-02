@@ -176,7 +176,7 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           </button>
         )}
         {streamActive && qualityWarning && (
-          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded-md bg-caution-950/95 px-3 py-2 text-center text-xs font-medium text-caution-300">
+          <p role="status" aria-live="polite" className="absolute inset-x-3 bottom-14 rounded-md bg-caution-950/95 px-3 py-2 text-center text-xs font-medium text-caution-400">
             {t(`test.capture.quickCheck.${qualityWarning}`)}
           </p>
         )}
@@ -220,7 +220,7 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
         <li>{t('test.capture.instruction3')}</li>
         <li>{t('test.capture.instruction4')}</li>
       </ol>
-      <p className="rounded-lg border border-caution-500/30 bg-caution-950/30 p-3 text-sm text-caution-300">
+      <p className="rounded-lg border border-caution-500/30 bg-caution-950/30 p-3 text-sm text-caution-400">
         {t('test.capture.photoGuidance')}
       </p>
 

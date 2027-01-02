@@ -58,6 +58,7 @@ async function uploadFixture(page: Page, file: string, caseId: string) {
   await page.locator('input[type="file"]').last().setInputFiles(
     resolve(projectRoot, 'narcotrace-synthetic-dataset', file),
   )
+  await page.getByRole('button', { name: 'Use this photo' }).click()
   await expect(page.getByText(/^NT-\d{4}-[A-Z0-9]+$/, { exact: true }).first()).toBeVisible({ timeout: 60_000 })
   return (await page.getByText(/^NT-\d{4}-[A-Z0-9]+$/, { exact: true }).first().textContent())?.trim() ?? ''
 }
@@ -118,11 +119,14 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles(
     resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
   )
-  await expect(page.getByText('Not yet analysed')).toBeVisible()
+  await page.getByRole('button', { name: 'Use this photo' }).click()
+  await expect(page.getByText(/^(POSITIVE|NEGATIVE|INCONCLUSIVE)$/).first()).toBeVisible()
+  await expect(page.getByText(/0\.2-synthetic-baseline\+local/).first()).toBeVisible()
   const evidenceId = await page.evaluate(async (expectedCaseId) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open('vigil-evidence')
@@ -283,11 +287,14 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles(
     resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
   )
-  await expect(page.getByText('Not yet analysed')).toBeVisible()
+  await page.getByRole('button', { name: 'Use this photo' }).click()
+  await expect(page.getByText(/^(POSITIVE|NEGATIVE|INCONCLUSIVE)$/).first()).toBeVisible()
+  await expect(page.getByText(/0\.2-synthetic-baseline\+local/).first()).toBeVisible()
   const evidenceId = await page.evaluate(async (expectedCaseId) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open('vigil-evidence')
