@@ -49,15 +49,17 @@ async function appendFixtureCustody(request: APIRequestContext, evidenceId: stri
 async function uploadFixture(page: Page, file: string, caseId: string) {
   await page.goto('/test/new')
   await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
-  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   const reagentButton = page.getByRole('button', { name: 'Reagent added' })
   if (await reagentButton.isVisible()) await reagentButton.click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.locator('input[type="file"]').last().setInputFiles(
     resolve(projectRoot, 'narcotrace-synthetic-dataset', file),
   )
+  await expect(page.getByText(/^NT-\d{4}-[A-Z0-9]+$/, { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+  return (await page.getByText(/^NT-\d{4}-[A-Z0-9]+$/, { exact: true }).first().textContent())?.trim() ?? ''
 }
 
 test('S1 real login: wrong password, five-failure lockout, and successful sign-in', async ({ page, request }) => {
@@ -91,8 +93,10 @@ test('S2 real synthetic fixtures produce all five decision outcomes and are list
     { file: 'test/unreadable/SYN0711_07.jpg', caseId: 'E2E-DARK', verdict: 'INCONCLUSIVE' },
   ]
 
+  const evidenceIds: string[] = []
   for (const fixture of fixtures) {
-    await uploadFixture(page, fixture.file, fixture.caseId)
+    const evidenceId = await uploadFixture(page, fixture.file, fixture.caseId)
+    evidenceIds.push(evidenceId)
     await expect(page.getByText(fixture.verdict, { exact: true })).toBeVisible({ timeout: 60_000 })
     if (fixture.verdict === 'INCONCLUSIVE') {
       await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible()
@@ -100,8 +104,8 @@ test('S2 real synthetic fixtures produce all five decision outcomes and are list
   }
 
   await page.goto('/evidence')
-  for (const fixture of fixtures) {
-    await expect(page.getByText(fixture.caseId, { exact: true })).toBeVisible({ timeout: 30_000 })
+  for (const evidenceId of evidenceIds) {
+    await expect(page.getByText(evidenceId, { exact: true })).toBeVisible({ timeout: 30_000 })
   }
 })
 
@@ -109,8 +113,9 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
   await signInPage(page)
   await page.goto('/test/new')
   await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
-  await page.getByLabel(/Sample type/).selectOption('Cocaine')
+  const caseId = await page.getByLabel('Case ID').inputValue()
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
@@ -118,7 +123,23 @@ test('S3 offline outbox syncs and a lab custody append verifies for the officer'
     resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
   )
   await expect(page.getByText('Not yet analysed')).toBeVisible()
-  const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
+  const evidenceId = await page.evaluate(async (expectedCaseId) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open('vigil-evidence')
+      opening.onsuccess = () => resolve(opening.result)
+      opening.onerror = () => reject(opening.error)
+    })
+    const item = await new Promise<{ id: string } | undefined>((resolve, reject) => {
+      const requestGet = database.transaction('outbox').objectStore('outbox').getAll()
+      requestGet.onsuccess = () => {
+        const rows = requestGet.result as Array<{ id: string; record: { caseId: string } }>
+        resolve(rows.find((row) => row.record.caseId === expectedCaseId))
+      }
+      requestGet.onerror = () => reject(requestGet.error)
+    })
+    database.close()
+    return item?.id
+  }, caseId)
   expect(evidenceId).toBeTruthy()
   await page.getByRole('link', { name: 'Sync' }).click()
   await expect(page.getByText(evidenceId!, { exact: true })).toBeVisible()
@@ -257,8 +278,9 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   await signInPage(page)
   await page.goto('/test/new')
   await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
-  await page.getByLabel(/Sample type/).selectOption('Cocaine')
+  const caseId = await page.getByLabel('Case ID').inputValue()
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.context().setOffline(true)
@@ -266,7 +288,23 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
     resolve(projectRoot, 'narcotrace-synthetic-dataset/test/blue/SYN0000_00.jpg'),
   )
   await expect(page.getByText('Not yet analysed')).toBeVisible()
-  const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
+  const evidenceId = await page.evaluate(async (expectedCaseId) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const opening = indexedDB.open('vigil-evidence')
+      opening.onsuccess = () => resolve(opening.result)
+      opening.onerror = () => reject(opening.error)
+    })
+    const item = await new Promise<{ id: string } | undefined>((resolve, reject) => {
+      const requestGet = database.transaction('outbox').objectStore('outbox').getAll()
+      requestGet.onsuccess = () => {
+        const rows = requestGet.result as Array<{ id: string; record: { caseId: string } }>
+        resolve(rows.find((row) => row.record.caseId === expectedCaseId))
+      }
+      requestGet.onerror = () => reject(requestGet.error)
+    })
+    database.close()
+    return item?.id
+  }, caseId)
   expect(evidenceId).toBeTruthy()
 
   const disabled = await request.patch(`${API}/admin/officers/OFF-E2E-001`, {
@@ -277,20 +315,33 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   await page.context().setOffline(false)
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect(page).toHaveURL(/\/login\?reason=expired$/, { timeout: 30_000 })
-  const queued = await page.evaluate(async (id) => {
+  const queued = await page.evaluate(async (expectedCaseId) => {
     const database = await new Promise<IDBDatabase>((resolveOpen, reject) => {
       const requestOpen = indexedDB.open('vigil-evidence')
       requestOpen.onsuccess = () => resolveOpen(requestOpen.result)
       requestOpen.onerror = () => reject(requestOpen.error)
     })
-    const item = await new Promise<{ syncState: string; imageBlob: Blob }>((resolveGet, reject) => {
-      const requestGet = database.transaction('outbox').objectStore('outbox').get(id as string)
-      requestGet.onsuccess = () => resolveGet(requestGet.result as { syncState: string; imageBlob: Blob })
+    const item = await new Promise<{ syncState: string; imageBlob?: Blob }>((resolveGet, reject) => {
+      const requestGet = database.transaction('outbox').objectStore('outbox').getAll()
+      requestGet.onsuccess = () => {
+        const rows = requestGet.result as Array<{
+          syncState: string
+          imageBlob?: Blob
+          encryptedImage?: { ciphertext: Uint8Array }
+          record: { caseId: string }
+        }>
+        resolveGet(rows.find((row) => row.record.caseId === expectedCaseId))
+      }
       requestGet.onerror = () => reject(requestGet.error)
     })
     database.close()
-    return item ? { syncState: item.syncState, imageSize: item.imageBlob.size } : null
-  }, evidenceId)
+    return item
+      ? {
+          syncState: item.syncState,
+          imageSize: item.imageBlob?.size ?? item.encryptedImage?.ciphertext.byteLength ?? 0,
+        }
+      : null
+  }, caseId)
   expect(queued).not.toBeNull()
   expect(queued?.syncState).not.toBe('synced')
   expect(queued?.imageSize).toBeGreaterThan(0)

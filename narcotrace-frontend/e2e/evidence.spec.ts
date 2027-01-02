@@ -88,7 +88,7 @@ async function installApi(page: Page) {
       return
     }
     if (path === '/kits') {
-      await reply(route, 200, [{ id: 'KIT-001', reagent: 'Reagent A', expected: [], chart_verified: true, read_window_s: 300 }])
+      await reply(route, 200, [{ id: 'KIT-001', reagent: 'Reagent A', expected: ['Cocaine'], chart_verified: true, read_window_s: 300 }])
       return
     }
     if (path === '/analyze') {
@@ -170,6 +170,7 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
   await page.goto('/test/new')
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
+  await page.getByLabel('Test kit').selectOption('KIT-001')
   await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -225,6 +226,11 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
       opening.onsuccess = () => resolve(opening.result)
       opening.onerror = () => reject(opening.error)
     })
+    const cryptoKey = await new Promise<CryptoKey>((resolve, reject) => {
+      const request = database.transaction('cryptoKeys').objectStore('cryptoKeys').get('outbox-image-key')
+      request.onsuccess = () => resolve((request.result as { key: CryptoKey }).key)
+      request.onerror = () => reject(request.error)
+    })
     const tx = database.transaction('outbox', 'readwrite')
     const store = tx.objectStore('outbox')
     const item = await new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -232,16 +238,28 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
       request.onsuccess = () => resolve(request.result as Record<string, unknown>)
       request.onerror = () => reject(request.error)
     })
-    item.imageBlob = new Blob([new Uint8Array([0, 1, 2, 3])], { type: 'image/png' })
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const ciphertext = new Uint8Array(await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      cryptoKey,
+      new Uint8Array([0, 1, 2, 3]),
+    ))
+    item.encryptedImage = {
+      version: 1,
+      iv,
+      ciphertext,
+      mediaType: 'image/png',
+    }
+    delete item.imageBlob
     store.put(item)
     await new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
     })
     database.close()
+    window.dispatchEvent(new Event('vigil:outbox-updated'))
   }, evidenceId)
   session.serverImageTampered = true
-  await page.reload()
   await page.getByRole('button', { name: 'Verify integrity' }).click()
   await expect(page.getByText('Server image hash verification failed')).toBeVisible()
   await expect(page.getByText('Device copy hash verification failed')).toBeVisible()

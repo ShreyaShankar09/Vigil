@@ -15,6 +15,7 @@ import { evidenceFromApi } from '@/lib/evidence-data'
 import { sha256Hex } from '@/lib/custody'
 import { useOnlineStatus } from '@/lib/use-online'
 import { localizeBackendCode } from '@/lib/localize-code'
+import { getOutboxItem } from '@/lib/outbox'
 
 export default function EvidenceDetails() {
   const { id } = useParams()
@@ -93,8 +94,9 @@ export default function EvidenceDetails() {
     setVerifying(true)
     try {
       const serverResult = await apiVerifyEvidence(id)
-      const localImageOk = localItem
-        ? await sha256Hex(await localItem.imageBlob.arrayBuffer()) === localItem.record.sha256
+      const latestLocalItem = await getOutboxItem(id)
+      const localImageOk = latestLocalItem
+        ? await sha256Hex(await latestLocalItem.imageBlob.arrayBuffer()) === latestLocalItem.record.sha256
         : null
       setVerifyResult({
         ...serverResult,

@@ -83,7 +83,11 @@ def _reset(session: Session) -> None:
         Officer.officer_id.in_(OFFICER_IDS),
         Officer.officer_id.like("E2E-NEW-%"),
     )
-    evidence_filter = or_(Evidence.id.like("E2E-%"), Evidence.case_id.like("E2E-%"))
+    evidence_filter = or_(
+        Evidence.id.like("E2E-%"),
+        Evidence.case_id.like("E2E-%"),
+        Evidence.officer_id.in_(OFFICER_IDS),
+    )
     evidence_ids = select(Evidence.id).where(evidence_filter)
     session.execute(delete(CustodyEvent).where(CustodyEvent.evidence_id.in_(evidence_ids)))
     session.execute(delete(Evidence).where(evidence_filter))
