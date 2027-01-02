@@ -54,6 +54,27 @@ class RefreshToken(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PasskeyCredential(Base):
+    __tablename__ = "passkey_credentials"
+    __table_args__ = (Index("ix_passkey_credentials_officer_id", "officer_id"),)
+    credential_id: Mapped[str] = mapped_column(String(1024), primary_key=True)
+    officer_id: Mapped[str] = mapped_column(ForeignKey("officers.officer_id"))
+    public_key: Mapped[bytes] = mapped_column(LargeBinary)
+    sign_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    transports: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class WebAuthnChallenge(Base):
+    __tablename__ = "webauthn_challenges"
+    __table_args__ = (Index("ix_webauthn_challenges_expiry", "expires_at"),)
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    officer_id: Mapped[str] = mapped_column(ForeignKey("officers.officer_id"))
+    purpose: Mapped[str] = mapped_column(String(24))
+    challenge: Mapped[str] = mapped_column(String(256))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     __table_args__ = (Index("ix_audit_log_who_at", "who", "at"),)

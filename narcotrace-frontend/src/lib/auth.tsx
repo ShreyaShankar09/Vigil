@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { authenticateWithPasskey } from '@/lib/passkeys'
 import {
   apiChangePassword,
   apiLogin,
@@ -23,6 +24,7 @@ interface AuthContextValue {
   initialServerUnavailable: boolean
   sessionExpired: boolean
   signIn: (officerId: string, password: string) => Promise<AuthUser>
+  signInWithPasskey: (officerId: string) => Promise<AuthUser>
   signOut: () => Promise<boolean>
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
 }
@@ -101,6 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return succeeded
   }, [navigate, state.status])
 
+  const signInWithPasskey = useCallback(async (officerId: string) => {
+    const user = await authenticateWithPasskey(officerId)
+    setSessionExpired(false)
+    setState({ status: 'authed', user })
+    setInitialServerUnavailable(false)
+    return user
+  }, [])
+
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
     if (state.status !== 'authed') throw new Error('Authentication required')
     const officerId = state.user.officerId
@@ -109,9 +119,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'authed', user })
   }, [state])
 
+  useEffect(() => {
+    if (state.status !== 'authed') return
+    let timer = 0
+    const signOutWhenIdle = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { void signOut() }, 5 * 60_000)
+    }
+    const activityEvents = ['keydown', 'pointerdown', 'touchstart'] as const
+    activityEvents.forEach((event) => window.addEventListener(event, signOutWhenIdle, { passive: true }))
+    signOutWhenIdle()
+    return () => {
+      window.clearTimeout(timer)
+      activityEvents.forEach((event) => window.removeEventListener(event, signOutWhenIdle))
+    }
+  }, [signOut, state.status])
+
   const value = useMemo(
-    () => ({ state, initialServerUnavailable, sessionExpired, signIn, signOut, changePassword }),
-    [state, initialServerUnavailable, sessionExpired, signIn, signOut, changePassword],
+    () => ({ state, initialServerUnavailable, sessionExpired, signIn, signInWithPasskey, signOut, changePassword }),
+    [state, initialServerUnavailable, sessionExpired, signIn, signInWithPasskey, signOut, changePassword],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

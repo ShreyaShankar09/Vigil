@@ -42,6 +42,16 @@ def test_production_requires_both_secrets(monkeypatch):
         Settings(_env_file=None)
 
 
+def test_production_requires_explicit_public_passkey_origin():
+    with pytest.raises(ValidationError, match="WEBAUTHN_RP_ID.*WEBAUTHN_ORIGINS"):
+        Settings(
+            _env_file=None,
+            env="prod",
+            jwt_secret="x" * 32,
+            data_key_hex="0" * 64,
+        )
+
+
 def test_gps_stripping_is_disabled_by_default():
     assert Settings(_env_file=None, env="dev").strip_exif_gps is False
 

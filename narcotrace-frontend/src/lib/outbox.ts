@@ -40,6 +40,12 @@ interface EvidenceDatabase extends DBSchema {
 
 let database: Promise<IDBPDatabase<EvidenceDatabase>> | null = null
 
+export function supportsOfflinePhotoEncryption(): boolean {
+  return typeof crypto !== 'undefined'
+    && typeof crypto.subtle?.encrypt === 'function'
+    && typeof indexedDB !== 'undefined'
+}
+
 function db(): Promise<IDBPDatabase<EvidenceDatabase>> {
   if (!database) {
     database = openDB<EvidenceDatabase>('vigil-evidence', 2, {

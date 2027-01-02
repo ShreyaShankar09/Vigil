@@ -1,8 +1,10 @@
 """NarcoTrace backend (FastAPI). Run: uvicorn app.main:app --reload."""
 import base64
 import binascii
+import json
 import logging
 import math
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -27,13 +29,36 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
+from webauthn import (
+    generate_authentication_options,
+    generate_registration_options,
+    options_to_json,
+    verify_authentication_response,
+    verify_registration_response,
+)
+from webauthn.helpers.exceptions import WebAuthnException
+from webauthn.helpers.structs import (
+    AuthenticatorAttachment,
+    AuthenticatorSelectionCriteria,
+    PublicKeyCredentialDescriptor,
+    ResidentKeyRequirement,
+    UserVerificationRequirement,
+)
 
 from . import audit, custody as ch, policy, security as sec
 from .auth import get_current_user, officer_response, request_ip
 from .config import settings
 from .db import db
 from .images import MAX_IMAGE_BYTES, sniff_image_media_type, validate_image, strip_gps_exif
-from .models import Evidence, LoginAttempt, Officer, RefreshToken, CustodyEvent
+from .models import (
+    Evidence,
+    LoginAttempt,
+    Officer,
+    PasskeyCredential,
+    RefreshToken,
+    CustodyEvent,
+    WebAuthnChallenge,
+)
 from .form6 import build_form6
 from .ml import classifier, kits as kit_charts
 
@@ -72,6 +97,23 @@ class LoginIn(BaseModel):
         if not value:
             raise ValueError("Officer ID is required")
         return value
+
+
+class PasskeyOfficerIn(BaseModel):
+    officer_id: str = Field(min_length=1, max_length=80)
+
+    @field_validator("officer_id")
+    @classmethod
+    def strip_officer_id(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Officer ID is required")
+        return value
+
+
+class PasskeyCredentialIn(BaseModel):
+    challenge_id: str = Field(min_length=1, max_length=64)
+    credential: dict[str, object]
 
 
 class PasswordChangeIn(BaseModel):
@@ -248,6 +290,57 @@ def _token_response(officer: Officer) -> dict[str, str | bool | int]:
         "expires_in": int(sec.ACCESS_TOKEN_TTL.total_seconds()),
         **officer_response(officer),
     }
+
+
+def _b64url_encode(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(value: str) -> bytes:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+
+def _store_webauthn_challenge(
+    session: Session,
+    *,
+    officer_id: str,
+    purpose: str,
+    challenge: bytes,
+) -> str:
+    challenge_id = secrets.token_urlsafe(24)
+    session.add(
+        WebAuthnChallenge(
+            id=challenge_id,
+            officer_id=officer_id,
+            purpose=purpose,
+            challenge=_b64url_encode(challenge),
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+        )
+    )
+    session.commit()
+    return challenge_id
+
+
+def _consume_webauthn_challenge(
+    session: Session,
+    *,
+    challenge_id: str,
+    purpose: str,
+) -> tuple[str, bytes]:
+    challenge = session.get(WebAuthnChallenge, challenge_id)
+    now = datetime.now(timezone.utc)
+    if challenge is None or challenge.purpose != purpose:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_CHALLENGE_INVALID"})
+    expires_at = challenge.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    officer_id = challenge.officer_id
+    challenge_value = _b64url_decode(challenge.challenge)
+    session.delete(challenge)
+    session.commit()
+    if expires_at <= now:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_CHALLENGE_EXPIRED"})
+    return officer_id, challenge_value
 
 
 @app.post("/auth/register", status_code=201)
@@ -484,6 +577,265 @@ def logout(
     session.commit()
     _delete_refresh_cookie(response)
     return {"ok": True}
+
+
+@app.get("/auth/passkeys")
+def list_passkeys(
+    officer: Officer = Depends(get_current_user),
+    session: Session = Depends(db),
+):
+    credentials = session.scalars(
+        select(PasskeyCredential)
+        .where(PasskeyCredential.officer_id == officer.officer_id)
+        .order_by(PasskeyCredential.created_at)
+    ).all()
+    return {
+        "items": [
+            {"credential_id": item.credential_id, "created_at": item.created_at.isoformat()}
+            for item in credentials
+        ]
+    }
+
+
+@app.post("/auth/passkeys/register/options")
+def passkey_registration_options(
+    officer: Officer = Depends(get_current_user),
+    session: Session = Depends(db),
+):
+    existing = session.scalars(
+        select(PasskeyCredential).where(PasskeyCredential.officer_id == officer.officer_id)
+    ).all()
+    options = generate_registration_options(
+        rp_id=settings.webauthn_rp_id,
+        rp_name=settings.webauthn_rp_name,
+        user_id=officer.officer_id.encode("utf-8"),
+        user_name=officer.officer_id,
+        user_display_name=officer.name,
+        authenticator_selection=AuthenticatorSelectionCriteria(
+            authenticator_attachment=AuthenticatorAttachment.PLATFORM,
+            resident_key=ResidentKeyRequirement.PREFERRED,
+            user_verification=UserVerificationRequirement.REQUIRED,
+        ),
+        exclude_credentials=[
+            PublicKeyCredentialDescriptor(id=_b64url_decode(item.credential_id))
+            for item in existing
+        ],
+    )
+    challenge_id = _store_webauthn_challenge(
+        session,
+        officer_id=officer.officer_id,
+        purpose="register",
+        challenge=options.challenge,
+    )
+    payload = json.loads(options_to_json(options))
+    payload["challenge_id"] = challenge_id
+    return payload
+
+
+@app.post("/auth/passkeys/register/verify")
+def verify_passkey_registration(
+    body: PasskeyCredentialIn,
+    request: Request,
+    officer: Officer = Depends(get_current_user),
+    session: Session = Depends(db),
+):
+    challenge_officer_id, expected_challenge = _consume_webauthn_challenge(
+        session,
+        challenge_id=body.challenge_id,
+        purpose="register",
+    )
+    if challenge_officer_id != officer.officer_id:
+        raise HTTPException(status_code=403, detail={"code": "PASSKEY_CHALLENGE_INVALID"})
+    try:
+        verified = verify_registration_response(
+            credential=body.credential,
+            expected_challenge=expected_challenge,
+            expected_rp_id=settings.webauthn_rp_id,
+            expected_origin=[origin.strip() for origin in settings.webauthn_origins.split(",") if origin.strip()],
+            require_user_verification=True,
+        )
+    except (WebAuthnException, ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_REGISTRATION_INVALID"}) from exc
+    if not verified.user_verified:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_USER_VERIFICATION_REQUIRED"})
+
+    credential_id = _b64url_encode(verified.credential_id)
+    if session.get(PasskeyCredential, credential_id) is not None:
+        raise HTTPException(status_code=409, detail={"code": "PASSKEY_ALREADY_REGISTERED"})
+
+    response_data = body.credential.get("response")
+    transports_value = response_data.get("transports", []) if isinstance(response_data, dict) else []
+    transports = (
+        [transport for transport in transports_value if isinstance(transport, str)]
+        if isinstance(transports_value, list)
+        else []
+    )
+    session.add(
+        PasskeyCredential(
+            credential_id=credential_id,
+            officer_id=officer.officer_id,
+            public_key=verified.credential_public_key,
+            sign_count=verified.sign_count,
+            transports=transports,
+        )
+    )
+    audit.record_audit(
+        session,
+        who=officer.officer_id,
+        action="auth.passkey.registered",
+        object_id=credential_id,
+        ip=request_ip(request),
+    )
+    session.commit()
+    return {"ok": True}
+
+
+@app.delete("/auth/passkeys/{credential_id}")
+def delete_passkey(
+    credential_id: str,
+    request: Request,
+    officer: Officer = Depends(get_current_user),
+    session: Session = Depends(db),
+):
+    credential = session.get(PasskeyCredential, credential_id)
+    if credential is None or credential.officer_id != officer.officer_id:
+        raise HTTPException(status_code=404, detail={"code": "PASSKEY_NOT_FOUND"})
+    session.delete(credential)
+    audit.record_audit(
+        session,
+        who=officer.officer_id,
+        action="auth.passkey.removed",
+        object_id=credential_id,
+        ip=request_ip(request),
+    )
+    session.commit()
+    return {"ok": True}
+
+
+@app.post("/auth/passkeys/authentication/options")
+def passkey_authentication_options(
+    body: PasskeyOfficerIn,
+    request: Request,
+    session: Session = Depends(db),
+):
+    officer = session.get(Officer, body.officer_id)
+    if officer is None or officer.is_disabled:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_UNAVAILABLE"})
+    credentials = session.scalars(
+        select(PasskeyCredential).where(PasskeyCredential.officer_id == officer.officer_id)
+    ).all()
+    if not credentials:
+        raise HTTPException(status_code=400, detail={"code": "PASSKEY_UNAVAILABLE"})
+
+    now = datetime.now(timezone.utc)
+    retry_after = _retry_after(session, officer.officer_id.casefold(), request_ip(request), now)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "LOGIN_RATE_LIMITED"},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    options = generate_authentication_options(
+        rp_id=settings.webauthn_rp_id,
+        allow_credentials=[
+            PublicKeyCredentialDescriptor(id=_b64url_decode(item.credential_id))
+            for item in credentials
+        ],
+        user_verification=UserVerificationRequirement.REQUIRED,
+    )
+    challenge_id = _store_webauthn_challenge(
+        session,
+        officer_id=officer.officer_id,
+        purpose="authenticate",
+        challenge=options.challenge,
+    )
+    payload = json.loads(options_to_json(options))
+    payload["challenge_id"] = challenge_id
+    return payload
+
+
+@app.post("/auth/passkeys/authentication/verify")
+def verify_passkey_authentication(
+    body: PasskeyCredentialIn,
+    request: Request,
+    response: Response,
+    session: Session = Depends(db),
+):
+    officer_id, expected_challenge = _consume_webauthn_challenge(
+        session,
+        challenge_id=body.challenge_id,
+        purpose="authenticate",
+    )
+    ip = request_ip(request)
+    now = datetime.now(timezone.utc)
+    retry_after = _retry_after(session, officer_id.casefold(), ip, now)
+    if retry_after is not None:
+        _record_login_attempt(
+            session,
+            officer_id=officer_id.casefold(),
+            ip=ip,
+            succeeded=False,
+            rate_limited=True,
+        )
+        session.commit()
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "LOGIN_RATE_LIMITED"},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    credential_id = body.credential.get("id")
+    credential = session.get(PasskeyCredential, credential_id) if isinstance(credential_id, str) else None
+    officer = session.get(Officer, officer_id)
+    if credential is None or credential.officer_id != officer_id or officer is None:
+        _record_login_attempt(session, officer_id=officer_id.casefold(), ip=ip, succeeded=False)
+        session.commit()
+        raise HTTPException(status_code=401, detail={"code": "PASSKEY_INVALID"})
+    if officer.is_disabled:
+        _record_login_attempt(session, officer_id=officer_id.casefold(), ip=ip, succeeded=False)
+        session.commit()
+        raise HTTPException(status_code=403, detail={"code": "ACCOUNT_DISABLED"})
+
+    try:
+        verified = verify_authentication_response(
+            credential=body.credential,
+            expected_challenge=expected_challenge,
+            expected_rp_id=settings.webauthn_rp_id,
+            expected_origin=[origin.strip() for origin in settings.webauthn_origins.split(",") if origin.strip()],
+            credential_public_key=credential.public_key,
+            credential_current_sign_count=credential.sign_count,
+            require_user_verification=True,
+        )
+    except (WebAuthnException, ValueError, TypeError, KeyError) as exc:
+        _record_login_attempt(session, officer_id=officer_id.casefold(), ip=ip, succeeded=False)
+        audit.record_audit(
+            session,
+            who=f"unauthenticated:{officer_id}",
+            action="auth.passkey.failure",
+            object_id=officer_id,
+            ip=ip,
+        )
+        session.commit()
+        raise HTTPException(status_code=401, detail={"code": "PASSKEY_INVALID"}) from exc
+    if not verified.user_verified:
+        _record_login_attempt(session, officer_id=officer_id.casefold(), ip=ip, succeeded=False)
+        session.commit()
+        raise HTTPException(status_code=401, detail={"code": "PASSKEY_USER_VERIFICATION_REQUIRED"})
+
+    credential.sign_count = verified.new_sign_count
+    _record_login_attempt(session, officer_id=officer_id.casefold(), ip=ip, succeeded=True)
+    refresh_token = _add_refresh_token(session, officer.officer_id)
+    audit.record_audit(
+        session,
+        who=officer.officer_id,
+        action="auth.login.passkey.success",
+        object_id=officer.officer_id,
+        ip=ip,
+    )
+    session.commit()
+    _set_refresh_cookie(response, refresh_token)
+    return _token_response(officer)
 
 
 @app.get("/me")

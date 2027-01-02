@@ -103,6 +103,64 @@ def test_login_issues_short_access_token_and_rotating_http_only_refresh_cookie(a
     assert replay_response.status_code == 401
 
 
+def test_passkey_registration_options_require_authenticated_user_and_user_verification(api_client):
+    client, engine = api_client
+    add_officer(engine, "OFF-27101")
+    login_response = client.post(
+        "/auth/login",
+        json={"officer_id": "OFF-27101", "password": "secure-password"},
+    )
+    headers = bearer(login_response.json()["token"])
+
+    assert client.post("/auth/passkeys/register/options").status_code == 401
+    options = client.post("/auth/passkeys/register/options", headers=headers)
+
+    assert options.status_code == 200
+    assert options.json()["authenticatorSelection"]["authenticatorAttachment"] == "platform"
+    assert options.json()["authenticatorSelection"]["userVerification"] == "required"
+    assert options.json()["challenge_id"]
+
+
+def test_passkey_registration_challenge_is_one_time_and_short_lived(api_client):
+    client, engine = api_client
+    add_officer(engine, "OFF-27102")
+    login_response = client.post(
+        "/auth/login",
+        json={"officer_id": "OFF-27102", "password": "secure-password"},
+    )
+    headers = bearer(login_response.json()["token"])
+    challenge_id = client.post("/auth/passkeys/register/options", headers=headers).json()["challenge_id"]
+
+    invalid = client.post(
+        "/auth/passkeys/register/verify",
+        headers=headers,
+        json={"challenge_id": challenge_id, "credential": {}},
+    )
+    replay = client.post(
+        "/auth/passkeys/register/verify",
+        headers=headers,
+        json={"challenge_id": challenge_id, "credential": {}},
+    )
+
+    assert invalid.status_code == 400
+    assert invalid.json()["detail"]["code"] == "PASSKEY_REGISTRATION_INVALID"
+    assert replay.status_code == 400
+    assert replay.json()["detail"]["code"] == "PASSKEY_CHALLENGE_INVALID"
+
+
+def test_passkey_login_is_unavailable_until_officer_registers_a_credential(api_client):
+    client, engine = api_client
+    add_officer(engine, "OFF-27103")
+
+    response = client.post(
+        "/auth/passkeys/authentication/options",
+        json={"officer_id": "OFF-27103"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "PASSKEY_UNAVAILABLE"
+
+
 def test_disabled_account_login_returns_machine_readable_error_and_audit(api_client):
     client, engine = api_client
     add_officer(engine, "OFF-DISABLED")

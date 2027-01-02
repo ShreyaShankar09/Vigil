@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     strip_exif_gps: bool = False
     jwt_secret: SecretStr | None = None
     data_key_hex: str | None = None
+    webauthn_rp_id: str = "localhost"
+    webauthn_rp_name: str = "VIGIL"
+    webauthn_origins: str = "http://localhost:5173,http://localhost:4173,http://127.0.0.1:5173,http://127.0.0.1:4173"
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -69,6 +72,13 @@ class Settings(BaseSettings):
                 )
                 if value is None
             ]
+            if self.webauthn_rp_id in {"localhost", "127.0.0.1"}:
+                missing.append("WEBAUTHN_RP_ID")
+            if not self.webauthn_origins.strip() or any(
+                local_origin in self.webauthn_origins
+                for local_origin in ("localhost", "127.0.0.1")
+            ):
+                missing.append("WEBAUTHN_ORIGINS")
             if missing:
                 raise ValueError(f"{', '.join(missing)} must be set when ENV=prod")
         return self

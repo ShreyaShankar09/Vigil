@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, ScanFace, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, Fingerprint, ScanFace, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { LanguageSelector } from '@/components/ui/LanguageSelector'
 import { SyntheticDemoBanner } from '@/components/ui/SyntheticDemoBanner'
@@ -8,8 +8,9 @@ import { useAuth } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
 import { useI18n } from '@/lib/i18n'
 import { homeForRole } from '@/lib/nav'
+import { supportsPasskeys } from '@/lib/passkeys'
 
-type LoginError = 'wrongCredentials' | 'lockedOut' | 'serverUnavailable' | 'expired' | 'disabled' | 'generic'
+type LoginError = 'wrongCredentials' | 'lockedOut' | 'serverUnavailable' | 'expired' | 'disabled' | 'passkeyUnavailable' | 'generic'
 
 function messageKey(error: LoginError) {
   return `login.error.${error}` as const
@@ -18,12 +19,13 @@ function messageKey(error: LoginError) {
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { state: authState, initialServerUnavailable, signIn } = useAuth()
+  const { state: authState, initialServerUnavailable, signIn, signInWithPasskey } = useAuth()
   const { t } = useI18n()
   const [officerId, setOfficerId] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [passkeySubmitting, setPasskeySubmitting] = useState(false)
   const [error, setError] = useState<LoginError | null>(() =>
     location.search.includes('reason=expired') ? 'expired' : null,
   )
@@ -77,6 +79,27 @@ export default function Login() {
     }
   }
 
+  const submitWithPasskey = async () => {
+    if (passkeySubmitting || retrySeconds > 0 || !officerId.trim()) return
+    setError(null)
+    setPasskeySubmitting(true)
+    try {
+      const user = await signInWithPasskey(officerId.trim())
+      navigate(user.mustChangePassword ? '/change-password' : homeForRole(user.role), { replace: true })
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 429) {
+        setError('lockedOut')
+        setRetrySeconds(Math.max(1, caught.retryAfter ?? 60))
+      } else if (caught instanceof ApiError && caught.code === 'PASSKEY_UNAVAILABLE') {
+        setError('passkeyUnavailable')
+      } else {
+        setError('generic')
+      }
+    } finally {
+      setPasskeySubmitting(false)
+    }
+  }
+
   const errorText = visibleError ? t(messageKey(visibleError)) : ''
 
   return (
@@ -122,7 +145,7 @@ export default function Login() {
             </div>
             <form
               onSubmit={submit}
-              aria-busy={submitting || authState.status === 'loading'}
+              aria-busy={submitting || passkeySubmitting || authState.status === 'loading'}
               className="space-y-4"
             >
           <div>
@@ -179,7 +202,7 @@ export default function Login() {
             type="submit"
             size="lg"
             className="w-full"
-            disabled={submitting || authState.status === 'loading' || retrySeconds > 0 || !officerId.trim() || !password}
+            disabled={submitting || passkeySubmitting || authState.status === 'loading' || retrySeconds > 0 || !officerId.trim() || !password}
           >
             {submitting
               ? t('login.signingIn')
@@ -187,6 +210,19 @@ export default function Login() {
                 ? t('auth.loading')
                 : t('login.signIn')}
           </Button>
+          {supportsPasskeys() && (
+            <Button
+              type="button"
+              size="lg"
+              variant="secondary"
+              className="w-full"
+              onClick={() => { void submitWithPasskey() }}
+              disabled={submitting || passkeySubmitting || authState.status === 'loading' || retrySeconds > 0 || !officerId.trim()}
+            >
+              <Fingerprint className="h-4 w-4" aria-hidden="true" />
+              {passkeySubmitting ? t('login.signingIn') : t('auth.profile.biometric')}
+            </Button>
+          )}
               <p className="border-t border-line-800 pt-4 text-center text-sm text-mist-300">
             {t('signup.loginPrompt')}{' '}
                 <Link to="/signup" className="font-semibold text-signal-400 underline-offset-4 hover:text-signal-300 hover:underline">

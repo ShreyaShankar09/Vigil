@@ -13,6 +13,8 @@ personal, or evidence data.
    It creates the ignored `.env.render.local` file and prints only `written`.
    Enter those values privately in Render for `JWT_SECRET`, `DATA_KEY_HEX`,
    `BOOTSTRAP_OFFICER_*`, and `BOOTSTRAP_ADMIN_*`; do not commit or share the file.
+   Set `WEBAUTHN_RP_ID` to the frontend hostname (no scheme or port) and
+   `WEBAUTHN_ORIGINS` to its exact HTTPS origin (scheme and hostname, no path).
 3. Set `CORS_ORIGINS` temporarily to a safe placeholder such as
    `https://example.invalid`, then apply the Blueprint. It provisions Postgres.
    The backend normalizes Render's `postgres://` URL, runs Alembic migrations,
@@ -30,7 +32,8 @@ personal, or evidence data.
 ## Connect and smoke-test
 
 1. In Render, set `CORS_ORIGINS` to the Vercel origin (scheme and hostname only)
-   and redeploy the backend.
+   and confirm `WEBAUTHN_ORIGINS` matches that same origin and
+   `WEBAUTHN_RP_ID` is its hostname; then redeploy the backend.
 2. After the first successful bootstrap, remove every `BOOTSTRAP_*` variable
    from Render. Account records remain; bootstrap does not overwrite existing
    accounts.
@@ -56,5 +59,8 @@ encrypted evidence images unreadable.
 
 - The model and sample images are synthetic and not validated for field use.
 - Keep the model-status and presumptive-result notices visible.
+- Passkey setup requires a secure browser origin (HTTPS, or localhost) and a
+  platform authenticator. Depending on the device, verification may use a
+  biometric, device PIN, or another OS-approved method.
 - Free Render web services sleep while idle; free Postgres has limited retention.
 - Do not use this deployment to store real evidence or production records.

@@ -25,6 +25,7 @@ function setAuth(role: AuthRole, mustChangePassword = false) {
     initialServerUnavailable: false,
     sessionExpired: false,
     signIn: vi.fn(),
+    signInWithPasskey: vi.fn(),
     signOut: vi.fn(),
     changePassword: vi.fn(),
   })

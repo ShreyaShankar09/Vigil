@@ -174,8 +174,43 @@ interface OfficerResponse {
   language?: AuthLanguage
 }
 
+export interface PasskeyOptions {
+  challenge_id: string
+  challenge: string
+  timeout?: number
+  rpId?: string
+  rp?: { id: string; name: string }
+  user?: { id: string; name: string; displayName: string }
+  pubKeyCredParams?: Array<{ type: 'public-key'; alg: number }>
+  allowCredentials?: Array<{ id: string; type: 'public-key'; transports?: string[] }>
+  excludeCredentials?: Array<{ id: string; type: 'public-key'; transports?: string[] }>
+  authenticatorSelection?: {
+    authenticatorAttachment?: string
+    residentKey?: string
+    userVerification?: string
+  }
+  userVerification?: string
+}
+
+export interface PasskeyRecord {
+  credential_id: string
+  created_at: string
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
+}
+
+function isPasskeyOptions(value: unknown): value is PasskeyOptions {
+  return isRecord(value)
+    && typeof value.challenge_id === 'string'
+    && typeof value.challenge === 'string'
+}
+
+function isPasskeyRecord(value: unknown): value is PasskeyRecord {
+  return isRecord(value)
+    && typeof value.credential_id === 'string'
+    && typeof value.created_at === 'string'
 }
 
 function isOfficerResponse(value: unknown): value is OfficerResponse {
@@ -217,6 +252,67 @@ export async function apiLogin(officerId: string, password: string): Promise<Aut
   }
   setToken(payload.token)
   return toAuthUser(payload)
+}
+
+export async function apiPasskeyRegistrationOptions(): Promise<PasskeyOptions> {
+  const response = await request('/auth/passkeys/register/options', { method: 'POST' })
+  const payload: unknown = await response.json()
+  if (!isPasskeyOptions(payload)) throw new ApiError('Invalid passkey registration options', 502)
+  return payload
+}
+
+export async function apiPasskeyRegistrationVerify(
+  challengeId: string,
+  credential: Record<string, unknown>,
+): Promise<void> {
+  await request('/auth/passkeys/register/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ challenge_id: challengeId, credential }),
+  })
+}
+
+export async function apiPasskeyAuthenticationOptions(officerId: string): Promise<PasskeyOptions> {
+  const response = await send('/auth/passkeys/authentication/options', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ officer_id: officerId }),
+  }, null)
+  if (!response.ok) throw await responseError(response)
+  const payload: unknown = await response.json()
+  if (!isPasskeyOptions(payload)) throw new ApiError('Invalid passkey authentication options', 502)
+  return payload
+}
+
+export async function apiPasskeyAuthenticationVerify(
+  challengeId: string,
+  credential: Record<string, unknown>,
+): Promise<AuthUser> {
+  const response = await send('/auth/passkeys/authentication/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ challenge_id: challengeId, credential }),
+  }, null)
+  if (!response.ok) throw await responseError(response)
+  const payload: unknown = await response.json()
+  if (!isRecord(payload) || typeof payload.token !== 'string' || !isOfficerResponse(payload)) {
+    throw new ApiError('Invalid passkey login response', 502)
+  }
+  setToken(payload.token)
+  return toAuthUser(payload)
+}
+
+export async function apiGetPasskeys(): Promise<PasskeyRecord[]> {
+  const response = await request('/auth/passkeys')
+  const payload: unknown = await response.json()
+  if (!isRecord(payload) || !Array.isArray(payload.items) || !payload.items.every(isPasskeyRecord)) {
+    throw new ApiError('Invalid passkey list response', 502)
+  }
+  return payload.items
+}
+
+export async function apiDeletePasskey(credentialId: string): Promise<void> {
+  await request(`/auth/passkeys/${encodeURIComponent(credentialId)}`, { method: 'DELETE' })
 }
 
 export interface OfficerRegistration {
