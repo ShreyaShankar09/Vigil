@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: vigil-backend
+    runtime: docker
+    repo: https://github.com/ShreyaShankar09/Vigil
+    branch: demo-final
+    rootDir: narcotrace-backend
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: prod
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vigil-db
+          property: connectionString
+      - key: JWT_SECRET
+        sync: false
+      - key: DATA_KEY_HEX
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: BOOTSTRAP_OFFICER_ID
+        sync: false
+      - key: BOOTSTRAP_OFFICER_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_OFFICER_NAME
+        value: Demo Officer
+      - key: BOOTSTRAP_OFFICER_ZONE
+        value: Demo
+      - key: BOOTSTRAP_ADMIN_ID
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_NAME
+        value: Demo Administrator
+      - key: BOOTSTRAP_ADMIN_ZONE
+        value: Demo
+
+databases:
+  - name: vigil-db
+    databaseName: vigil
+    user: vigil
+    plan: free
+    region: singapore
