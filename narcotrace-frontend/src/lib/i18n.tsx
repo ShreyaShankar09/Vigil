@@ -166,8 +166,6 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const { state } = useAuth()
-  const { push } = useToast()
   const [lang, setLangState] = useState<LangCode>(storedLanguage)
 
   const applyLanguage = useCallback((language: LangCode) => {
@@ -204,22 +202,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     })
   }, [lang])
 
-  useEffect(() => {
-    if (state.status !== 'authed') return
-    if (state.user.language && !hasStoredLanguagePreference()) {
-      applyLanguage(state.user.language)
-      return
-    }
-    if (state.user.language !== lang && lang !== 'en-XA') {
-      void apiUpdateProfileLanguage(lang).then(() => {
-        push(t('profile.languageSaved'), 'success')
-      }).catch((error: unknown) => {
-        console.error('Unable to save the language preference to the profile.', error)
-        push(t('profile.languageSaveFailed'), 'error')
-      })
-    }
-  }, [applyLanguage, lang, push, state, t])
-
   const contextValue = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t])
   return (
     <I18nextProvider i18n={i18next}>
@@ -234,4 +216,28 @@ export function useI18n() {
   const context = useContext(I18nContext)
   if (!context) throw new Error('useI18n must be used within LanguageProvider')
   return context
+}
+
+export function LanguageProfileSync() {
+  const { state } = useAuth()
+  const { lang, setLang, t } = useI18n()
+  const { push } = useToast()
+
+  useEffect(() => {
+    if (state.status !== 'authed') return
+    if (state.user.language && !hasStoredLanguagePreference()) {
+      setLang(state.user.language)
+      return
+    }
+    if (state.user.language !== lang && lang !== 'en-XA') {
+      void apiUpdateProfileLanguage(lang).then(() => {
+        push(t('profile.languageSaved'), 'success')
+      }).catch((error: unknown) => {
+        console.error('Unable to save the language preference to the profile.', error)
+        push(t('profile.languageSaveFailed'), 'error')
+      })
+    }
+  }, [lang, push, setLang, state, t])
+
+  return null
 }

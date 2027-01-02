@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppDataProvider } from '@/lib/store'
 import { AuthProvider } from '@/lib/auth'
-import { LanguageProvider, useI18n } from '@/lib/i18n'
+import { LanguageProfileSync, LanguageProvider, useI18n } from '@/lib/i18n'
 import { ROLE_ACCESS } from '@/lib/route-access'
 import { ToastProvider } from '@/components/ui/Feedback'
 import { RequireAuth, RequireRole } from '@/components/layout/RequireAuth'
@@ -37,10 +37,11 @@ function RouteLoading() {
 export default function App() {
   return (
     <AppDataProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <LanguageProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <LanguageProfileSync />
               <NetworkToastBridge />
               <UpdatePrompt />
               <ErrorBoundary>
@@ -98,10 +99,10 @@ export default function App() {
                   </Routes>
                 </Suspense>
               </ErrorBoundary>
-            </LanguageProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </ToastProvider>
+            </ToastProvider>
+          </LanguageProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </AppDataProvider>
   )
 }

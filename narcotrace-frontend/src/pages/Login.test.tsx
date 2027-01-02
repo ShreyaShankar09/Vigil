@@ -1,11 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Login from '@/pages/Login'
-import { AuthProvider } from '@/lib/auth'
-import { dictionaries, LANGUAGES, LanguageProvider } from '@/lib/i18n'
-import { ToastProvider } from '@/components/ui/Feedback'
+import { dictionaries, LANGUAGES } from '@/lib/i18n'
+import { renderWithProviders } from '@/test-utils'
 
 const officer = {
   officer_id: 'OFF-271',
@@ -24,23 +23,16 @@ function jsonResponse(status: number, body?: unknown, headers: HeadersInit = {})
 }
 
 function renderLogin(path = '/login') {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <ToastProvider>
-        <AuthProvider>
-          <LanguageProvider>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/dashboard" element={<h1>Dashboard</h1>} />
-              <Route path="/evidence" element={<h1>Evidence</h1>} />
-              <Route path="/command" element={<h1>Command centre</h1>} />
-              <Route path="/released" element={<h1>Released evidence</h1>} />
-              <Route path="/change-password" element={<h1>Change password</h1>} />
-            </Routes>
-          </LanguageProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </MemoryRouter>,
+  return renderWithProviders(
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/dashboard" element={<h1>Dashboard</h1>} />
+      <Route path="/evidence" element={<h1>Evidence</h1>} />
+      <Route path="/command" element={<h1>Command centre</h1>} />
+      <Route path="/released" element={<h1>Released evidence</h1>} />
+      <Route path="/change-password" element={<h1>Change password</h1>} />
+    </Routes>,
+    [path],
   )
 }
 
