@@ -175,6 +175,7 @@ export async function analyzeImageOffline(
       reagent: kit.reagent,
       chart_verified: kit.chart_verified,
       read_window_s: kit.read_window_s,
+      candidates_by_colour: kit.candidates_by_colour,
       note: 'Presumptive colour tests are screening only; confirmatory laboratory testing is required.',
     },
     calibration: {

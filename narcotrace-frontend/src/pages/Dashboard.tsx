@@ -72,14 +72,14 @@ export default function Dashboard() {
 
         <Link
           to="/test/new"
-          className="flex items-center justify-center gap-2 rounded-xl bg-evidence-500 py-4 text-base font-semibold text-white shadow-lg shadow-evidence-500/10 hover:bg-evidence-400 active:scale-[0.99]"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-500 px-4 py-2 text-base font-bold text-white shadow-elevated transition-all duration-180 hover:bg-accent-400 active:scale-[0.98] sm:min-h-10"
         >
           <Plus className="h-5 w-5" />
           {t('dashboard.startTest')}
         </Link>
 
         <section>
-          <p className="mb-2 text-sm font-semibold text-mist-100">{t('dashboard.recentEvidence')}</p>
+          <p className="mb-3 text-xl font-bold text-mist-100">{t('dashboard.recentEvidence')}</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label={t('dashboard.availableRecords')} value={evidence.length} />
             <StatCard label={t('dashboard.positive')} value={positive} tone="evidence" />
@@ -91,8 +91,8 @@ export default function Dashboard() {
 
         <section>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold text-mist-100">{t('dashboard.recentEvidence')}</p>
-            <Link to="/evidence" className="text-xs font-medium text-signal-400 hover:text-signal-300">{t('dashboard.viewAll')}</Link>
+            <p className="text-xl font-bold text-mist-100">{t('dashboard.recentEvidence')}</p>
+            <Link to="/evidence" className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-accent-400 hover:bg-accent-500/10 sm:min-h-10">{t('dashboard.viewAll')}</Link>
           </div>
           <div className="flex flex-col gap-2">
             {summaryRecords.slice(0, 4).map((record) => <EvidenceCard key={record.id} record={record} />)}
@@ -117,8 +117,8 @@ function InfoPill({
 }) {
   const toneClass = tone === 'verified' ? 'text-verified-400' : tone === 'caution' ? 'text-caution-400' : 'text-mist-300'
   return (
-    <div className="flex items-center gap-2 rounded-md border border-line-800 bg-ink-700/40 px-3 py-2">
-      <Icon className="h-3.5 w-3.5 text-mist-700" />
+    <div className="flex min-h-16 items-center gap-3 rounded-xl border border-line-800 bg-ink-700/40 px-4 py-3 shadow-card">
+      <Icon className="h-5 w-5 text-mist-700" />
       <div className="min-w-0">
         <p className="leading-none text-mist-700">{label}</p>
         <p className={`truncate text-[13px] font-medium leading-tight ${toneClass}`}>{value}</p>

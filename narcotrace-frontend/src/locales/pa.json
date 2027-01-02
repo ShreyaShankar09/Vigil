@@ -18,6 +18,8 @@
     "projectTag": "VIGIL"
   },
   "common": {
+    "dismiss": "Dismiss",
+    "syntheticDemoBanner": "SYNTHETIC DEMO DATA - presumptive only",
     "status": {
       "online": "ਔਨਲਾਈਨ",
       "offline": "ਔਫਲਾਈਨ"
@@ -278,6 +280,10 @@
   },
   "test": {
     "capture": {
+    "selectKitFirst": "Select a test kit first",
+    "photoGuidance": "Avoid glare, dark images and blur. Keep the entire reference card visible in the photo. If any warning appears, retake the photo.",
+    "photoPreview": "Captured test photo preview",
+    "usePhoto": "Use this photo",
       "reagentAdded": "ਰੀਐਜੈਂਟ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ",
       "reagentTimer": "ਰੀਐਜੈਂਟ ਤੋਂ ਬਾਅਦ ਦਾ ਸਮਾਂ: {seconds} s",
       "offlineNotice": "ਔਫਲਾਈਨ: ਫੋਟੋ ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਗਈ ਹੈ ਅਤੇ ਕਨੈਕਟ ਹੋਣ 'ਤੇ ਵਿਸ਼ਲੇਸ਼ਣ ਕੀਤਾ ਜਾਵੇਗਾ।",
@@ -363,6 +369,10 @@
     }
   },
   "result": {
+    "candidatesHeading": "Consistent with (presumptive):",
+    "approximateMatch": "Approximate match - verify with kit chart.",
+    "colourNotCovered": "Colour not covered - compare with kit chart or send to lab.",
+    "possibleConfounder": "possible confounder",
     "positive": "ਸਕਾਰਾਤਮਕ",
     "negative": "ਨਕਾਰਾਤਮਕ",
     "inconclusive": "ਨਿਰਣਾਇਕ",

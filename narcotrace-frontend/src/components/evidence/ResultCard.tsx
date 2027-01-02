@@ -17,6 +17,11 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
     return <p className="rounded-md border border-caution-500/30 p-3 text-sm text-caution-400">{t('evidence.notYetAnalysed')}</p>
   }
   const style = verdictStyle[record.verdict]
+  const candidateMatches = record.analysis?.candidateMatches ?? []
+  const candidateEligible = record.verdict === 'positive'
+    && record.confidence >= 70
+    && record.analysis !== undefined
+    && !['no_reaction', 'partial', 'unreadable'].includes(record.analysis.colourClass)
 
   return (
     <div className={cn('rounded-xl border p-5', style.classes)}>
@@ -29,6 +34,31 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
       <div className="mt-4">
         <ConfidenceMeter value={record.confidence} verdict={record.verdict} />
       </div>
+
+      {candidateEligible && (
+        <section className="mt-4 rounded-lg border border-signal-500/30 bg-signal-500/10 p-4">
+          <p className="text-sm font-semibold text-mist-100">{t('result.candidatesHeading')}</p>
+          {candidateMatches.length === 0 ? (
+            <p className="mt-2 text-sm text-mist-300">{t('result.colourNotCovered')}</p>
+          ) : (
+            <>
+              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-mist-200">
+                {candidateMatches.map((candidate) => (
+                  <li key={`${candidate.substance}-${candidate.kind}`}>
+                    {displayCandidateName(candidate.substance)}
+                    {candidate.kind === 'confounder' && (
+                      <span className="text-mist-500"> — {t('result.possibleConfounder')}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {candidateMatches.some((candidate) => candidate.match === 'approximate') && (
+                <p className="mt-2 text-sm text-caution-300">{t('result.approximateMatch')}</p>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {record.verdict === 'inconclusive' && record.inconclusiveReasons && (
         <div className="mt-4 rounded-md border border-caution-500/30 bg-ink-900/40 p-3">
@@ -82,6 +112,13 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
       </p>
     </div>
   )
+}
+
+function displayCandidateName(substance: string): string {
+  return substance
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
 }
 
 function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {

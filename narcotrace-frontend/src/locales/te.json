@@ -18,6 +18,8 @@
     "projectTag": "VIGIL"
   },
   "common": {
+    "dismiss": "Dismiss",
+    "syntheticDemoBanner": "SYNTHETIC DEMO DATA - presumptive only",
     "status": {
       "online": "ఆన్‌లైన్",
       "offline": "ఆఫ్‌లైన్"
@@ -278,6 +280,10 @@
   },
   "test": {
     "capture": {
+    "selectKitFirst": "Select a test kit first",
+    "photoGuidance": "Avoid glare, dark images and blur. Keep the entire reference card visible in the photo. If any warning appears, retake the photo.",
+    "photoPreview": "Captured test photo preview",
+    "usePhoto": "Use this photo",
       "reagentAdded": "రియాజెంట్ చేర్చబడింది",
       "reagentTimer": "రియాజెంట్ చేర్చినప్పటి నుండి సమయం: {seconds} సె",
       "offlineNotice": "ఆఫ్‌లైన్: ఫోటో సురక్షితంగా సేవ్ చేయబడింది; కనెక్ట్ అయినప్పుడు విశ్లేషించబడుతుంది.",
@@ -363,6 +369,10 @@
     }
   },
   "result": {
+    "candidatesHeading": "Consistent with (presumptive):",
+    "approximateMatch": "Approximate match - verify with kit chart.",
+    "colourNotCovered": "Colour not covered - compare with kit chart or send to lab.",
+    "possibleConfounder": "possible confounder",
     "positive": "పాజిటివ్",
     "negative": "నెగటివ్",
     "inconclusive": "నిశ్చయించలేనిది",

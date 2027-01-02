@@ -4,6 +4,11 @@ import { Button } from '@/components/ui/Button'
 import { useI18n } from '@/lib/i18n'
 import { assessCanvas, type QuickImageWarning } from '@/lib/image-quality'
 
+interface PreviewImage {
+  blob: Blob
+  url: string
+}
+
 export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) => void }) {
   const { t } = useI18n()
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -13,6 +18,7 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
   const [status, setStatus] = useState<'idle' | 'starting' | 'live' | 'error'>('idle')
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [qualityWarning, setQualityWarning] = useState<QuickImageWarning>(null)
+  const [preview, setPreview] = useState<PreviewImage | null>(null)
   const [facing, setFacing] = useState<'environment' | 'user'>('environment')
   const streamActive = status === 'live'
 
@@ -97,7 +103,12 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
       canvas.getContext('2d')?.drawImage(v, 0, 0, canvas.width, canvas.height)
       canvas.toBlob((blob) => {
         stopStream()
-        onCapture(blob)
+        if (blob) {
+          setStatus('idle')
+          setPreview({ blob, url: URL.createObjectURL(blob) })
+        } else {
+          onCapture(null)
+        }
       }, 'image/jpeg', 0.92)
     } else {
       onCapture(null)
@@ -106,9 +117,20 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.currentTarget.value = ''
     if (!file) return
     stopStream()
-    onCapture(file)
+    setStatus('idle')
+    setPreview({ blob: file, url: URL.createObjectURL(file) })
+  }
+  useEffect(() => {
+    if (!preview) return
+    return () => URL.revokeObjectURL(preview.url)
+  }, [preview])
+  const retake = () => {
+    setPreview(null)
+    setQualityWarning(null)
+    void startCamera()
   }
   const error = errorKey ? t(errorKey) : ''
 
@@ -122,7 +144,14 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           playsInline
           className={`h-full w-full object-cover ${streamActive ? '' : 'hidden'} ${facing === 'user' ? '-scale-x-100' : ''}`}
         />
-        {!streamActive && (
+        {preview && (
+          <img
+            src={preview.url}
+            alt={t('test.capture.photoPreview')}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        )}
+        {!streamActive && !preview && (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,_var(--color-ink-700),_var(--color-ink-950))] px-6 text-center">
             <Camera className="h-10 w-10 text-mist-500" />
             <p className="max-w-xs text-xs text-mist-500">
@@ -130,7 +159,7 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
             </p>
             {status !== 'starting' && (
               <Button size="md" onClick={() => startCamera()}>
-                <Camera className="h-4 w-4" />
+                <Camera className="h-5 w-5" />
                 {status === 'error' ? t('test.capture.cameraTryAgain') : t('test.capture.cameraStartButton')}
               </Button>
             )}
@@ -140,10 +169,10 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
           <button
             type="button"
             onClick={() => startCamera(facing === 'environment' ? 'user' : 'environment')}
-            className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink-950/80 text-mist-100 hover:bg-ink-950"
+            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-lg bg-ink-950/90 text-mist-100 hover:bg-ink-950"
             aria-label={t('test.capture.cameraSwitch')}
           >
-            <SwitchCamera className="h-4.5 w-4.5" />
+            <SwitchCamera className="h-5 w-5" />
           </button>
         )}
         {streamActive && qualityWarning && (
@@ -191,19 +220,33 @@ export function CameraScanner({ onCapture }: { onCapture: (image: Blob | null) =
         <li>{t('test.capture.instruction3')}</li>
         <li>{t('test.capture.instruction4')}</li>
       </ol>
+      <p className="rounded-lg border border-caution-500/30 bg-caution-950/30 p-3 text-sm text-caution-300">
+        {t('test.capture.photoGuidance')}
+      </p>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button size="lg" className="flex-1" onClick={streamActive ? handleCapture : () => nativeInputRef.current?.click()}>
-          <Camera className="h-4.5 w-4.5" />
-          {streamActive ? t('test.capture.captureEvidence') : t('test.capture.takePhoto')}
-        </Button>
-        <Button size="lg" variant="outline" onClick={() => fileInputRef.current?.click()}>
-          <Upload className="h-4.5 w-4.5" />
-          {t('test.capture.uploadImage')}
-        </Button>
-        <input ref={nativeInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={handleUpload} />
-        <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleUpload} />
-      </div>
+      {preview ? (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button size="lg" variant="outline" className="flex-1" onClick={retake}>
+            {t('test.capture.retake')}
+          </Button>
+          <Button size="lg" className="flex-1" onClick={() => onCapture(preview.blob)}>
+            {t('test.capture.usePhoto')}
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button size="lg" className="flex-1" onClick={streamActive ? handleCapture : () => nativeInputRef.current?.click()}>
+            <Camera className="h-4.5 w-4.5" />
+            {streamActive ? t('test.capture.captureEvidence') : t('test.capture.takePhoto')}
+          </Button>
+          <Button size="lg" variant="outline" onClick={() => fileInputRef.current?.click()}>
+            <Upload className="h-4.5 w-4.5" />
+            {t('test.capture.uploadImage')}
+          </Button>
+          <input ref={nativeInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={handleUpload} />
+          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleUpload} />
+        </div>
+      )}
     </div>
   )
 }

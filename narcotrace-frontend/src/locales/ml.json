@@ -18,6 +18,8 @@
     "projectTag": "VIGIL"
   },
   "common": {
+    "dismiss": "Dismiss",
+    "syntheticDemoBanner": "SYNTHETIC DEMO DATA - presumptive only",
     "status": {
       "online": "ഓൺലൈൻ",
       "offline": "ഓഫ്‌ലൈൻ"
@@ -278,6 +280,10 @@
   },
   "test": {
     "capture": {
+    "selectKitFirst": "Select a test kit first",
+    "photoGuidance": "Avoid glare, dark images and blur. Keep the entire reference card visible in the photo. If any warning appears, retake the photo.",
+    "photoPreview": "Captured test photo preview",
+    "usePhoto": "Use this photo",
       "reagentAdded": "റീജൻ്റ് കൂട്ടിച്ചേർത്തു",
       "reagentTimer": "റീജൻ്റ് മുതൽ സമയം: {seconds} s",
       "offlineNotice": "ഓഫ്‌ലൈൻ: ഫോട്ടോ സുരക്ഷിതമായി സംരക്ഷിച്ചു, കണക്‌റ്റ് ചെയ്യുമ്പോൾ അത് വിശകലനം ചെയ്യും.",
@@ -363,6 +369,10 @@
     }
   },
   "result": {
+    "candidatesHeading": "Consistent with (presumptive):",
+    "approximateMatch": "Approximate match - verify with kit chart.",
+    "colourNotCovered": "Colour not covered - compare with kit chart or send to lab.",
+    "possibleConfounder": "possible confounder",
     "positive": "പോസിറ്റീവ്",
     "negative": "നെഗറ്റീവ്",
     "inconclusive": "അനിശ്ചിതത്വം",

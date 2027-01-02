@@ -32,7 +32,14 @@ export interface AnalyzeResponse {
   colour_class: string
   confidence: number // 0-100, softmax probability of the predicted colour class
   probs: Record<string, number>
-  kit: { id: string; reagent: string; chart_verified: boolean; read_window_s: number | null; note: string }
+  kit: {
+    id: string
+    reagent: string
+    chart_verified: boolean
+    read_window_s: number | null
+    note: string
+    candidates_by_colour?: Record<string, ColourCandidate[]>
+  }
   calibration: {
     card_found: boolean
     exposure: 'ok' | 'dim' | 'bright' | 'dark' | 'clipped' | 'unknown'
@@ -51,6 +58,14 @@ export interface AnalysisNotice {
   [parameter: string]: string | number | boolean
 }
 
+export interface ColourCandidate {
+  substance: string
+  kind: 'drug_or_pharmaceutical' | 'confounder'
+  match: 'close' | 'approximate'
+  colour_distance: number
+  printed_colour: string
+}
+
 /** What we keep on the evidence record (no images; the sealed photo is stored separately). */
 export interface AnalysisSummary {
   modelStatus: string
@@ -66,6 +81,7 @@ export interface AnalysisSummary {
   deltaEBefore: number | null
   deltaEAfter: number | null
   warnings: AnalysisNotice[]
+  candidateMatches?: ColourCandidate[]
 }
 
 export interface EvidenceRecord {
@@ -113,6 +129,7 @@ export interface KitInfo {
   expected: string[]
   expected_colors: Record<string, string>
   ambiguous_colors: Record<string, string>
+  candidates_by_colour?: Record<string, ColourCandidate[]>
   chart_verified: boolean
   read_window_s: number | null
 }

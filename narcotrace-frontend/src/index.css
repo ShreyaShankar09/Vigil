@@ -13,7 +13,7 @@
   --color-mist-100: #edf1f4;
   --color-mist-300: #c3ccd3;
   --color-mist-500: #8b98a5;
-  --color-mist-700: #5c6b78;
+  --color-mist-700: #9aa7b2;
 
   --color-evidence-500: #c4392b;
   --color-evidence-400: #d9503f;
@@ -30,15 +30,33 @@
   --font-sans: 'Noto Sans', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', monospace;
 
-  --text-xs: 0.875rem;
-  --text-sm: 1rem;
-  --text-base: 1.125rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 1.875rem;
-  --text-3xl: 2.25rem;
-  --text-4xl: 2.75rem;
-  --text-5xl: 3.25rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2rem;
+  --text-5xl: 2rem;
+  --line-height-none: 1;
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+
+  --spacing-touch: 2.75rem;
+  --spacing-touch-lg: 2.75rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.75rem;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --shadow-elevated: 0 18px 45px rgba(0, 0, 0, 0.28);
+}
+
+html {
+  font-size: 16px;
 }
 
 html, body, #root {
@@ -49,7 +67,51 @@ body {
   background-color: var(--color-ink-900);
   color: var(--color-mist-100);
   font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  min-height: 2.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+button, a, input, select, textarea {
+  transition-duration: 180ms;
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+}
+
+.text-xs, .text-\[9px\], .text-\[10px\], .text-\[11px\] {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.text-\[13px\] {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.text-base {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.text-lg {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+svg.lucide {
+  stroke-width: 2;
+  min-width: 18px;
+  min-height: 18px;
 }
 
 [dir="rtl"] .ltr,
@@ -89,8 +151,49 @@ body {
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible {
-  outline: 2px solid var(--color-signal-400);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-signal-400);
+  outline-offset: 3px;
+}
+
+@media (prefers-color-scheme: light) {
+  body {
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+  .bg-ink-900 { background-color: #f1f5f9; }
+  .bg-ink-800 { background-color: #ffffff; }
+  .bg-ink-700\/50, .bg-ink-700\/60, .bg-ink-700\/40,
+  .bg-ink-700\/95 { background-color: rgba(226, 232, 240, 0.72); }
+  .bg-ink-600 { background-color: #e2e8f0; }
+  .text-mist-100 { color: #0f172a; }
+  .text-mist-200 { color: #334155; }
+  .text-mist-300 { color: #334155; }
+  .text-mist-500 { color: #475569; }
+  .text-mist-700 { color: #475569; }
+  .text-signal-400 { color: #315d7c; }
+  .border-line-800 { border-color: #cbd5e1; }
+  .border-line-700 { border-color: #94a3b8; }
+  .border-line-600 { border-color: #64748b; }
+  .bg-ink-900\/40, .bg-ink-900\/50 { background-color: rgba(241, 245, 249, 0.8); }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  button, input, select, textarea {
+    min-height: 2.75rem;
+  }
+
+  button {
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

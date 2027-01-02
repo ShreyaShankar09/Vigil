@@ -28,8 +28,8 @@ function NavItem({ to, tk, icon: Icon }: NavigationItem) {
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-medium',
-          isActive ? 'text-evidence-400' : 'text-mist-500'
+          'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold',
+          isActive ? 'bg-accent-500/15 text-accent-400' : 'text-mist-500'
         )
       }
     >

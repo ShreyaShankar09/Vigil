@@ -18,6 +18,8 @@
     "projectTag": "VIGIL"
   },
   "common": {
+    "dismiss": "Dismiss",
+    "syntheticDemoBanner": "SYNTHETIC DEMO DATA - presumptive only",
     "status": {
       "online": "ஆன்லைன்",
       "offline": "ஆஃப்லைன்"
@@ -278,6 +280,10 @@
   },
   "test": {
     "capture": {
+    "selectKitFirst": "Select a test kit first",
+    "photoGuidance": "Avoid glare, dark images and blur. Keep the entire reference card visible in the photo. If any warning appears, retake the photo.",
+    "photoPreview": "Captured test photo preview",
+    "usePhoto": "Use this photo",
       "reagentAdded": "வினைப்பொருள் சேர்க்கப்பட்டது",
       "reagentTimer": "வினைப்பொருள் சேர்த்ததிலிருந்து நேரம்: {seconds} வி",
       "offlineNotice": "ஆஃப்லைன்: புகைப்படம் பாதுகாப்பாகச் சேமிக்கப்பட்டு இணைந்ததும் பகுப்பாய்வு செய்யப்படும்.",
@@ -363,6 +369,10 @@
     }
   },
   "result": {
+    "candidatesHeading": "Consistent with (presumptive):",
+    "approximateMatch": "Approximate match - verify with kit chart.",
+    "colourNotCovered": "Colour not covered - compare with kit chart or send to lab.",
+    "possibleConfounder": "possible confounder",
     "positive": "நேர்மறை",
     "negative": "எதிர்மறை",
     "inconclusive": "முடிவுறுதி இல்லை",

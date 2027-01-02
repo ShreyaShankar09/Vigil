@@ -33,7 +33,6 @@ export default function NewTest() {
   const [step, setStep] = useState<Step>('identify')
   const [caseId] = useState(() => newCaseId(outbox.map((item) => item.record.caseId)))
   const [sampleType, setSampleType] = useState('')
-  const [drugs, setDrugs] = useState<string[]>([])
   const [kits, setKits] = useState<KitInfo[]>([])
   const [kitId, setKitId] = useState('')
   const [kitsError, setKitsError] = useState(false)
@@ -53,30 +52,18 @@ export default function NewTest() {
         await saveKits(remote)
         if (active) {
           setKits(remote)
-          setKitId((currentKit) => currentKit || remote[0]?.id || '')
           setKitsError(false)
         }
       } catch {
         const cached = await getCachedKits()
         if (active) {
           setKits(cached)
-          setKitId((currentKit) => currentKit || cached[0]?.id || '')
           setKitsError(cached.length === 0)
         }
       }
     })()
     return () => { active = false }
   }, [])
-
-  useEffect(() => {
-    if (!kitId) {
-      setDrugs([])
-      setSampleType('')
-      return
-    }
-    const selected = kits.find((kit) => kit.id === kitId)
-    setDrugs(selected ? [...selected.expected] : [])
-  }, [kitId, kits])
 
   useEffect(() => {
     if (reagentAddedAt === null) return
@@ -94,6 +81,8 @@ export default function NewTest() {
 
   if (authState.status !== 'authed') return null
   const stepIndex = stepOrder.indexOf(step)
+  const selectedKit = kits.find((entry) => entry.id === kitId)
+  const sampleOptions = selectedKit?.expected ?? []
 
   const runAnalysis = async (item: OutboxItem) => {
     setBusy(true)
@@ -251,22 +240,23 @@ export default function NewTest() {
 
         {step === 'identify' && (
           <div className="space-y-4 rounded-xl border border-line-800 bg-ink-800 p-5">
-            <Field label={t('evidence.caseId')}>
-              <input value={caseId} readOnly className={inputClass} required />
-            </Field>
-            <Field label={`${t('test.capture.sampleType')} — ${t('test.capture.officerDeclared')}`}>
-              <select value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} disabled={drugs.length === 0} required>
-                <option value="" disabled>{t('test.capture.selectDrug')}</option>
-                {drugs.map((drug) => <option key={drug} value={drug}>{drug}</option>)}
-              </select>
-            </Field>
             <Field label={t('test.capture.kit')}>
               <select value={kitId} onChange={(event) => {
                 setKitId(event.target.value)
                 setSampleType('')
               }} className={inputClass} disabled={kits.length === 0} required>
+                <option value="" disabled>{t('test.capture.selectKitFirst')}</option>
                 {kits.map((entry) => <option key={entry.id} value={entry.id}>{entry.id} — {entry.reagent}</option>)}
               </select>
+            </Field>
+            <Field label={`${t('test.capture.sampleType')} — ${t('test.capture.officerDeclared')}`}>
+              <select value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} disabled={!kitId || sampleOptions.length === 0} required>
+                <option value="" disabled>{kitId ? t('test.capture.selectDrug') : t('test.capture.selectKitFirst')}</option>
+                {sampleOptions.map((sample) => <option key={sample} value={sample}>{sample}</option>)}
+              </select>
+            </Field>
+            <Field label={t('evidence.caseId')}>
+              <input value={caseId} readOnly className={inputClass} required />
             </Field>
             {kitsError && <p role="alert" className="text-sm text-caution-400">{t('capture.kitsUnavailable')}</p>}
             {kit && <p className="text-xs text-mist-500">{kit.chart_verified ? '' : t('capture.chartUnverified')}</p>}
@@ -372,7 +362,7 @@ export default function NewTest() {
   )
 }
 
-const inputClass = 'w-full rounded-md border border-line-700 bg-ink-900 px-3 py-2.5 text-sm text-mist-100 outline-none focus:border-signal-500'
+const inputClass = 'h-10 w-full rounded-lg border border-line-700 bg-ink-900 px-3 py-2 text-base text-mist-100 outline-none focus:border-signal-500'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

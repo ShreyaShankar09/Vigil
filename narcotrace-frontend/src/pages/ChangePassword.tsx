@@ -133,7 +133,7 @@ function PasswordField({
         minLength={10}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-md border border-line-700 bg-ink-900 px-3 text-base text-mist-100 outline-none focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
+        className="h-10 w-full rounded-md border border-line-700 bg-ink-900 px-3 text-base text-mist-100 outline-none focus:border-signal-500 focus:ring-2 focus:ring-signal-500/30"
       />
     </div>
   )

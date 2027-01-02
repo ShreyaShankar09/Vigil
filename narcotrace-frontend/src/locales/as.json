@@ -18,6 +18,8 @@
     "projectTag": "VIGIL"
   },
   "common": {
+    "dismiss": "Dismiss",
+    "syntheticDemoBanner": "SYNTHETIC DEMO DATA - presumptive only",
     "status": {
       "online": "অনলাইন",
       "offline": "অফলাইন"
@@ -278,6 +280,10 @@
   },
   "test": {
     "capture": {
+    "selectKitFirst": "Select a test kit first",
+    "photoGuidance": "Avoid glare, dark images and blur. Keep the entire reference card visible in the photo. If any warning appears, retake the photo.",
+    "photoPreview": "Captured test photo preview",
+    "usePhoto": "Use this photo",
       "reagentAdded": "ৰিয়েজেণ্ট যোগ কৰা হৈছে",
       "reagentTimer": "ৰিয়েজেণ্টৰ পৰা সময়: {seconds} ছেকেণ্ড",
       "offlineNotice": "অফলাইন: ফটোখন সুৰক্ষিতভাৱে সংৰক্ষিত কৰা হৈছে আৰু সংযোগ কৰাৰ পাছত ইয়াক বিশ্লেষণ কৰা হ'ব।",
@@ -363,6 +369,10 @@
     }
   },
   "result": {
+    "candidatesHeading": "Consistent with (presumptive):",
+    "approximateMatch": "Approximate match - verify with kit chart.",
+    "colourNotCovered": "Colour not covered - compare with kit chart or send to lab.",
+    "possibleConfounder": "possible confounder",
     "positive": "পজিটিভ",
     "negative": "নেতিবাচক",
     "inconclusive": "নিশ্চিত নহয়",

@@ -4,6 +4,7 @@ import type {
   AnalyzeResponse,
   EvidenceApiRecord,
   EvidenceRecord,
+  ColourCandidate,
   ResultVerdict,
 } from '@/types'
 
@@ -18,6 +19,18 @@ function asNotices(value: unknown): AnalysisNotice[] {
   )
 }
 
+function asCandidates(value: unknown): ColourCandidate[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.filter((candidate): candidate is ColourCandidate =>
+    isObject(candidate)
+    && typeof candidate.substance === 'string'
+    && (candidate.kind === 'drug_or_pharmaceutical' || candidate.kind === 'confounder')
+    && (candidate.match === 'close' || candidate.match === 'approximate')
+    && typeof candidate.colour_distance === 'number'
+    && typeof candidate.printed_colour === 'string',
+  )
+}
+
 function asAnalysis(value: unknown): AnalysisSummary | undefined {
   if (!isObject(value)) return undefined
   if (
@@ -25,6 +38,7 @@ function asAnalysis(value: unknown): AnalysisSummary | undefined {
     || typeof value.colourClass !== 'string'
     || typeof value.reagent !== 'string'
   ) return undefined
+  const candidateMatches = asCandidates(value.candidateMatches)
   return {
     modelStatus: value.modelStatus,
     colourClass: value.colourClass,
@@ -39,6 +53,7 @@ function asAnalysis(value: unknown): AnalysisSummary | undefined {
     deltaEBefore: typeof value.deltaEBefore === 'number' ? value.deltaEBefore : null,
     deltaEAfter: typeof value.deltaEAfter === 'number' ? value.deltaEAfter : null,
     warnings: asNotices(value.warnings),
+    ...(candidateMatches ? { candidateMatches } : {}),
   }
 }
 
@@ -65,6 +80,7 @@ export function applyAnalysisResult(record: EvidenceRecord, result: AnalyzeRespo
     deltaEBefore: result.calibration.delta_e_before,
     deltaEAfter: result.calibration.delta_e_after,
     warnings: result.warnings,
+    candidateMatches: result.kit.candidates_by_colour?.[result.colour_class] ?? [],
   }
   return {
     ...record,

@@ -11,10 +11,10 @@ export function Sidebar() {
   if (state.status !== 'authed') return null
   const items = navigationForRole(state.user.role)
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-line-800 bg-ink-800 md:flex">
-      <div className="flex items-center gap-2 px-5 py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-evidence-500/15 text-evidence-400">
-          <ScanFace className="h-4.5 w-4.5" />
+    <aside className="hidden w-56 shrink-0 flex-col border-r border-line-800 bg-ink-800 md:flex">
+      <div className="flex items-center gap-2 px-4 py-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-500/15 text-accent-400">
+          <ScanFace className="h-5 w-5" />
         </div>
         <div>
           <p className="text-sm font-semibold leading-none text-mist-100">VIGIL</p>
@@ -28,9 +28,9 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-line-800 px-4 py-4">
-        <p className="text-xs font-medium text-mist-100">{state.user.name}</p>
-        <p className="text-[11px] text-mist-700">{state.user.officerId} · {state.user.zone}</p>
+      <div className="border-t border-line-800 px-4 py-3">
+        <p className="text-base font-medium text-mist-100">{state.user.name}</p>
+        <p className="text-sm text-mist-700">{state.user.officerId} · {state.user.zone}</p>
       </div>
     </aside>
   )
@@ -43,12 +43,12 @@ function SideLink({ to, tk, icon: Icon }: NavigationItem) {
       to={to}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium',
-          isActive ? 'bg-ink-600 text-mist-100' : 'text-mist-500 hover:bg-ink-600/60 hover:text-mist-300'
+          'flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold',
+          isActive ? 'bg-accent-500/15 text-accent-400 shadow-card' : 'text-mist-500 hover:bg-ink-600/60 hover:text-mist-300'
         )
       }
     >
-      <Icon className="h-4 w-4" />
+      <Icon className="h-5 w-5" />
       {t(tk)}
     </NavLink>
   )
