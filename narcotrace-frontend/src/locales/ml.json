@@ -15,7 +15,7 @@
     "evidenceZone": "സോണിലെ തെളിവുകൾ",
     "released": "തെളിവുകൾ പുറത്തുവിട്ടു",
     "primary": "പ്രാഥമിക നാവിഗേഷൻ",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "ലഭ്യമല്ല",
     "notAnalysed": "വിശകലനം ചെയ്തിട്ടില്ല",
     "undetermined": "നിശ്ചയിച്ചിട്ടില്ല",
-    "resultValue": "{verdict} – {substance} (അനുമാനം മാത്രം)",
+    "resultValue": "{verdict} – അനുമാനം മാത്രം",
     "observationTemplate": "{reaction} ; ചിത്രത്തിൻ്റെ ഗുണനിലവാരം {quality} ;  {calibration}.",
     "observationCalibration": "വർണ്ണ കാലിബ്രേഷൻ പിശക് dE {deltaE}",
     "observationNoCalibration": "കളർ കാലിബ്രേഷൻ ഇല്ല",
@@ -298,6 +298,8 @@
       "progress": "ക്യാപ്‌ചർ പുരോഗതി",
       "caseId": "കേസ് ID",
       "sampleType": "സാമ്പിൾ തരം",
+      "officerDeclared": "ഉദ്യോഗസ്ഥൻ പ്രഖ്യാപിച്ചത്",
+      "selectDrug": "ഒരു മയക്കുമരുന്നിന്റെ പേര് തിരഞ്ഞെടുക്കുക",
       "kit": "ടെസ്റ്റ് കിറ്റ്",
       "continue": "തുടരുക",
       "back": "തിരികെ",
@@ -366,6 +368,7 @@
     "inconclusive": "അനിശ്ചിതത്വം",
     "positiveCaps": "പോസിറ്റീവ്",
     "negativeCaps": "നെഗറ്റീവ്",
+    "noReactionDisclaimer": "ഈ റിയാക്ടന്റിൽ प्रतिक्रिया കാണിയില്ല. ഇത് മരുന്നുകളെ ഒഴിവാക്കുന്നില്ല. ലാബ് സ്ഥിരീകരണത്തിന് അയയ്ക്കുക.",
     "inconclusiveCaps": "ഇൻക്ലൂസീവ്",
     "aiConfidence": "AI ആത്മവിശ്വാസം",
     "testKit": "ടെസ്റ്റ് കിറ്റ്",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "ലൈറ്റിംഗ് തെളിച്ചമുള്ളതാണ്; തിളക്കം പരിശോധിക്കുക.",
       "CALIBRATION_RESIDUAL_HIGH": "കളർ കാലിബ്രേഷൻ അവശിഷ്ടം ഉയർന്നതാണ് ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "റീജൻ്റ് റീഡിംഗ് വിൻഡോ കവിഞ്ഞു.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "ഈ റിയാക്ടന്റിൽ प्रतिक्रिया കാണിയില്ല. ഇത് മരുന്നുകളെ ഒഴിവാക്കുന്നില്ല. ലാബ് സ്ഥിരീകരണത്തിന് അയയ്ക്കുക.",
       "GENERIC": "വിശകലന അറിയിപ്പ്: {code} ."
     }
   },

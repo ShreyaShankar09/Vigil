@@ -15,7 +15,7 @@
     "evidenceZone": "ক্ষেত্ৰত থকা প্ৰমাণ",
     "released": "মুক্ত কৰা প্ৰমাণ",
     "primary": "প্ৰাথমিক নেভিগেশ্বন",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "উপলব্ধ নহয়",
     "notAnalysed": "বিশ্লেষণ কৰা হোৱা নাই",
     "undetermined": "নিৰ্ধাৰিত নহয়",
-    "resultValue": "{verdict} – {substance} (কেৱল অনুমানমূলক)",
+    "resultValue": "{verdict} – কেৱল অনুমানমূলক",
     "observationTemplate": "{reaction}; ছবিৰ গুণমান {quality}; {calibration}।",
     "observationCalibration": "ৰঙৰ কেলিব্ৰেচনৰ ত্ৰুটি dE {deltaE}",
     "observationNoCalibration": "কোনো ৰঙৰ কেলিব্ৰেচন নাই",
@@ -298,6 +298,8 @@
       "progress": "ফটোগ্ৰাফ তোলাৰ প্ৰগতি",
       "caseId": "কেছৰ ID",
       "sampleType": "নমুনাৰ ধৰণ",
+      "officerDeclared": "অফিচাৰে ঘোষণা কৰা",
+      "selectDrug": "এটা মাদক পদাৰ্থৰ নাম বাছনি কৰক",
       "kit": "পৰীক্ষা কিট",
       "continue": "সামৰেণ কৰক",
       "back": "পিছে যাওক",
@@ -366,6 +368,7 @@
     "inconclusive": "নিশ্চিত নহয়",
     "positiveCaps": "পজিটিভ",
     "negativeCaps": "নেতিবাচক",
+    "noReactionDisclaimer": "এই ৰিয়েজেন্টৰ সৈতে কোনো প্ৰতিক্ৰিয়া দেখা নগ'ল। ই ড্ৰাগ নাকচ নকৰে। লেবাৰেটৰি নিশ্চিতকৰণৰ বাবে পঠিয়াওক।",
     "inconclusiveCaps": "নিশ্চিত নহয়",
     "aiConfidence": "AIৰ বিশ্বাসযোগ্যতা",
     "testKit": "পৰীক্ষা কিট",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "আলোক প্ৰকাশ উজ্জ্বল; প্ৰতিফলন আছে নে নাই পৰীক্ষা কৰক।",
       "CALIBRATION_RESIDUAL_HIGH": "ৰঙৰ কেলিব্ৰেচনৰ অৱশিষ্ট উচ্চ ({max_delta_e})।",
       "READ_WINDOW_EXCEEDED": "ৰিয়েজেণ্ট পঢ়াৰ সময়সীমা অতিক্ৰম হৈছিল।",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "এই ৰিয়েজেন্টৰ সৈতে কোনো প্ৰতিক্ৰিয়া দেখা নগ'ল। ই ড্ৰাগ নাকচ নকৰে। লেবাৰেটৰি নিশ্চিতকৰণৰ বাবে পঠিয়াওক।",
       "GENERIC": "বিশ্লেষণৰ জাননী: {code}।"
     }
   },

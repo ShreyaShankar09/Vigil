@@ -15,7 +15,7 @@
     "evidenceZone": "क्षेत्रातील पुरावे",
     "released": "सोडून दिलेले पुरावे",
     "primary": "मुख्य नेव्हिगेशन",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "उपलब्ध नाही",
     "notAnalysed": "विश्लेषण केलेले नाही",
     "undetermined": "अस्पष्ट",
-    "resultValue": "{verdict} · {substance} (केवळ प्राथमिक)",
+    "resultValue": "{verdict} · केवळ प्राथमिक",
     "observationTemplate": "{reaction}; प्रतिमा गुणवत्ता {quality}; {calibration}.",
     "observationCalibration": "रंग अंशांकन त्रुटी dE {deltaE}",
     "observationNoCalibration": "रंग अंशांकन नाही",
@@ -298,6 +298,8 @@
       "progress": "प्रगती",
       "caseId": "प्रकरण आयडी",
       "sampleType": "नमुना प्रकार",
+      "officerDeclared": "अधिकाऱ्याने घोषित केलेले",
+      "selectDrug": "औषधाचे नाव निवडा",
       "kit": "किट",
       "continue": "पुढे जा",
       "back": "मागे",
@@ -366,6 +368,7 @@
     "inconclusive": "अनिर्णायक",
     "positiveCaps": "सकारात्मक",
     "negativeCaps": "नकारात्मक",
+    "noReactionDisclaimer": "या अभिकर्मकाने कोणतीही प्रतिक्रिया दिसली नाही. हे औषधे नाकारत नाही. प्रयोगशाळेच्या पुष्टीकरणासाठी पाठवा.",
     "inconclusiveCaps": "अनिर्णायक",
     "aiConfidence": "AI विश्वासार्हता",
     "testKit": "चाचणी किट",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "कॅप्चर खूप तेजस्वी आहे.",
       "CALIBRATION_RESIDUAL_HIGH": "रंग अंशांकन अवशिष्ट खूप जास्त आहे ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "वाचन क्षेत्र एक्सपोजर मर्यादेबाहेर आहे.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "या अभिकर्मकाने कोणतीही प्रतिक्रिया दिसली नाही. हे औषधे नाकारत नाही. प्रयोगशाळेच्या पुष्टीकरणासाठी पाठवा.",
       "GENERIC": "विश्लेषण सूचना: {code}."
     }
   },

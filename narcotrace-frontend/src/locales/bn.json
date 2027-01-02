@@ -15,7 +15,7 @@
     "evidenceZone": "জোনে প্রমাণ",
     "released": "প্রমাণ প্রকাশ করেছে",
     "primary": "প্রাথমিক নেভিগেশন",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "অনুপলব্ধ",
     "notAnalysed": "বিশ্লেষণ করা হয়নি",
     "undetermined": "অনির্ধারিত",
-    "resultValue": "{verdict} - {substance} (শুধুমাত্র অনুমানমূলক)",
+    "resultValue": "{verdict} - শুধুমাত্র অনুমানমূলক",
     "observationTemplate": "{reaction} ; ছবির গুণমান {quality} ;  {calibration}।",
     "observationCalibration": "রঙ ক্রমাঙ্কন ত্রুটি dE {deltaE}",
     "observationNoCalibration": "কোন রঙ ক্রমাঙ্কন",
@@ -298,6 +298,8 @@
       "progress": "অগ্রগতি ক্যাপচার করুন",
       "caseId": "কেস ID",
       "sampleType": "নমুনার ধরন",
+      "officerDeclared": "কর্মকর্তা ঘোষিত",
+      "selectDrug": "একটি মাদকদ্রব্যের নাম নির্বাচন করুন",
       "kit": "টেস্ট কিট",
       "continue": "চালিয়ে যান",
       "back": "ফিরে",
@@ -366,6 +368,7 @@
     "inconclusive": "সিদ্ধান্তহীন",
     "positiveCaps": "ইতিবাচক",
     "negativeCaps": "নেতিবাচক",
+    "noReactionDisclaimer": "এই বিকারক দিয়ে কোনো বিক্রিয়া দেখা যায়নি। এটি মাদকদ্রব্যকে নাকচ করে না। পরীক্ষাগার নিশ্চিতকরণের জন্য পাঠান।",
     "inconclusiveCaps": "অনিশ্চিত",
     "aiConfidence": "এআই আত্মবিশ্বাস",
     "testKit": "টেস্ট কিট",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "আলো উজ্জ্বল; একদৃষ্টি জন্য পরীক্ষা.",
       "CALIBRATION_RESIDUAL_HIGH": "রঙ ক্রমাঙ্কন অবশিষ্টাংশ উচ্চ ( {max_delta_e} )।",
       "READ_WINDOW_EXCEEDED": "রিএজেন্ট পড়ার উইন্ডোটি অতিক্রম করেছে৷",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "এই বিকারক দিয়ে কোনো বিক্রিয়া দেখা যায়নি। এটি মাদকদ্রব্যকে নাকচ করে না। পরীক্ষাগার নিশ্চিতকরণের জন্য পাঠান।",
       "GENERIC": "বিশ্লেষণ বিজ্ঞপ্তি: {code}।"
     }
   },

@@ -15,7 +15,7 @@
     "evidenceZone": "क्षेत्र में साक्ष्य",
     "released": "रिलीज़ किए गए साक्ष्य",
     "primary": "मुख्य नेविगेशन",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "उपलब्ध नहीं",
     "notAnalysed": "विश्लेषण नहीं किया गया",
     "undetermined": "अनिश्चित",
-    "resultValue": "{verdict} · {substance} (केवल प्रारंभिक)",
+    "resultValue": "{verdict} · केवल प्रारंभिक",
     "observationTemplate": "{reaction}; चित्र गुणवत्ता {quality}; {calibration}.",
     "observationCalibration": "रंग अंशांकन त्रुटि dE {deltaE}",
     "observationNoCalibration": "रंग अंशांकन नहीं",
@@ -298,6 +298,8 @@
       "progress": "प्रगति",
       "caseId": "मामला आईडी",
       "sampleType": "नमूना प्रकार",
+      "officerDeclared": "अधिकारी द्वारा घोषित",
+      "selectDrug": "एक दवा का नाम चुनें",
       "kit": "किट",
       "continue": "जारी रखें",
       "back": "वापस",
@@ -366,6 +368,7 @@
     "inconclusive": "अनिर्णायक",
     "positiveCaps": "सकारात्मक",
     "negativeCaps": "नकारात्मक",
+    "noReactionDisclaimer": "इस अभिकर्मक से कोई प्रतिक्रिया नहीं दिखी। यह दवाओं को नकारता नहीं है। प्रयोगशाला पुष्टि भेजें।",
     "inconclusiveCaps": "अनिर्णायक",
     "aiConfidence": "AI विश्वास",
     "testKit": "परीक्षण किट",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "कैप्चर बहुत चमकदार है।",
       "CALIBRATION_RESIDUAL_HIGH": "रंग अंशांकन अवशिष्ट अधिक है ({max_delta_e})।",
       "READ_WINDOW_EXCEEDED": "पाठ्य क्षेत्र एक्सपोज़र सीमा से बाहर है।",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "इस अभिकर्मक से कोई प्रतिक्रिया नहीं दिखी। यह दवाओं को नकारता नहीं है। प्रयोगशाला पुष्टि भेजें।",
       "GENERIC": "विश्लेषण सूचना: {code}।"
     }
   },

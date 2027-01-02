@@ -322,6 +322,14 @@ export async function apiListKits(): Promise<KitInfo[]> {
   return request('/kits').then((response) => response.json())
 }
 
+export async function apiListDrugs(kitId?: string): Promise<string[]> {
+  const query = kitId ? `?kit_id=${encodeURIComponent(kitId)}` : ''
+  return request(`/drugs${query}`).then(async (response) => {
+    const payload = await response.json() as { items: string[] }
+    return payload.items
+  })
+}
+
 export interface EvidenceListResponse {
   items: EvidenceApiRecord[]
   total: number
@@ -385,7 +393,6 @@ export async function apiSyncEvidence(
 ): Promise<'synced' | 'already_synced'> {
   if (
     record.verdict === null
-    || record.substance === null
     || record.confidence === null
     || record.reactionColor === null
     || record.modelVersion === null
@@ -406,7 +413,6 @@ export async function apiSyncEvidence(
       test_kit_id: record.testKitId,
       sample_type: record.sampleType,
       verdict: record.verdict,
-      substance: record.substance,
       confidence: record.confidence,
       reaction_color: record.reactionColor,
       model_version: record.modelVersion,

@@ -13,7 +13,7 @@ import { ApiError, analyzeImage, apiHealthz, apiListKits } from '@/lib/api'
 import { appendCustodyEvent, sha256Hex } from '@/lib/custody'
 import { captureGps } from '@/lib/gps'
 import { imageBlobType } from '@/lib/image-bytes'
-import { applyAnalysisResult, newEvidenceId } from '@/lib/evidence-data'
+import { applyAnalysisResult, newCaseId, newEvidenceId } from '@/lib/evidence-data'
 import { getCachedKits, putOutbox, saveKits, type OutboxItem } from '@/lib/outbox'
 import { processEvidenceOutbox } from '@/lib/sync-worker'
 import { translateAnalysisNotice } from '@/lib/analysis-notices'
@@ -31,8 +31,9 @@ export default function NewTest() {
   const { t } = useI18n()
   const online = useOnlineStatus()
   const [step, setStep] = useState<Step>('identify')
-  const [caseId, setCaseId] = useState('')
+  const [caseId, setCaseId] = useState(() => newCaseId(outbox.map((item) => item.record.caseId)))
   const [sampleType, setSampleType] = useState('')
+  const [drugs, setDrugs] = useState<string[]>([])
   const [kits, setKits] = useState<KitInfo[]>([])
   const [kitId, setKitId] = useState('')
   const [kitsError, setKitsError] = useState(false)
@@ -66,6 +67,16 @@ export default function NewTest() {
     })()
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (!kitId) {
+      setDrugs([])
+      setSampleType('')
+      return
+    }
+    const selected = kits.find((kit) => kit.id === kitId)
+    setDrugs(selected ? [...selected.expected] : [])
+  }, [kitId, kits])
 
   useEffect(() => {
     if (reagentAddedAt === null) return
@@ -162,7 +173,6 @@ export default function NewTest() {
         testKitId: kitId,
         sampleType: sampleType.trim(),
         verdict: null,
-        substance: null,
         confidence: null,
         reactionColor: null,
         imageQuality: null,
@@ -239,13 +249,19 @@ export default function NewTest() {
         {step === 'identify' && (
           <div className="space-y-4 rounded-xl border border-line-800 bg-ink-800 p-5">
             <Field label={t('evidence.caseId')}>
-              <input value={caseId} onChange={(event) => setCaseId(event.target.value)} className={inputClass} required />
+              <input value={caseId} readOnly className={inputClass} required />
             </Field>
-            <Field label={t('test.capture.sampleType')}>
-              <input value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} required />
+            <Field label={`${t('test.capture.sampleType')} — ${t('test.capture.officerDeclared')}`}>
+              <select value={sampleType} onChange={(event) => setSampleType(event.target.value)} className={inputClass} disabled={drugs.length === 0} required>
+                <option value="" disabled>{t('test.capture.selectDrug')}</option>
+                {drugs.map((drug) => <option key={drug} value={drug}>{drug}</option>)}
+              </select>
             </Field>
             <Field label={t('test.capture.kit')}>
-              <select value={kitId} onChange={(event) => setKitId(event.target.value)} className={inputClass} disabled={kits.length === 0} required>
+              <select value={kitId} onChange={(event) => {
+                setKitId(event.target.value)
+                setSampleType('')
+              }} className={inputClass} disabled={kits.length === 0} required>
                 {kits.map((entry) => <option key={entry.id} value={entry.id}>{entry.id} — {entry.reagent}</option>)}
               </select>
             </Field>

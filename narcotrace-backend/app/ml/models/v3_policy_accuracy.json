@@ -1,0 +1,125 @@
+{
+  "dataset": "narcotrace-synthetic-dataset/v3",
+  "dataset_kind": "synthetic",
+  "limitations": [
+    "v3 contains synthetic colour/control classes, not drug or reagent-labelled drug samples",
+    "Exact-drug top-1 below is chart-colour interpretation only, not real drug identification accuracy",
+    "Ambiguous drug colour pairs are marked inconclusive and excluded from exact/group drug accuracy",
+    "Nitric acid, Mecke and Mandelin have no repository kit taxonomy"
+  ],
+  "minimum_threshold": 0.7,
+  "model": "0.2-synthetic-baseline",
+  "selected_thresholds": {
+    "KIT-COC-04": 0.7,
+    "KIT-MDMA-03": 0.7,
+    "KIT-METH-05": 0.7,
+    "KIT-OPI-01": 0.7,
+    "KIT-THC-02": 0.7
+  },
+  "test": {
+    "KIT-COC-04": {
+      "coverage": 0.11831550802139038,
+      "definite_count": 177,
+      "exact_drug_count": 187,
+      "exact_drug_top1": 0.3850267379679144,
+      "exact_non_inconclusive_count": 72,
+      "exact_non_inconclusive_top1": 1.0,
+      "group_drug_count": 187,
+      "group_drug_top1": 0.3850267379679144,
+      "group_non_inconclusive_count": 72,
+      "group_non_inconclusive_top1": 1.0,
+      "oracle": {
+        "exact_oracle_count": 117,
+        "exact_oracle_top1": 0.717948717948718,
+        "group_oracle_count": 117,
+        "group_oracle_top1": 0.717948717948718
+      },
+      "threshold": 0.7
+    },
+    "KIT-MDMA-03": {
+      "coverage": 0.12967914438502673,
+      "definite_count": 194,
+      "exact_drug_count": 187,
+      "exact_drug_top1": 0.47593582887700536,
+      "exact_non_inconclusive_count": 89,
+      "exact_non_inconclusive_top1": 1.0,
+      "group_drug_count": 374,
+      "group_drug_top1": 0.23796791443850268,
+      "group_non_inconclusive_count": 89,
+      "group_non_inconclusive_top1": 1.0,
+      "oracle": {
+        "exact_oracle_count": 136,
+        "exact_oracle_top1": 0.7573529411764706,
+        "group_oracle_count": 265,
+        "group_oracle_top1": 0.7962264150943397
+      },
+      "threshold": 0.7
+    },
+    "KIT-METH-05": {
+      "coverage": 0.15441176470588236,
+      "definite_count": 231,
+      "exact_drug_count": 374,
+      "exact_drug_top1": 0.3342245989304813,
+      "exact_non_inconclusive_count": 125,
+      "exact_non_inconclusive_top1": 1.0,
+      "group_drug_count": 374,
+      "group_drug_top1": 0.3342245989304813,
+      "group_non_inconclusive_count": 125,
+      "group_non_inconclusive_top1": 1.0,
+      "oracle": {
+        "exact_oracle_count": 259,
+        "exact_oracle_top1": 0.7644787644787645,
+        "group_oracle_count": 259,
+        "group_oracle_top1": 0.7644787644787645
+      },
+      "threshold": 0.7
+    },
+    "KIT-OPI-01": {
+      "coverage": 0.12767379679144386,
+      "definite_count": 191,
+      "exact_drug_count": 187,
+      "exact_drug_top1": 0.45454545454545453,
+      "exact_non_inconclusive_count": 85,
+      "exact_non_inconclusive_top1": 1.0,
+      "group_drug_count": 374,
+      "group_drug_top1": 0.22727272727272727,
+      "group_non_inconclusive_count": 85,
+      "group_non_inconclusive_top1": 1.0,
+      "oracle": {
+        "exact_oracle_count": 129,
+        "exact_oracle_top1": 0.8217054263565892,
+        "group_oracle_count": 265,
+        "group_oracle_top1": 0.7962264150943397
+      },
+      "threshold": 0.7
+    },
+    "KIT-THC-02": {
+      "coverage": 0.12767379679144386,
+      "definite_count": 191,
+      "exact_drug_count": 187,
+      "exact_drug_top1": 0.45454545454545453,
+      "exact_non_inconclusive_count": 85,
+      "exact_non_inconclusive_top1": 1.0,
+      "group_drug_count": 187,
+      "group_drug_top1": 0.45454545454545453,
+      "group_non_inconclusive_count": 85,
+      "group_non_inconclusive_top1": 1.0,
+      "oracle": {
+        "exact_oracle_count": 129,
+        "exact_oracle_top1": 0.8217054263565892,
+        "group_oracle_count": 129,
+        "group_oracle_top1": 0.8217054263565892
+      },
+      "threshold": 0.7
+    }
+  },
+  "threshold_selection": "validation_only",
+  "validation_threshold_candidates": [
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ]
+}

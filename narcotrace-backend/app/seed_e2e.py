@@ -39,14 +39,13 @@ def _add_evidence(session: Session, evidence_id: str, owner: str, *, released: b
     now = datetime.now(timezone.utc)
     evidence = Evidence(
         id=evidence_id,
-        case_id=f"CASE-{evidence_id}",
+        case_id=f"NT-20260101-{''.join(c for c in evidence_id.upper() if c.isalnum())[-4:].rjust(4,'X')}",
         officer_id=owner,
         zone="Bengaluru",
         released=released,
         test_kit_id="KIT-COC-04",
-        sample_type="powder",
+        sample_type="Cocaine",
         verdict="positive",
-        substance="Suspected Cocaine",
         confidence=95.0,
         reaction_color="Blue",
         model_version="E2E fixture",

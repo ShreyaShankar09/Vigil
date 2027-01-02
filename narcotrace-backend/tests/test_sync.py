@@ -59,11 +59,10 @@ def _sync_payload(image: bytes, evidence_id: str = "NT-SYNC-01") -> dict:
     }
     return {
         "id": evidence_id,
-        "case_id": "CASE-SYNC",
+        "case_id": "NT-20270102-SYNC",
         "test_kit_id": "KIT-COC-04",
-        "sample_type": "powder",
+        "sample_type": "Cocaine",
         "verdict": "positive",
-        "substance": "Suspected Cocaine",
         "confidence": 95.0,
         "reaction_color": "Blue",
         "model_version": "test",

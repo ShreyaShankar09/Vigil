@@ -15,7 +15,7 @@
     "evidenceZone": "ವಲಯದ ಸಾಕ್ಷ್ಯ",
     "released": "ಬಿಡುಗಡೆಗೊಂಡ ಸಾಕ್ಷ್ಯ",
     "primary": "ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "ಲಭ್ಯವಿಲ್ಲ",
     "notAnalysed": "ವಿಶ್ಲೇಷಿಸಿಲ್ಲ",
     "undetermined": "ನಿರ್ಧರಿಸಲಾಗಿಲ್ಲ",
-    "resultValue": "{verdict} – {substance} (ಪ್ರಾಥಮಿಕ ಪರೀಕ್ಷೆ ಮಾತ್ರ)",
+    "resultValue": "{verdict} – ಪ್ರಾಥಮಿಕ ಪರೀಕ್ಷೆ ಮಾತ್ರ",
     "observationTemplate": "{reaction}; ಚಿತ್ರದ ಗುಣಮಟ್ಟ {quality}; {calibration}.",
     "observationCalibration": "ಬಣ್ಣ ಮಾಪನ ತಿದ್ದುಪಡಿ ದೋಷ dE {deltaE}",
     "observationNoCalibration": "ಬಣ್ಣ ಮಾಪನ ತಿದ್ದುಪಡಿ ಇಲ್ಲ",
@@ -298,6 +298,8 @@
       "progress": "ಚಿತ್ರ ಸೆರೆಹಿಡಿಯುವ ಪ್ರಗತಿ",
       "caseId": "ಪ್ರಕರಣ ಐಡಿ",
       "sampleType": "ಮಾದರಿಯ ಪ್ರಕಾರ",
+      "officerDeclared": "ಅಧಿಕಾರಿಯ ಘೋಷಣೆ",
+      "selectDrug": "ಒಂದು ಔಷಧದ ಹೆಸರನ್ನು ಆಯ್ಕೆಮಾಡಿ",
       "kit": "ಪರೀಕ್ಷಾ ಕಿಟ್",
       "continue": "ಮುಂದುವರಿಸಿ",
       "back": "ಹಿಂದಕ್ಕೆ",
@@ -366,6 +368,7 @@
     "inconclusive": "ನಿರ್ಣಯಿಸಲಾಗದು",
     "positiveCaps": "ಧನಾತ್ಮಕ",
     "negativeCaps": "ಋಣಾತ್ಮಕ",
+    "noReactionDisclaimer": "ಈ ಕಾರಕದೊಂದಿಗೆ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಕಂಡುಬಂದಿಲ್ಲ. ಇದು ಮಾದಕ पदार्थಗಳನ್ನು ನಿಷೇಧಿಸುವುದಿಲ್ಲ. ಪ್ರಯೋಗಾಲಯ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ.",
     "inconclusiveCaps": "ನಿರ್ಣಯಿಸಲಾಗದು",
     "aiConfidence": "AI ವಿಶ್ವಾಸಮಟ್ಟ",
     "testKit": "ಪರೀಕ್ಷಾ ಕಿಟ್",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "ಬೆಳಕು ಹೆಚ್ಚು ಪ್ರಕಾಶಮಾನವಾಗಿದೆ; ಪ್ರತಿಫಲನ ಇದೆಯೇ ಪರಿಶೀಲಿಸಿ.",
       "CALIBRATION_RESIDUAL_HIGH": "ಬಣ್ಣ ತಿದ್ದುಪಡಿಯ ಉಳಿಕೆ ದೋಷ ಹೆಚ್ಚಾಗಿದೆ ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "ರಿಯಾಜೆಂಟ್ ಓದುವ ಅವಧಿ ಮೀರಿದೆ.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "ಈ ಕಾರಕದೊಂದಿಗೆ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಕಂಡುಬಂದಿಲ್ಲ. ಇದು ಮಾದಕ पदार्थಗಳನ್ನು ನಿಷೇಧಿಸುವುದಿಲ್ಲ. ಪ್ರಯೋಗಾಲಯ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ.",
       "GENERIC": "ವಿಶ್ಲೇಷಣೆ ಸೂಚನೆ: {code}."
     }
   },

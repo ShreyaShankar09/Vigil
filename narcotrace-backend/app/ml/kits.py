@@ -64,6 +64,11 @@ def load_charts(path: Path = _CHART_PATH) -> dict[str, dict]:
 
 
 KITS = load_charts()
+DRUG_TAXONOMY = sorted({
+    drug
+    for kit in KITS.values()
+    for drug in kit["expected"].values()
+})
 KIT_NOTES = {"Marquis": "Marquis cannot tell amphetamine from methamphetamine; read within 60 s of adding the reagent."}
 
 COLOUR_LABEL = {"blue": "Blue", "purple": "Purple", "purple_black": "Purple-black", "orange_brown": "Orange-brown", "orange_red": "Orange-red",
@@ -85,6 +90,7 @@ NOTICE_MESSAGES = {
     "EXPOSURE_DIM": "Lighting is dim.",
     "EXPOSURE_BRIGHT": "Lighting is bright; check for glare.",
     "CALIBRATION_RESIDUAL_HIGH": "Color calibration residual is high.",
+    "NO_REACTION_CONFIRMATION_REQUIRED": "No reaction observed with this reagent. This does not rule out drugs. Send for lab confirmation.",
 }
 
 
@@ -101,20 +107,22 @@ def decide(
     exposure: str,
     extra_reasons: list[dict] | None = None,
 ) -> dict:
-    """-> {verdict, substance, reaction_color, reasons[]}. verdict in positive | negative | inconclusive."""
+    """-> {verdict, reaction_color, reasons[]}. verdict in positive | negative | inconclusive."""
     kit = KITS[kit_id]; reasons = list(extra_reasons or []); label = COLOUR_LABEL.get(colour, colour)
-    out = lambda v, s: dict(verdict=v, substance=s, reaction_color=label, reasons=reasons)
+    out = lambda v: dict(verdict=v, reaction_color=label, reasons=reasons)
     if REQUIRE_CARD and not card_found: reasons.append({"code": "CARD_NOT_FOUND"})
     if exposure == "dark": reasons.append({"code": "EXPOSURE_DARK"})
     if exposure == "clipped": reasons.append({"code": "EXPOSURE_CLIPPED"})
     if colour == "unreadable": reasons.append({"code": "TEST_REGION_UNREADABLE"})
     if colour == "partial": reasons.append({"code": "PARTIAL_REACTION"})
     if conf < CONF_MIN: reasons.append({"code": "LOW_CONFIDENCE", "min": CONF_MIN})
-    if reasons: return out("inconclusive", "Undetermined")
-    if colour in kit["expected"]: return out("positive", kit["expected"][colour])
-    if colour == "no_reaction": return out("negative", "No controlled substance detected by this test")
+    if reasons: return out("inconclusive")
+    if colour in kit["expected"]: return out("positive")
+    if colour == "no_reaction":
+        reasons.append({"code": "NO_REACTION_CONFIRMATION_REQUIRED"})
+        return out("negative")
     if colour in kit["ambiguous"]:
         reasons.append({"code": "COLOR_AMBIGUOUS", "color": colour, "reagent": kit["reagent"]})
     else:
         reasons.append({"code": "COLOR_NOT_EXPECTED", "color": colour, "reagent": kit["reagent"]})
-    return out("inconclusive", "Undetermined")
+    return out("inconclusive")

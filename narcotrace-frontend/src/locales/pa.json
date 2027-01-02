@@ -15,7 +15,7 @@
     "evidenceZone": "ਜ਼ੋਨ ਵਿੱਚ ਸਬੂਤ",
     "released": "ਸਬੂਤ ਜਾਰੀ ਕੀਤੇ",
     "primary": "ਪ੍ਰਾਇਮਰੀ ਨੈਵੀਗੇਸ਼ਨ",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "ਅਣਉਪਲਬਧ",
     "notAnalysed": "ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਕੀਤਾ ਗਿਆ",
     "undetermined": "ਨਿਰਧਾਰਿਤ",
-    "resultValue": "{verdict} - {substance} (ਸਿਰਫ਼ ਅਨੁਮਾਨਿਤ)",
+    "resultValue": "{verdict} - ਸਿਰਫ਼ ਅਨੁਮਾਨਿਤ",
     "observationTemplate": "{reaction}; ਚਿੱਤਰ ਗੁਣਵੱਤਾ {quality}; {calibration}।",
     "observationCalibration": "ਰੰਗ ਕੈਲੀਬ੍ਰੇਸ਼ਨ ਗਲਤੀ dE {deltaE}",
     "observationNoCalibration": "ਕੋਈ ਰੰਗ ਕੈਲੀਬ੍ਰੇਸ਼ਨ ਨਹੀਂ",
@@ -298,6 +298,8 @@
       "progress": "ਪ੍ਰਗਤੀ ਨੂੰ ਕੈਪਚਰ ਕਰੋ",
       "caseId": "ਕੇਸ ਆਈ.ਡੀ",
       "sampleType": "ਨਮੂਨਾ ਕਿਸਮ",
+      "officerDeclared": "ਅਧਿਕਾਰੀ ਦੁਆਰਾ ਐਲਾਨਿਤ",
+      "selectDrug": "ਨਸ਼ੀਲੇ ਪਦਾਰਥ ਦਾ ਨਾਮ ਚੁਣੋ",
       "kit": "ਟੈਸਟ ਕਿੱਟ",
       "continue": "ਜਾਰੀ ਰੱਖੋ",
       "back": "ਵਾਪਸ",
@@ -366,6 +368,7 @@
     "inconclusive": "ਨਿਰਣਾਇਕ",
     "positiveCaps": "ਸਕਾਰਾਤਮਕ",
     "negativeCaps": "ਨਕਾਰਾਤਮਕ",
+    "noReactionDisclaimer": "ਇਸ ਰੀਏਜੈਂਟ ਨਾਲ ਕੋਈ ਪ੍ਰਤੀਕਿਰਿਆ ਨਹੀਂ ਦਿਖੀ। ਇਹ ਨਸ਼ੀਲਿਆਂ ਨੂੰ ਰੱਦ ਨਹੀਂ ਕਰਦੀ। ਲੈਬ ਤਸਦੀਕ ਲਈ ਭੇਜੋ.",
     "inconclusiveCaps": "ਅਨਿਯਮਤ",
     "aiConfidence": "AI ਭਰੋਸਾ",
     "testKit": "ਟੈਸਟ ਕਿੱਟ",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "ਰੋਸ਼ਨੀ ਚਮਕਦਾਰ ਹੈ; ਚਮਕ ਦੀ ਜਾਂਚ ਕਰੋ।",
       "CALIBRATION_RESIDUAL_HIGH": "ਰੰਗ ਕੈਲੀਬ੍ਰੇਸ਼ਨ ਬਕਾਇਆ ਉੱਚ ਹੈ ({max_delta_e})।",
       "READ_WINDOW_EXCEEDED": "ਰੀਐਜੈਂਟ ਰੀਡਿੰਗ ਵਿੰਡੋ ਵੱਧ ਗਈ ਸੀ।",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "ਇਸ ਰੀਏਜੈਂਟ ਨਾਲ ਕੋਈ ਪ੍ਰਤੀਕਿਰਿਆ ਨਹੀਂ ਦਿਖੀ। ਇਹ ਨਸ਼ੀਲਿਆਂ ਨੂੰ ਰੱਦ ਨਹੀਂ ਕਰਦੀ। ਲੈਬ ਤਸਦੀਕ ਲਈ ਭੇਜੋ.",
       "GENERIC": "ਵਿਸ਼ਲੇਸ਼ਣ ਨੋਟਿਸ: {code}।"
     }
   },

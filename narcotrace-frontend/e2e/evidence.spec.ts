@@ -11,7 +11,6 @@ const officer = {
 
 const analysis = {
   verdict: 'negative',
-  substance: 'No target substance detected',
   reaction_color: 'orange_brown',
   reasons: [],
   warnings: [],
@@ -110,7 +109,6 @@ async function installApi(page: Page) {
         test_kit_id: body.test_kit_id,
         sample_type: body.sample_type,
         verdict: body.verdict,
-        substance: body.substance,
         confidence: body.confidence,
         reaction_color: body.reaction_color,
         model_version: body.model_version,
@@ -171,8 +169,8 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
   const session = await installApi(page)
   await page.goto('/test/new')
   await expect(page.getByLabel('Test kit')).toBeVisible()
-  await page.getByLabel('Case ID').fill('CASE-123')
-  await page.getByLabel('Sample type').fill('powder')
+  await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
 

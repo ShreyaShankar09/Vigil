@@ -69,19 +69,17 @@ class Evidence(Base):  # mirrors EvidenceRecord in src/types/index.ts
     __tablename__ = "evidence"
     __table_args__ = (
         Index("ix_evidence_officer_id_captured_at", "officer_id", "captured_at"),
-        Index("ix_evidence_case_id", "case_id"),
         Index("ix_evidence_zone_captured_at", "zone", "captured_at"),
         Index("ix_evidence_zone_released", "zone", "released"),
     )
     id: Mapped[str] = mapped_column(String(20), primary_key=True)  # NT-2026-00142 (generated on device)
-    case_id: Mapped[str] = mapped_column(String(40))
+    case_id: Mapped[str] = mapped_column(String(40), unique=True)
     officer_id: Mapped[str] = mapped_column(ForeignKey("officers.officer_id"))
     zone: Mapped[str] = mapped_column(String(80), default="", server_default="")
     released: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     test_kit_id: Mapped[str] = mapped_column(String(30))
     sample_type: Mapped[str] = mapped_column(String(100))
     verdict: Mapped[str] = mapped_column(String(15))  # positive|negative|inconclusive
-    substance: Mapped[str] = mapped_column(String(80))
     confidence: Mapped[float] = mapped_column(Float)
     reaction_color: Mapped[str] = mapped_column(String(40))
     model_version: Mapped[str] = mapped_column(String(80))

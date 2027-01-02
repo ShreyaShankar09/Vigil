@@ -621,6 +621,19 @@ def list_kits(user: Officer = Depends(get_current_user)):
              "read_window_s": v["read_window_s"]} for k, v in kit_charts.KITS.items()]
 
 
+@app.get("/drugs")
+def list_drugs(
+    kit_id: str | None = None,
+    user: Officer = Depends(get_current_user),
+):
+    if kit_id is None:
+        return {"items": kit_charts.DRUG_TAXONOMY}
+    if kit_id not in kit_charts.KITS:
+        raise HTTPException(422, detail={"code": "UNKNOWN_KIT"})
+    kit = kit_charts.KITS[kit_id]
+    return {"items": sorted(set(kit["expected"].values()))}
+
+
 @app.post("/analyze")
 async def analyze(
     request: Request,
@@ -666,7 +679,6 @@ async def analyze(
     read_window = result.get("kit", {}).get("read_window_s")
     if read_window is not None and seconds_since_reagent is not None and seconds_since_reagent > read_window:
         result["verdict"] = "inconclusive"
-        result["substance"] = "Undetermined"
         result.setdefault("reasons", []).append({"code": "READ_WINDOW_EXCEEDED", "read_window_s": read_window})
     notices = result.get("reasons", []) + result.get("warnings", [])
     logger.info(
@@ -684,12 +696,20 @@ class CustodyIn(BaseModel):
 
 
 class EvidenceIn(BaseModel):
-    id: str; case_id: str; test_kit_id: str; sample_type: str
-    verdict: str; substance: str; confidence: float; reaction_color: str; model_version: str
+    id: str; case_id: str = Field(pattern=r"^NT-\d{8}-[A-Z0-9]{4}$"); test_kit_id: str; sample_type: str
+    verdict: str; confidence: float; reaction_color: str; model_version: str
     captured_at: datetime; lat: float | None = None; lng: float | None = None; location: str = ""
     temperature_c: float | None = None; lighting_lux: float | None = None
     device_id: str; image_sha256: str; image_b64: str = Field(min_length=1)
     custody: list[CustodyIn]; extra: dict = Field(default_factory=dict)
+
+    @field_validator("sample_type")
+    @classmethod
+    def sample_type_must_be_a_drug_name(cls, value: str) -> str:
+        value = value.strip()
+        if value not in kit_charts.DRUG_TAXONOMY:
+            raise ValueError("sample_type must be an officer-declared drug name")
+        return value
 
     @field_validator("captured_at")
     @classmethod
@@ -708,7 +728,6 @@ def _evidence_response(evidence: Evidence) -> dict:
         "test_kit_id": evidence.test_kit_id,
         "sample_type": evidence.sample_type,
         "verdict": evidence.verdict,
-        "substance": evidence.substance,
         "confidence": evidence.confidence,
         "reaction_color": evidence.reaction_color,
         "model_version": evidence.model_version,
@@ -892,6 +911,12 @@ def sync_evidence(
         s.commit()
         response.status_code = 200
         return {"status": "already_synced"}
+    case_owner = s.scalar(select(Evidence).where(Evidence.case_id == body.case_id))
+    if case_owner is not None:
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "CASE_ID_CONFLICT", "case_id": body.case_id},
+        )
     max_encoded_length = ((MAX_IMAGE_BYTES + 2) // 3) * 4
     if len(body.image_b64) > max_encoded_length:
         raise HTTPException(
@@ -926,7 +951,7 @@ def sync_evidence(
     ev = Evidence(
         id=body.id, case_id=body.case_id, officer_id=user.officer_id, zone=user.zone,
         test_kit_id=body.test_kit_id,
-        sample_type=body.sample_type, verdict=body.verdict, substance=body.substance,
+        sample_type=body.sample_type, verdict=body.verdict,
         confidence=body.confidence, reaction_color=body.reaction_color, model_version=body.model_version,
         captured_at=body.captured_at, lat=body.lat, lng=body.lng, location=body.location,
         temperature_c=body.temperature_c, lighting_lux=body.lighting_lux, device_id=body.device_id,

@@ -58,13 +58,12 @@ def test_postgres_schema_migrations(monkeypatch):
             session.flush()
             evidence = Evidence(
                 id="NT-CI-PG",
-                case_id="CASE-CI-PG",
+                case_id="NT-20270102-CIPG",
                 officer_id=officer.officer_id,
                 zone="CI",
                 test_kit_id="KIT-COC-04",
-                sample_type="powder",
+                sample_type="Cocaine",
                 verdict="positive",
-                substance="Suspected Cocaine",
                 confidence=95.0,
                 reaction_color="Blue",
                 model_version="test",

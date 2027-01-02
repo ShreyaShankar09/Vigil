@@ -15,7 +15,7 @@
     "evidenceZone": "علاقے کے ثبوت",
     "released": "جاری شدہ ثبوت",
     "primary": "بنیادی نیویگیشن",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "دستیاب نہیں",
     "notAnalysed": "جانچ نہیں کی گئی",
     "undetermined": "غیر متعین",
-    "resultValue": "{verdict} – {substance} (صرف ابتدائی مشکوک اشارہ)",
+    "resultValue": "{verdict} – صرف ابتدائی مشکوک اشارہ",
     "observationTemplate": "{reaction}؛ تصویر کا معیار {quality}؛ {calibration}۔",
     "observationCalibration": "رنگ کی معیاری‌سازی کی خرابی dE {deltaE}",
     "observationNoCalibration": "رنگ کی معیاری‌سازی نہیں کی گئی",
@@ -298,6 +298,8 @@
       "progress": "کیپچر کی پیش رفت",
       "caseId": "کیس آئی ڈی",
       "sampleType": "نمونے کی قسم",
+      "officerDeclared": "افسر کی طرف سے بیان کردہ",
+      "selectDrug": "منشیات کا نام منتخب کریں",
       "kit": "ٹیسٹ کٹ",
       "continue": "جاری رکھیں",
       "back": "واپس",
@@ -366,6 +368,7 @@
     "inconclusive": "غیر قطعی",
     "positiveCaps": "مثبت",
     "negativeCaps": "منفی",
+    "noReactionDisclaimer": "اس ری ایجنٹ کے ساتھ کوئی ردعمل نہیں دیکھا گیا۔ یہ منشیات کو خارج نہیں کرتا۔ لیب کی تصدیق کے لیے بھیجیں۔",
     "inconclusiveCaps": "غیر قطعی",
     "aiConfidence": "AI اعتماد",
     "testKit": "ٹیسٹ کٹ",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "روشنی بہت ہے؛ چمک چمک دیکھی جائے۔",
       "CALIBRATION_RESIDUAL_HIGH": "رنگ کی معیاری‌سازی کے بعد باقی ماندہ غلطی زیادہ ہے ({max_delta_e})۔",
       "READ_WINDOW_EXCEEDED": "ریایجنٹ پڑھنے کی مقررہ مدت ختم ہو گئی۔",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "اس ری ایجنٹ کے ساتھ کوئی ردعمل نہیں دیکھا گیا۔ یہ منشیات کو خارج نہیں کرتا۔ لیب کی تصدیق کے لیے بھیجیں۔",
       "GENERIC": "تجزیے کی اطلاع: {code}۔"
     }
   },

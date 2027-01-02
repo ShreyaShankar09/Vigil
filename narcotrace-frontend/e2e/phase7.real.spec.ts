@@ -48,8 +48,8 @@ async function appendFixtureCustody(request: APIRequestContext, evidenceId: stri
 
 async function uploadFixture(page: Page, file: string, caseId: string) {
   await page.goto('/test/new')
-  await page.getByLabel('Case ID').fill(caseId)
-  await page.getByLabel('Sample type').fill('powder')
+  await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await expect(page.getByLabel('Test kit')).toBeVisible()
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
   const reagentButton = page.getByRole('button', { name: 'Reagent added' })
@@ -108,8 +108,8 @@ test('S2 real synthetic fixtures produce all five decision outcomes and are list
 test('S3 offline outbox syncs and a lab custody append verifies for the officer', async ({ page, request }) => {
   await signInPage(page)
   await page.goto('/test/new')
-  await page.getByLabel('Case ID').fill('E2E-OFFLINE')
-  await page.getByLabel('Sample type').fill('powder')
+  await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -256,8 +256,8 @@ test('S8 session expiry preserves a locally queued capture', async ({ page, requ
   const admin = await loginApi(request, 'ZONAL-E2E-1')
   await signInPage(page)
   await page.goto('/test/new')
-  await page.getByLabel('Case ID').fill('E2E-SESSION-EXPIRY')
-  await page.getByLabel('Sample type').fill('powder')
+  await expect(page.getByLabel('Case ID')).toHaveValue(/^NT-\d{8}-[A-Z0-9]{4}$/)
+  await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByLabel('Test kit').selectOption('KIT-COC-04')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()

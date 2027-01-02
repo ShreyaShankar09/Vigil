@@ -124,7 +124,6 @@ export default function EvidenceDetails() {
         {!hasAnalysis && <p className="rounded-md border border-caution-500/30 p-3 text-sm text-caution-400">{t('sync.waitingAnalysis')}</p>}
 
         <Section title={t('evidence.testResult')}>
-          {hasAnalysis && <p className="text-sm text-mist-300">{record.substance}</p>}
           <p className="mt-1 text-xs text-mist-700 tabular">{formatDateTime(record.timestamp)}</p>
         </Section>
 

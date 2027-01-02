@@ -22,7 +22,18 @@ def _probs(x: np.ndarray) -> np.ndarray:
 
 
 def model_info() -> dict:
-    return {k: CARD[k] for k in ("name", "version", "status", "classes", "test_accuracy_synthetic", "policy_eval_synthetic", "limitations")}
+    return {
+        k: CARD[k]
+        for k in (
+            "name",
+            "version",
+            "status",
+            "classes",
+            "test_accuracy_synthetic",
+            "test_accuracy_synthetic_card_found",
+            "limitations",
+        )
+    }
 
 
 def analyze(image_bytes: bytes, kit_id: str) -> dict:
@@ -39,7 +50,7 @@ def analyze(image_bytes: bytes, kit_id: str) -> dict:
         warn.append({"code": "CALIBRATION_RESIDUAL_HIGH", "max_delta_e": 12})
     kit = kits.KITS[kit_id]
     return {
-        "verdict": d["verdict"], "substance": d["substance"], "reaction_color": d["reaction_color"], "reasons": d["reasons"], "warnings": warn,
+        "verdict": d["verdict"], "reaction_color": d["reaction_color"], "reasons": d["reasons"], "warnings": warn,
         "colour_class": colour, "confidence": round(conf * 100, 1), "probs": {c: round(float(v), 4) for c, v in zip(CLASSES, p)},
         "kit": {"id": kit_id, "reagent": kit["reagent"], "chart_verified": kit["chart_verified"], "read_window_s": kit["read_window_s"], "note": kits.COMMON_NOTE},
         "calibration": {"card_found": cal.card_found, "exposure": cal.exposure, "cast": cal.cast, "cct_k": round(cal.cct_k) if cal.cct_k else None,

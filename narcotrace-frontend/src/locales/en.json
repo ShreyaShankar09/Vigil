@@ -15,7 +15,7 @@
     "evidenceZone": "Evidence in zone",
     "released": "Released evidence",
     "primary": "Primary navigation",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "unavailable",
     "notAnalysed": "Not analysed",
     "undetermined": "Undetermined",
-    "resultValue": "{verdict} – {substance} (presumptive only)",
+    "resultValue": "{verdict} – presumptive only",
     "observationTemplate": "{reaction}; image quality {quality}; {calibration}.",
     "observationCalibration": "colour calibration error dE {deltaE}",
     "observationNoCalibration": "no colour calibration",
@@ -298,6 +298,8 @@
       "progress": "Capture progress",
       "caseId": "Case ID",
       "sampleType": "Sample type",
+      "officerDeclared": "Officer-declared",
+      "selectDrug": "Select a drug name",
       "kit": "Test kit",
       "continue": "Continue",
       "back": "Back",
@@ -366,6 +368,7 @@
     "inconclusive": "Inconclusive",
     "positiveCaps": "POSITIVE",
     "negativeCaps": "NEGATIVE",
+    "noReactionDisclaimer": "No reaction observed with this reagent. This does not rule out drugs. Send for lab confirmation.",
     "inconclusiveCaps": "INCONCLUSIVE",
     "aiConfidence": "AI confidence",
     "testKit": "Test kit",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "Lighting is bright; check for glare.",
       "CALIBRATION_RESIDUAL_HIGH": "Color calibration residual is high ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "The reagent reading window was exceeded.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "No reaction observed with this reagent. This does not rule out drugs. Send for lab confirmation.",
       "GENERIC": "Analysis notice: {code}."
     }
   },

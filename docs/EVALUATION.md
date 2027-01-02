@@ -9,29 +9,26 @@ They are not estimates of field performance or real-lab accuracy.
 
 | Metric | Value |
 | --- | ---: |
-| Calibrated test accuracy | 88.5% |
-| Calibrated accuracy when card found | 92.5% |
-| Raw uncalibrated baseline accuracy | 85.4% |
-| Decision-policy definite-answer coverage | 35.3% |
-| Correct among definite answers | 97.5% |
+| Calibrated test accuracy | 76.6% |
+| Calibrated accuracy when card found | 76.6% |
 
 ## Per-class metrics
 
 | Synthetic class | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: |
-| `blue` | 93.6% | 94.1% | 93.9% |
-| `no_reaction` | 92.3% | 96.3% | 94.2% |
-| `orange_brown` | 77.3% | 80.2% | 78.7% |
-| `orange_red` | 82.5% | 80.7% | 81.6% |
-| `partial` | 94.8% | 87.7% | 91.1% |
-| `purple` | 91.3% | 95.7% | 93.5% |
-| `purple_black` | 91.8% | 95.7% | 93.7% |
-| `unreadable` | 84.3% | 77.5% | 80.8% |
+| `blue` | 94.6% | 74.9% | 83.6% |
+| `no_reaction` | 91.2% | 88.8% | 90.0% |
+| `orange_brown` | 70.9% | 69.0% | 69.9% |
+| `orange_red` | 79.2% | 61.0% | 68.9% |
+| `partial` | 92.8% | 75.9% | 83.5% |
+| `purple` | 91.7% | 82.4% | 86.8% |
+| `purple_black` | 91.0% | 80.7% | 85.6% |
+| `unreadable` | 42.5% | 80.2% | 55.6% |
 
 ## Limitations
 
 - Trained only on synthetic images with invented colour centres
 - Colour-time evolution, adulterants and real reagent chemistry are not modelled
-- Reports colour only; substance comes from the kit chart (kits.py), which must be verified against the manufacturer chart
+- Reports colour only; kit-chart interpretation must be verified against the manufacturer chart
 - Real-photo validation has not been run; production status must remain synthetic baseline.
 - Kit-chart verification and legal review are separate release gates.

@@ -100,7 +100,7 @@ def main() -> None:
         if row_index and row_index % 250 == 0:
             print(f"{args.split}: calibrated {row_index}/{len(rows)}", flush=True)
 
-    array = np.stack(images).astype(np.uint8, copy=False)
+    array = np.stack(images).astype(np.float32, copy=False)
     cache_path = cache_dir / f"cal_{args.split}.npz"
     np.savez_compressed(cache_path, images=array, labels=np.asarray([r["label"] for r in records]))
     pd.DataFrame(records).to_csv(

@@ -69,7 +69,6 @@ export function applyAnalysisResult(record: EvidenceRecord, result: AnalyzeRespo
   return {
     ...record,
     verdict: result.verdict,
-    substance: result.substance,
     confidence: result.confidence,
     reactionColor: result.reaction_color,
     imageQuality: imageQuality(analysis),
@@ -92,7 +91,6 @@ export function evidenceFromApi(api: EvidenceApiRecord): EvidenceRecord {
     testKitId: api.test_kit_id,
     sampleType: api.sample_type,
     verdict: api.verdict,
-    substance: api.substance,
     confidence: api.confidence,
     reactionColor: api.reaction_color,
     imageQuality: imageQuality(analysis),
@@ -119,6 +117,22 @@ export function evidenceFromApi(api: EvidenceApiRecord): EvidenceRecord {
 export function newEvidenceId(): string {
   const suffix = crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()
   return `NT-${new Date().getUTCFullYear()}-${suffix}`
+}
+
+export function newCaseId(reserved: Iterable<string> = []): string {
+  const used = new Set(reserved)
+  const date = new Date()
+  const yyyy = String(date.getUTCFullYear()).padStart(4, '0')
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const dd = String(date.getUTCDate()).padStart(2, '0')
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  for (let attempt = 0; attempt < 128; attempt += 1) {
+    const bytes = crypto.getRandomValues(new Uint8Array(4))
+    const suffix = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')
+    const caseId = `NT-${yyyy}${mm}${dd}-${suffix}`
+    if (!used.has(caseId)) return caseId
+  }
+  throw new Error('Unable to allocate a unique case ID')
 }
 
 export function verdictFrom(value: string): ResultVerdict {

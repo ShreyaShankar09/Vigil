@@ -11,6 +11,8 @@ import csv
 import pathlib
 import random
 import time
+import hashlib
+import json
 import numpy as np, cv2
 from pathlib import Path
 S = 224
@@ -165,8 +167,8 @@ def generate(out_dir: pathlib.Path, per_class: int = 1000, seed: int = 7) -> Non
     out = pathlib.Path(out_dir)
     if per_class < 1:
         raise ValueError("images_per_class must be positive")
-    if per_class % 8:
-        raise ValueError("images_per_class must be a multiple of 8 for session-balanced splits")
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f"Refusing to overwrite non-empty v3 dataset directory: {out}")
     rng = np.random.default_rng(seed); random.seed(seed); t0 = time.time()
     per_session = 8; n_sessions = per_class * len(CLASSES) // per_session
     sess_ids = [f"SYN{i:04d}" for i in range(n_sessions)]; random.shuffle(sess_ids)
@@ -183,13 +185,40 @@ def generate(out_dir: pathlib.Path, per_class: int = 1000, seed: int = 7) -> Non
             im, meta = capture(scene, lab, rng, shot_sp)
             d = out / split_of[sid] / lab; d.mkdir(parents=True, exist_ok=True)
             fn = f"{sid}_{k:02d}.jpg"
-            cv2.imwrite(str(d / fn), cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, sp["jpeg"]])
-            rows.append(dict(file=f"{split_of[sid]}/{lab}/{fn}", label=lab, split=split_of[sid], session=sid, source="synthetic",
+            image_path = d / fn
+            cv2.imwrite(str(image_path), cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, sp["jpeg"]])
+            rows.append(dict(file=f"{split_of[sid]}/{lab}/{fn}", file_sha256=hashlib.sha256(image_path.read_bytes()).hexdigest(),
+                             label=lab, split=split_of[sid], session=sid, source="synthetic",
                              phone_profile=sp["phone"], light_kelvin=sp["kelvin"], **card,
                              jpeg_quality=sp["jpeg"], **meta))
         if si % 100 == 0: print(f"session {si}/{n_sessions}  {time.time() - t0:.0f}s", flush=True)
+    sessions_by_split = {}
+    for row in rows:
+        sessions_by_split.setdefault(row["split"], set()).add(row["session"])
+    if set.intersection(*(sessions_by_split.get(split, set()) for split in ("train", "val", "test"))):
+        raise RuntimeError("Generated capture sessions overlap between dataset splits")
+    counts_by_split = {split: sum(row["split"] == split for row in rows) for split in ("train", "val", "test")}
     with open(out / "manifest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n"); w.writeheader(); w.writerows(rows)
+    manifest_sha256 = hashlib.sha256((out / "manifest.csv").read_bytes()).hexdigest()
+    card = {
+        "dataset_version": "v3",
+        "kind": "synthetic",
+        "seed": seed,
+        "images_per_class": per_class,
+        "image_size": S,
+        "classes": CLASSES,
+        "counts": counts,
+        "counts_by_split": counts_by_split,
+        "sessions_by_split": {split: len(values) for split, values in sessions_by_split.items()},
+        "session_disjoint": True,
+        "manifest": "manifest.csv",
+        "manifest_sha256": manifest_sha256,
+        "generator": "generate_synthetic.py",
+        "lab_validation": "not_performed",
+    }
+    (out / "dataset_card.json").write_text(json.dumps(card, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print("manifest_sha256", manifest_sha256)
     print("done", len(rows), "images in", round(time.time() - t0), "s")
 
 

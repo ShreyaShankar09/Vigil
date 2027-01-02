@@ -595,6 +595,66 @@
         }
       }
     },
+    "/drugs": {
+      "get": {
+        "summary": "List Drugs",
+        "operationId": "list_drugs_drugs_get",
+        "parameters": [
+          {
+            "name": "kit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kit Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/analyze": {
       "post": {
         "summary": "Analyze",
@@ -1375,6 +1435,7 @@
           },
           "case_id": {
             "type": "string",
+            "pattern": "^NT-\\d{8}-[A-Z0-9]{4}$",
             "title": "Case Id"
           },
           "test_kit_id": {
@@ -1388,10 +1449,6 @@
           "verdict": {
             "type": "string",
             "title": "Verdict"
-          },
-          "substance": {
-            "type": "string",
-            "title": "Substance"
           },
           "confidence": {
             "type": "number",
@@ -1492,7 +1549,6 @@
           "test_kit_id",
           "sample_type",
           "verdict",
-          "substance",
           "confidence",
           "reaction_color",
           "model_version",

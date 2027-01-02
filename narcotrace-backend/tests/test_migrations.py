@@ -27,11 +27,11 @@ def test_upgrade_requires_existing_officers_to_change_password(tmp_path, monkeyp
         )
         connection.execute(
             text(
-                "INSERT INTO evidence (id, case_id, officer_id, test_kit_id, sample_type, verdict, "
-                "substance, confidence, reaction_color, model_version, captured_at, received_at, "
+                "INSERT INTO evidence (id, case_id, officer_id, test_kit_id, sample_type, verdict, substance, "
+                "confidence, reaction_color, model_version, captured_at, received_at, "
                 "lat, lng, location, device_id, image_sha256, image_enc, extra) VALUES "
-                "('NT-OLD', 'CASE-OLD', 'OFF-OLD', 'KIT-COC-04', 'powder', 'positive', "
-                "'unknown', 95.0, 'Blue', 'old', '2026-01-01T00:00:00+00:00', "
+                "('NT-OLD', 'CASE-OLD', 'OFF-OLD', 'KIT-COC-04', 'Cocaine', 'positive', 'Legacy drug label', "
+                "95.0, 'Blue', 'old', '2026-01-01T00:00:00+00:00', "
                 "'2026-01-01T00:00:00+00:00', 0.0, 0.0, 'Test', 'old-device', :sha, :image, '{}')"
             ),
             {"sha": "0" * 64, "image": b"old-encrypted-image"},

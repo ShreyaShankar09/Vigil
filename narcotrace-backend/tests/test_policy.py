@@ -33,6 +33,14 @@ def test_no_reaction_is_negative_only_when_trustworthy():
     assert v("KIT-COC-04", "no_reaction", conf=0.5) == "inconclusive"
 
 
+def test_negative_no_reaction_includes_confirmation_disclaimer_code():
+    result = decide("KIT-COC-04", "no_reaction", 0.95, True, "ok")
+    assert result["verdict"] == "negative"
+    assert result["reasons"] == [{"code": "NO_REACTION_CONFIRMATION_REQUIRED"}]
+    assert decide("KIT-COC-04", "no_reaction", 0.95, True, "dark")["verdict"] == "inconclusive"
+    assert decide("KIT-COC-04", "no_reaction", 0.95, True, "clipped")["verdict"] == "inconclusive"
+
+
 def test_bad_capture_is_inconclusive():
     for exp in ("dark", "clipped"): assert v("KIT-COC-04", "blue", exp=exp) == "inconclusive"
     assert v("KIT-COC-04", "blue", exp="dim") == "positive"       # dim/bright only warn
@@ -47,3 +55,9 @@ def test_decision_reasons_are_machine_codes_with_parameters():
     result = decide("KIT-COC-04", "blue", 0.5, True, "ok")
 
     assert result["reasons"] == [{"code": "LOW_CONFIDENCE", "min": 0.7}]
+
+
+def test_manufacturer_read_windows_are_metadata_not_invented():
+    assert KITS["KIT-OPI-01"]["read_window_s"] == 60
+    assert KITS["KIT-COC-04"]["read_window_s"] is None
+    assert all(not kit["chart_verified"] for kit in KITS.values())

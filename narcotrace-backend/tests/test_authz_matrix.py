@@ -67,14 +67,13 @@ def _seed_matrix(engine) -> None:
             session.add(
                 Evidence(
                     id=evidence_id,
-                    case_id=f"CASE-{evidence_id}",
+                    case_id=f"NT-20270102-{evidence_id[-4:].upper()}",
                     officer_id=owner_id,
                     zone=zone,
                     released=released,
                     test_kit_id="KIT-COC-04",
-                    sample_type="powder",
+                    sample_type="Cocaine",
                     verdict="positive",
-                    substance="Suspected Cocaine",
                     confidence=95.0,
                     reaction_color="Blue",
                     model_version="test",
@@ -182,7 +181,7 @@ def test_evidence_list_filters_and_pagination(api_client):
         headers={"Authorization": f"Bearer {token}"},
         params={
             "verdict": "positive",
-            "case_id": "CASE-NT-SAME",
+            "case_id": "NT-20270102-SAME",
             "captured_from": "2025-01-01T00:00:00Z",
             "sync_state": "synced",
             "limit": 1,

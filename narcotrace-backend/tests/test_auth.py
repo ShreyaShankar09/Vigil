@@ -339,11 +339,10 @@ def test_evidence_actions_write_audit_records(api_client, monkeypatch):
         headers=bearer(token),
         json={
             "id": "NT-TEST-01",
-            "case_id": "CASE-TEST",
+            "case_id": "NT-20270102-TEST",
             "test_kit_id": "KIT-COC-04",
-            "sample_type": "powder",
+            "sample_type": "Cocaine",
             "verdict": "positive",
-            "substance": "cocaine",
             "confidence": 95.0,
             "reaction_color": "blue",
             "model_version": "test",

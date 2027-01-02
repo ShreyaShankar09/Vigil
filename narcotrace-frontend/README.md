@@ -1,6 +1,6 @@
 # VIGIL — AI-Powered Forensic Narcotics Field Testing & Evidence Management
 
-Frontend prototype for SIH 2026, Problem Statement SIH26231. React + TypeScript + Vite + Tailwind CSS v4 + Recharts + React Router. Login and the test analysis (reference-card calibration + colour model + kit verdict) are REAL and run on the NarcoTrace backend. Everything else (evidence list, custody, sync, alerts, command-centre map/charts) is still demo data in localStorage.
+Frontend for VIGIL. React + TypeScript + Vite + Tailwind CSS v4 + Recharts + React Router. Login and test analysis run against the NarcoTrace backend.
 
 ## Run it
 

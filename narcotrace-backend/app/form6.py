@@ -8,6 +8,22 @@ PLACEHOLDER = (
     "This document is not an official government form."
 )
 
+NEGATIVE_DISCLAIMER = {
+    "en": "No reaction observed with this reagent. This does not rule out drugs. Send for lab confirmation.",
+    "hi": "इस अभिकर्मक से कोई प्रतिक्रिया नहीं दिखी। यह दवाओं को नकारता नहीं है। प्रयोगशाला पुष्टि भेजें।",
+    "kn": "ಈ ಕಾರಕದೊಂದಿಗೆ ಯಾವುದೇ ಪ್ರತಿಕ್ರಿಯೆ ಕಂಡುಬಂದಿಲ್ಲ. ಇದು ಮಾದಕ पदार्थಗಳನ್ನು ನಿಷೇಧಿಸುವುದಿಲ್ಲ. ಪ್ರಯೋಗಾಲಯ ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಿ.",
+    "ta": "இந்த வினையூக்கத்துடன் எந்த மாற்றமும் காணப்படவில்லை. இது மருந்துகளை நிராகரிக்காது. ஆய்வக உறுதிப்பாட்டிற்கு அனுப்பவும்.",
+    "te": "ఈ రియాజెంట్తో ప్రతిచర్య కనిపించలేదు. ఇది డ్రగ్లను తోసిపుచ్చదు. ప్రయోగశాల ధృవీకరణకు పంపండి.",
+    "ml": "ഈ റിയാക്ടന്റിൽ प्रतिक्रिया കാണിയില്ല. ഇത് മരുന്നുകളെ ഒഴിവാക്കുന്നില്ല. ലാബ് സ്ഥിരീകരണത്തിന് അയയ്ക്കുക.",
+    "mr": "या अभिकर्मकाने कोणतीही प्रतिक्रिया दिसली नाही. हे औषधे नाकारत नाही. प्रयोगशाळेच्या पुष्टीकरणासाठी पाठवा.",
+    "bn": "এই বিকারক দিয়ে কোনো বিক্রিয়া দেখা যায়নি। এটি মাদকদ্রব্যকে নাকচ করে না। পরীক্ষাগার নিশ্চিতকরণের জন্য পাঠান।",
+    "gu": "આ રીએજન્ટ સાથે કોઈ પ્રતિક્રિયા જોવા મળી નથી. આ ડ્રગ્સને નકારી શકતું નથી. લેબોરેટરી પુષ્ટિ માટે મોકલો.",
+    "pa": "ਇਸ ਰੀਏਜੈਂਟ ਨਾਲ ਕੋਈ ਪ੍ਰਤੀਕਿਰਿਆ ਨਹੀਂ ਦਿਖੀ। ਇਹ ਨਸ਼ੀਲਿਆਂ ਨੂੰ ਰੱਦ ਨਹੀਂ ਕਰਦੀ। ਲੈਬ ਤਸਦੀਕ ਲਈ ਭੇਜੋ.",
+    "or": "ଏହି ରିଏଜେଣ୍ଟ ସହ କୌଣସି ପ୍ରତିକ୍ରିୟା ଦେଖାଗଲା ନାହିଁ। ଏହା ଡ୍ରଗ୍କୁ ଅସ୍ୱୀକାର କରେ ନାହିଁ। ଲାବ୍ ନିଶ୍ଚିତକରଣ ପାଇଁ ପଠାନ୍ତୁ।",
+    "as": "এই ৰিয়েজেন্টৰ সৈতে কোনো প্ৰতিক্ৰিয়া দেখা নগ'ল। ই ড্ৰাগ নাকচ নকৰে। লেবাৰেটৰি নিশ্চিতকৰণৰ বাবে পঠিয়াওক।",
+    "ur": "اس ری ایجنٹ کے ساتھ کوئی ردعمل نہیں دیکھا گیا۔ یہ منشیات کو خارج نہیں کرتا۔ لیب کی تصدیق کے لیے بھیجیں۔",
+}
+
 LABELS: dict[str, dict[str, str]] = {
     "en": {
         "title": "FORM 6 — TEST MEMO", "evidence": "Evidence ID", "case": "Case ID",
@@ -134,15 +150,19 @@ def build_form6(ev: dict, chain_ok: bool, lang: str = "en") -> bytes:
         ("sample", ev["sample_type"]),
         ("kit", ev["test_kit_id"]),
         ("reaction", ev["reaction_color"]),
-        ("result", f'{ev["verdict"].upper()} - {ev["substance"]} (presumptive only)'),
+        ("result", f'{ev["verdict"].upper()} (presumptive only)'),
         ("ai", f'{ev["model_version"]}, confidence {ev["confidence"]:.1f}%'),
         ("hash", ev["image_sha256"]),
         ("chain", localized["yes"] if chain_ok else localized["no"]),
     ]
+    if ev["verdict"].casefold() == "negative":
+        rows.append(("negative_disclaimer", NEGATIVE_DISCLAIMER.get(lang, NEGATIVE_DISCLAIMER["en"])))
 
     def page(labels: dict[str, str], rtl: bool = False) -> str:
+        page_labels = dict(labels)
+        page_labels["negative_disclaimer"] = "Negative test disclaimer"
         row_html = "".join(
-            f'<tr><th>{escape(labels[key])}</th><td>{escape(str(value))}</td></tr>'
+            f'<tr><th>{escape(page_labels[key])}</th><td>{escape(str(value))}</td></tr>'
             for key, value in rows
         )
         return (

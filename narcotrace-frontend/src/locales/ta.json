@@ -15,7 +15,7 @@
     "evidenceZone": "மண்டலச் சான்றுகள்",
     "released": "விடுவிக்கப்பட்ட சான்றுகள்",
     "primary": "முதன்மை வழிசெலுத்தல்",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "கிடைக்கவில்லை",
     "notAnalysed": "பகுப்பாய்வு செய்யப்படவில்லை",
     "undetermined": "நிர்ணயிக்கப்படவில்லை",
-    "resultValue": "{verdict} – {substance} (முன்கூட்டிய பரீட்சை மட்டும்)",
+    "resultValue": "{verdict} – முன்கூட்டிய பரீட்சை மட்டும்",
     "observationTemplate": "{reaction}; படத் தரம் {quality}; {calibration}.",
     "observationCalibration": "நிற அளவுத்திருத்தப் பிழை dE {deltaE}",
     "observationNoCalibration": "நிற அளவுத்திருத்தம் இல்லை",
@@ -298,6 +298,8 @@
       "progress": "பிடிப்பு நிலை",
       "caseId": "வழக்கு ஐடி",
       "sampleType": "மாதிரி வகை",
+      "officerDeclared": "அதிகாரி அறிவித்தது",
+      "selectDrug": "ஒரு மருந்தின் பெயரைத் தேர்ந்தெடுக்கவும்",
       "kit": "சோதனைத் தொகுப்பு",
       "continue": "தொடர்க",
       "back": "பின்னே",
@@ -366,6 +368,7 @@
     "inconclusive": "முடிவுறுதி இல்லை",
     "positiveCaps": "நேர்மறை",
     "negativeCaps": "எதிர்மறை",
+    "noReactionDisclaimer": "இந்த வினையூக்கத்துடன் எந்த மாற்றமும் காணப்படவில்லை. இது மருந்துகளை நிராகரிக்காது. ஆய்வக உறுதிப்பாட்டிற்கு அனுப்பவும்.",
     "inconclusiveCaps": "முடிவுறுதி இல்லை",
     "aiConfidence": "AI நம்பகத்தன்மை",
     "testKit": "சோதனைத் தொகுப்பு",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "ஒளியமைப்பு பிரகாசமாக உள்ளது; பிரதிபலிப்பைச் சரிபார்க்கவும்.",
       "CALIBRATION_RESIDUAL_HIGH": "நிற அளவுத்திருத்த மீதம் அதிகமாக உள்ளது ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "வினைப்பொருள் வாசிப்பு காலம் கடந்துவிட்டது.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "இந்த வினையூக்கத்துடன் எந்த மாற்றமும் காணப்படவில்லை. இது மருந்துகளை நிராகரிக்காது. ஆய்வக உறுதிப்பாட்டிற்கு அனுப்பவும்.",
       "GENERIC": "பகுப்பாய்வு அறிவிப்பு: {code}."
     }
   },

@@ -1,0 +1,42 @@
+{
+  "classes": [
+    "blue",
+    "purple",
+    "purple_black",
+    "orange_brown",
+    "orange_red",
+    "no_reaction",
+    "partial",
+    "unreadable"
+  ],
+  "counts": {
+    "blue": 1250,
+    "no_reaction": 1250,
+    "orange_brown": 1250,
+    "orange_red": 1250,
+    "partial": 1250,
+    "purple": 1250,
+    "purple_black": 1250,
+    "unreadable": 1250
+  },
+  "counts_by_split": {
+    "test": 1496,
+    "train": 7000,
+    "val": 1504
+  },
+  "dataset_version": "v3",
+  "generator": "generate_synthetic.py",
+  "image_size": 224,
+  "images_per_class": 1250,
+  "kind": "synthetic",
+  "lab_validation": "not_performed",
+  "manifest": "manifest.csv",
+  "manifest_sha256": "be590a5772c0ddc85dc3db9a76ecd6b8b03dedf2082f898b880f28e2d1d6ea14",
+  "seed": 20270102,
+  "session_disjoint": true,
+  "sessions_by_split": {
+    "test": 187,
+    "train": 875,
+    "val": 188
+  }
+}

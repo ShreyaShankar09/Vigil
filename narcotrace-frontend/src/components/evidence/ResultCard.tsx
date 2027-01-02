@@ -25,7 +25,6 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
         <p className={cn('text-2xl font-bold tracking-tight', style.text)}>{t(`result.${record.verdict}Caps`)}</p>
       </div>
 
-      <p className="mt-1 text-sm text-mist-300">{record.substance ?? ''}</p>
 
       <div className="mt-4">
         <ConfidenceMeter value={record.confidence} verdict={record.verdict} />
@@ -40,6 +39,17 @@ export function ResultCard({ record }: { record: EvidenceRecord }) {
             ))}
           </ul>
         </div>
+      )}
+
+      {record.verdict === 'negative' && (
+        <p className="mt-4 rounded-md border border-verified-500/30 bg-ink-900/40 p-3 text-xs text-mist-300">
+          {record.inconclusiveReasons?.some((reason) => reason.code === 'NO_REACTION_CONFIRMATION_REQUIRED')
+            ? translateAnalysisNotice(
+                record.inconclusiveReasons.find((reason) => reason.code === 'NO_REACTION_CONFIRMATION_REQUIRED')!,
+                t,
+              )
+            : t('result.noReactionDisclaimer')}
+        </p>
       )}
 
       <dl className="mt-4 grid grid-cols-2 gap-y-2 border-t border-line-800/70 pt-4 text-xs">

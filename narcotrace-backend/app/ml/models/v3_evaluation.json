@@ -1,0 +1,116 @@
+{
+  "accuracy": 0.766042780748663,
+  "card_found_accuracy": 0.7662582469368521,
+  "card_found_count": 1061,
+  "dataset_kind": "synthetic",
+  "dataset_version": "v3",
+  "missing_manufacturer_data": {
+    "Mandelin": "not represented in the repository kit taxonomy",
+    "Mecke": "not represented in the repository kit taxonomy",
+    "Nitric acid": "not represented in the repository kit taxonomy"
+  },
+  "model_version": "0.2-synthetic-baseline",
+  "per_class": {
+    "blue": {
+      "count": 187,
+      "f1-score": 0.835820895522388,
+      "precision": 0.9459459459459459,
+      "recall": 0.7486631016042781
+    },
+    "no_reaction": {
+      "count": 187,
+      "f1-score": 0.8997289972899729,
+      "precision": 0.9120879120879121,
+      "recall": 0.8877005347593583
+    },
+    "orange_brown": {
+      "count": 187,
+      "f1-score": 0.6991869918699187,
+      "precision": 0.7087912087912088,
+      "recall": 0.6898395721925134
+    },
+    "orange_red": {
+      "count": 187,
+      "f1-score": 0.6888217522658611,
+      "precision": 0.7916666666666666,
+      "recall": 0.6096256684491979
+    },
+    "partial": {
+      "count": 187,
+      "f1-score": 0.8352941176470589,
+      "precision": 0.9281045751633987,
+      "recall": 0.7593582887700535
+    },
+    "purple": {
+      "count": 187,
+      "f1-score": 0.8676056338028169,
+      "precision": 0.9166666666666666,
+      "recall": 0.8235294117647058
+    },
+    "purple_black": {
+      "count": 187,
+      "f1-score": 0.8555240793201133,
+      "precision": 0.9096385542168675,
+      "recall": 0.8074866310160428
+    },
+    "unreadable": {
+      "count": 187,
+      "f1-score": 0.5555555555555556,
+      "precision": 0.42492917847025496,
+      "recall": 0.8021390374331551
+    }
+  },
+  "reagents": {
+    "KIT-COC-04": {
+      "ambiguous_colour_groups": [],
+      "chart_verified": false,
+      "read_window_s": null,
+      "reagent": "Modified Scott (cobalt thiocyanate)",
+      "synthetic_accuracy_on_expected_colours": 0.7486631016042781,
+      "synthetic_false_drug_rate": 0.0
+    },
+    "KIT-MDMA-03": {
+      "ambiguous_colour_groups": [
+        {
+          "colour": "purple",
+          "interpretation": "Purple on Marquis can be an opiate or MDMA/MDA"
+        }
+      ],
+      "chart_verified": false,
+      "read_window_s": 60,
+      "reagent": "Marquis",
+      "synthetic_accuracy_on_expected_colours": 0.8155080213903744,
+      "synthetic_false_drug_rate": 0.0
+    },
+    "KIT-METH-05": {
+      "ambiguous_colour_groups": [],
+      "chart_verified": false,
+      "read_window_s": 60,
+      "reagent": "Marquis",
+      "synthetic_accuracy_on_expected_colours": 0.6497326203208557,
+      "synthetic_false_drug_rate": 0.0017825311942959
+    },
+    "KIT-OPI-01": {
+      "ambiguous_colour_groups": [
+        {
+          "colour": "purple_black",
+          "interpretation": "Very dark purple/black can be MDMA/MDA or an opiate (e.g. codeine) on Marquis"
+        }
+      ],
+      "chart_verified": false,
+      "read_window_s": 60,
+      "reagent": "Marquis",
+      "synthetic_accuracy_on_expected_colours": 0.8155080213903744,
+      "synthetic_false_drug_rate": 0.0017825311942959
+    },
+    "KIT-THC-02": {
+      "ambiguous_colour_groups": [],
+      "chart_verified": false,
+      "read_window_s": null,
+      "reagent": "Duquenois-Levine",
+      "synthetic_accuracy_on_expected_colours": 0.8235294117647058,
+      "synthetic_false_drug_rate": 0.0017825311942959
+    }
+  },
+  "test_count": 1496
+}

@@ -15,7 +15,7 @@
     "evidenceZone": "ઝોનમાં પુરાવા",
     "released": "પુરાવા રજૂ કર્યા",
     "primary": "પ્રાથમિક નેવિગેશન",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "અનુપલબ્ધ",
     "notAnalysed": "વિશ્લેષણ કર્યું નથી",
     "undetermined": "અનિશ્ચિત",
-    "resultValue": "{verdict} - {substance} (માત્ર અનુમાનિત)",
+    "resultValue": "{verdict} - માત્ર અનુમાનિત",
     "observationTemplate": "{reaction}; છબી ગુણવત્તા {quality}; {calibration}.",
     "observationCalibration": "રંગ માપાંકન ભૂલ dE {deltaE}",
     "observationNoCalibration": "કોઈ રંગ માપાંકન નથી",
@@ -298,6 +298,8 @@
       "progress": "કેપ્ચર પ્રગતિ",
       "caseId": "કેસ ID",
       "sampleType": "નમૂના પ્રકાર",
+      "officerDeclared": "અધિકારીએ જાહેર કરેલ",
+      "selectDrug": "ડ્રગનું નામ પસંદ કરો",
       "kit": "ટેસ્ટ કીટ",
       "continue": "ચાલુ રાખો",
       "back": "પાછળ",
@@ -366,6 +368,7 @@
     "inconclusive": "અનિર્ણાયક",
     "positiveCaps": "હકારાત્મક",
     "negativeCaps": "નકારાત્મક",
+    "noReactionDisclaimer": "આ રીએજન્ટ સાથે કોઈ પ્રતિક્રિયા દેખાઈ નથી. આ ડ્રગ્સને નકારી શકતું નથી. лаборатરી confirmation માટે મોકલો.",
     "inconclusiveCaps": "અનિર્ણિત",
     "aiConfidence": "AI આત્મવિશ્વાસ",
     "testKit": "ટેસ્ટ કીટ",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "લાઇટિંગ તેજસ્વી છે; ઝગઝગાટ માટે તપાસો.",
       "CALIBRATION_RESIDUAL_HIGH": "કલર કેલિબ્રેશન શેષ વધારે છે ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "રીએજન્ટ રીડિંગ વિન્ડો ઓળંગાઈ ગઈ હતી.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "આ રીએજન્ટ સાથે કોઈ પ્રતિક્રિયા જોવા મળી નથી. આ ડ્રગ્સને નકારી શકતું નથી. лаборатરી પુષ્ટિ માટે મોકલો.",
       "GENERIC": "વિશ્લેષણ સૂચના: {code}."
     }
   },

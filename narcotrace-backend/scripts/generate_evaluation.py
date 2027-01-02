@@ -14,7 +14,6 @@ OUTPUT = ROOT / "docs" / "EVALUATION.md"
 
 def generate() -> str:
     card = json.loads(MODEL_CARD.read_text(encoding="utf-8"))
-    policy = card["policy_eval_synthetic"]
     lines = [
         "# Model evaluation",
         "",
@@ -29,9 +28,6 @@ def generate() -> str:
         "| --- | ---: |",
         f"| Calibrated test accuracy | {card['test_accuracy_synthetic'] * 100:.1f}% |",
         f"| Calibrated accuracy when card found | {card['test_accuracy_synthetic_card_found'] * 100:.1f}% |",
-        f"| Raw uncalibrated baseline accuracy | {card['test_accuracy_synthetic_raw_uncalibrated_baseline'] * 100:.1f}% |",
-        f"| Decision-policy definite-answer coverage | {policy['coverage'] * 100:.1f}% |",
-        f"| Correct among definite answers | {policy['correct_when_definite'] * 100:.1f}% |",
         "",
         "## Per-class metrics",
         "",

@@ -17,7 +17,6 @@ export function EvidenceCard({ record }: { record: EvidenceRecord }) {
           <p className="font-mono text-sm font-medium text-mist-100">{record.id}</p>
           {record.verdict ? <VerdictBadge verdict={record.verdict} /> : <span className="text-[10px] text-caution-400">{t('evidence.notYetAnalysed')}</span>}
         </div>
-        <p className="mt-1 truncate text-sm text-mist-300">{record.substance ?? t('evidence.notYetAnalysed')}</p>
         <div className="mt-1.5 flex items-center gap-3 text-xs text-mist-700">
           <span className="tabular">{formatTime(record.timestamp)}</span>
           <span className="flex items-center gap-1">

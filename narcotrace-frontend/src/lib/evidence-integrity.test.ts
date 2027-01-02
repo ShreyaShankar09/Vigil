@@ -29,7 +29,6 @@ function fixture(): OutboxItem {
     testKitId: 'KIT-COC-04',
     sampleType: 'powder',
     verdict: null,
-    substance: null,
     confidence: null,
     reactionColor: null,
     imageQuality: null,

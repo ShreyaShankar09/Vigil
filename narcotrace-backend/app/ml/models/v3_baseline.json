@@ -1,0 +1,19 @@
+{
+  "dataset_version": "v3",
+  "dataset_kind": "synthetic",
+  "model_version": "0.2-synthetic-baseline",
+  "test_count": 1496,
+  "card_found_count": 1061,
+  "accuracy": 0.766042780748663,
+  "card_found_accuracy": 0.7662582469368521,
+  "per_class": {
+    "blue": {"accuracy": 0.7486631016042781, "count": 187},
+    "no_reaction": {"accuracy": 0.8877005347593583, "count": 187},
+    "orange_brown": {"accuracy": 0.6898395721925134, "count": 187},
+    "orange_red": {"accuracy": 0.6096256684491979, "count": 187},
+    "partial": {"accuracy": 0.7593582887700535, "count": 187},
+    "purple": {"accuracy": 0.8235294117647058, "count": 187},
+    "purple_black": {"accuracy": 0.8074866310160428, "count": 187},
+    "unreadable": {"accuracy": 0.8021390374331551, "count": 187}
+  }
+}

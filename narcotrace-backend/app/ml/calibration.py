@@ -95,7 +95,7 @@ def _search(rgb: np.ndarray, sc: float):
 
 def find_card(rgb: np.ndarray):
     best = None
-    for rotation in (0, 1):
+    for rotation in (0, 1, 2, 3):
         rotated = np.rot90(rgb, rotation)
         for sc in SCALES:
             hit = _search(rotated, sc)
@@ -148,6 +148,7 @@ class Calibration:
     card_rotation: int | None = None
     detection_method: str = "none"
     saturation_gain: float | None = None
+    mean_lab: tuple[float, float, float] | None = None
     notes: list = field(default_factory=list)
 
 

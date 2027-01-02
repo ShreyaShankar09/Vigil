@@ -15,7 +15,7 @@
     "evidenceZone": "జోన్‌లోని సాక్ష్యాలు",
     "released": "విడుదల చేసిన సాక్ష్యాలు",
     "primary": "ప్రధాన నావిగేషన్",
-    "projectTag": "SIH 2026 · SIH26231"
+    "projectTag": "VIGIL"
   },
   "common": {
     "status": {
@@ -105,7 +105,7 @@
     "unavailable": "అందుబాటులో లేదు",
     "notAnalysed": "విశ్లేషించలేదు",
     "undetermined": "నిర్ధారించలేదు",
-    "resultValue": "{verdict} – {substance} (ఫీల్డ్ అంచనా మాత్రమే)",
+    "resultValue": "{verdict} – ఫీల్డ్ అంచనా మాత్రమే",
     "observationTemplate": "{reaction}; చిత్రం నాణ్యత {quality}; {calibration}.",
     "observationCalibration": "రంగు అమరిక దోషం dE {deltaE}",
     "observationNoCalibration": "రంగు అమరిక లేదు",
@@ -298,6 +298,8 @@
       "progress": "చిత్రీకరణ పురోగతి",
       "caseId": "కేసు ID",
       "sampleType": "నమూనా రకం",
+      "officerDeclared": "అధికారి ప్రకటించినది",
+      "selectDrug": "ఒక మాదకద్రవ్య పేరు ఎంచుకోండి",
       "kit": "పరీక్ష కిట్",
       "continue": "కొనసాగించు",
       "back": "వెనుకకు",
@@ -366,6 +368,7 @@
     "inconclusive": "నిశ్చయించలేనిది",
     "positiveCaps": "పాజిటివ్",
     "negativeCaps": "నెగటివ్",
+    "noReactionDisclaimer": "ఈ రియాజెంట్తో ప్రతిచర్య కనిపించలేదు. ఇది డ్రగ్లను తోసిపుచ్చదు. ప్రయోగశాల ధృవీకరణకు పంపండి.",
     "inconclusiveCaps": "నిశ్చయించలేనిది",
     "aiConfidence": "AI విశ్వసనీయత",
     "testKit": "పరీక్ష కిట్",
@@ -496,6 +499,7 @@
       "EXPOSURE_BRIGHT": "వెలుతురు ప్రకాశవంతంగా ఉంది; మెరుపును పరిశీలించండి.",
       "CALIBRATION_RESIDUAL_HIGH": "రంగు అమరిక అవశేషం ఎక్కువగా ఉంది ({max_delta_e}).",
       "READ_WINDOW_EXCEEDED": "రియాజెంట్ చదివే కాలవ్యవధి దాటిపోయింది.",
+      "NO_REACTION_CONFIRMATION_REQUIRED": "ఈ రియాజెంట్తో ప్రతిచర్య కనిపించలేదు. ఇది డ్రగ్లను తోసిపుచ్చదు. ప్రయోగశాల ధృవీకరణకు పంపండి.",
       "GENERIC": "విశ్లేషణ నోటీసు: {code}."
     }
   },

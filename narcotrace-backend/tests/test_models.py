@@ -10,7 +10,7 @@ def test_evidence_has_required_indexes_and_model_version_capacity():
     }
 
     assert ("officer_id", "captured_at") in indexes
-    assert ("case_id",) in indexes
+    assert Evidence.__table__.c.case_id.unique is True
     assert Evidence.__table__.c.model_version.type.length == 80
 
 

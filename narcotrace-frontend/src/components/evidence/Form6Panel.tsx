@@ -144,7 +144,9 @@ export function Form6Panel({ record, form, onForm, onConfirm }: {
     ['f6.sample', form.fields.sampleDescription, 'edit', 'sampleDescription'],
     ['f6.quantity', form.fields.quantity, 'edit', 'quantity'],
     ['f6.kit', record.testKitId, 'auto'], ['f6.reaction', record.reactionColor ?? '', 'auto'],
-    ['f6.result', t('form6.resultValue', { verdict: t(`result.${record.verdict ?? 'inconclusive'}`), substance: record.substance ?? t('form6.undetermined') }), 'auto'],
+    ['f6.result', record.verdict === 'negative'
+      ? `${t('form6.resultValue', { verdict: t('result.negative') })} — ${t('result.noReactionDisclaimer')}`
+      : t('form6.resultValue', { verdict: t(`result.${record.verdict ?? 'inconclusive'}`) }), 'auto'],
     ['f6.ai', `${record.modelVersion ?? t('form6.unavailable')}, ${record.confidence === null ? '0.0' : formatNumber(record.confidence, 1)}%`, 'auto'],
     ['f6.observations', form.fields.observations, 'edit', 'observations'],
     ['f6.hash', record.sha256.slice(0, 32) + '…', 'auto'],

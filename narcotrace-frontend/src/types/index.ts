@@ -26,7 +26,6 @@ export interface HashedCustodyEvent {
 
 export interface AnalyzeResponse {
   verdict: ResultVerdict
-  substance: string
   reaction_color: string
   reasons: AnalysisNotice[]
   warnings: AnalysisNotice[]
@@ -77,7 +76,6 @@ export interface EvidenceRecord {
   testKitId: string
   sampleType: string
   verdict: ResultVerdict | null
-  substance: string | null
   confidence: number | null
   reactionColor: string | null
   imageQuality: 'Excellent' | 'Good' | 'Fair' | 'Poor' | null
@@ -125,7 +123,6 @@ export interface EvidenceApiRecord {
   test_kit_id: string
   sample_type: string
   verdict: ResultVerdict
-  substance: string
   confidence: number
   reaction_color: string
   model_version: string
