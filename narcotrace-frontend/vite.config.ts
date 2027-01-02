@@ -16,7 +16,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icons.svg'],
       injectManifest: {
-        globPatterns: ['**/*.{html,js,css,svg,png,woff2,json,webmanifest}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2,json,webmanifest,tflite,wasm}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
       devOptions: { enabled: true },
       manifest: {
@@ -37,6 +38,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+      '@tensorflow/tfjs-tflite': path.resolve(
+        import.meta.dirname,
+        './node_modules/@tensorflow/tfjs-tflite/dist/tf-tflite.fesm.js',
+      ),
     },
   },
   server: {

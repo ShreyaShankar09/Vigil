@@ -111,6 +111,8 @@ export interface KitInfo {
   id: string
   reagent: string
   expected: string[]
+  expected_colors: Record<string, string>
+  ambiguous_colors: Record<string, string>
   chart_verified: boolean
   read_window_s: number | null
 }

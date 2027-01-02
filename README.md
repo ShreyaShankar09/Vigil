@@ -67,6 +67,9 @@ repository workflow cannot change that setting.
 ## Known limitations
 
 - The model is validated on synthetic data only; it is not validated on real lab photos.
+- Offline capture runs the bundled synthetic-baseline colour model on-device when the
+  app and kit policies have been cached. Local predictions remain presumptive and require
+  confirmatory lab testing; reconnecting syncs the saved result rather than validating it.
 - Kit charts are unverified and must be checked against the exact manufacturer's chart.
 - Form 6 wording is a clearly marked placeholder and has not been legally reviewed.
 - Translations are drafts and have not been native-speaker reviewed.

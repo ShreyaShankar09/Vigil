@@ -24,7 +24,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -617,8 +617,15 @@ def healthz():
 
 @app.get("/kits")
 def list_kits(user: Officer = Depends(get_current_user)):
-    return [{"id": k, "reagent": v["reagent"], "expected": sorted(set(v["expected"].values())), "chart_verified": v["chart_verified"],
-             "read_window_s": v["read_window_s"]} for k, v in kit_charts.KITS.items()]
+    return [{
+        "id": k,
+        "reagent": v["reagent"],
+        "expected": sorted(set(v["expected"].values())),
+        "expected_colors": v["expected"],
+        "ambiguous_colors": v["ambiguous"],
+        "chart_verified": v["chart_verified"],
+        "read_window_s": v["read_window_s"],
+    } for k, v in kit_charts.KITS.items()]
 
 
 @app.get("/drugs")
@@ -705,10 +712,14 @@ class EvidenceIn(BaseModel):
 
     @field_validator("sample_type")
     @classmethod
-    def sample_type_must_be_a_drug_name(cls, value: str) -> str:
+    def sample_type_must_be_a_drug_name(cls, value: str, info: ValidationInfo) -> str:
         value = value.strip()
         if value not in kit_charts.DRUG_TAXONOMY:
             raise ValueError("sample_type must be an officer-declared drug name")
+        kit_id = info.data.get("test_kit_id")
+        kit = kit_charts.KITS.get(kit_id)
+        if kit is None or value not in kit["expected"].values():
+            raise ValueError("sample_type must be listed for the selected test kit")
         return value
 
     @field_validator("captured_at")

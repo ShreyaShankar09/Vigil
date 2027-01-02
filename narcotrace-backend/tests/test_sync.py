@@ -230,6 +230,29 @@ def test_sync_requires_timezone_aware_capture_time(api_client):
     assert response.status_code == 422
 
 
+def test_sync_rejects_a_drug_not_listed_for_the_selected_kit(api_client):
+    client, engine = api_client
+    token = _seed_officer(engine)
+    payload = _sync_payload(_jpeg())
+    payload["sample_type"] = "Cannabis (THC)"
+
+    response = _post_sync(client, token, payload)
+
+    assert response.status_code == 422
+
+
+def test_kits_expose_colour_policy_for_offline_analysis(api_client):
+    client, engine = api_client
+    token = _seed_officer(engine)
+
+    response = client.get("/kits", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
+    cocaine = next(kit for kit in response.json() if kit["id"] == "KIT-COC-04")
+    assert cocaine["expected_colors"] == {"blue": "Cocaine"}
+    assert cocaine["ambiguous_colors"] == {}
+
+
 @pytest.mark.parametrize(
     ("role", "expected"),
     [

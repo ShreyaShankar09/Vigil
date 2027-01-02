@@ -88,7 +88,15 @@ async function installApi(page: Page) {
       return
     }
     if (path === '/kits') {
-      await reply(route, 200, [{ id: 'KIT-001', reagent: 'Reagent A', expected: ['Cocaine'], chart_verified: true, read_window_s: 300 }])
+      await reply(route, 200, [{
+        id: 'KIT-001',
+        reagent: 'Reagent A',
+        expected: ['Cocaine'],
+        expected_colors: { blue: 'Cocaine' },
+        ambiguous_colors: {},
+        chart_verified: true,
+        read_window_s: 300,
+      }])
       return
     }
     if (path === '/analyze') {
@@ -174,14 +182,26 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
   await page.getByLabel(/Sample type/).selectOption('Cocaine')
   await page.getByRole('button', { name: 'Reagent added' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  const offlineImage = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 224
+    canvas.height = 224
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Canvas is unavailable')
+    context.fillStyle = '#777777'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
 
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').last().setInputFiles({
     name: 'capture.png',
     mimeType: 'image/png',
-    buffer: png,
+    buffer: Buffer.from(offlineImage, 'base64'),
   })
-  await expect(page.getByText('Not yet analysed')).toBeVisible()
+  await expect(page.getByText('INCONCLUSIVE')).toBeVisible()
+  await expect(page.getByText(/0\.2-synthetic-baseline\+local/).first()).toBeVisible()
   await expect(page.getByText('Location unavailable')).toBeVisible()
   const evidenceId = (await page.getByText(/^NT-/).first().textContent())?.trim()
   expect(evidenceId).toBeTruthy()
@@ -212,7 +232,7 @@ test('offline capture persists, syncs on reconnect, and checks a tampered device
     database.close()
     return state
   }, evidenceId), { timeout: 15_000 }).toBe('synced')
-  expect(session.analysisIncludesReactionTime).toBe(true)
+  expect(session.analysisIncludesReactionTime).toBe(false)
   expect(session.syncIncludesReactionTime).toBe(true)
   await page.goto(`/evidence/${encodeURIComponent(evidenceId!)}`)
   await expect(page.getByRole('button', { name: 'Verify integrity' })).toBeVisible()

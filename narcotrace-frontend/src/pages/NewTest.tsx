@@ -96,15 +96,18 @@ export default function NewTest() {
   const stepIndex = stepOrder.indexOf(step)
 
   const runAnalysis = async (item: OutboxItem) => {
-    if (!navigator.onLine || !(await apiHealthz())) {
-      setNotice(t('capture.offlineNotice'))
-      return
-    }
     setBusy(true)
     setErrorCode(null)
     setNotice(null)
     try {
-      const result = await analyzeImage(item.imageBlob, item.record.testKitId, item.record.secondsSinceReagent)
+      const onlineServiceAvailable = navigator.onLine && await apiHealthz()
+      const selectedKit = kits.find((entry) => entry.id === item.record.testKitId)
+      if (!selectedKit) throw new Error('The selected test kit is unavailable')
+      const result = onlineServiceAvailable
+        ? await analyzeImage(item.imageBlob, item.record.testKitId, item.record.secondsSinceReagent)
+        : await import('@/lib/offline-inference').then(({ analyzeImageOffline }) =>
+            analyzeImageOffline(item.imageBlob, selectedKit, item.record.secondsSinceReagent),
+          )
       setAnalysisDetails(result)
       const record = applyAnalysisResult(item.record, result)
       const custodyChain = await appendCustodyEvent(item.custodyChain, {
@@ -286,7 +289,7 @@ export default function NewTest() {
         {step === 'capture' && (
           <div className="space-y-4">
             <CameraScanner onCapture={(blob) => { void handleCaptured(blob) }} />
-            {busy && <p role="status" className="text-center text-sm text-mist-400">{t('sync.healthChecking')}</p>}
+            {busy && <p role="status" className="text-center text-sm text-mist-400">{t('test.capture.analysisLoading')}</p>}
             <Button variant="outline" onClick={() => setStep('identify')}>
               <ArrowLeft className="h-4 w-4" /> {t('test.capture.back')}
             </Button>
