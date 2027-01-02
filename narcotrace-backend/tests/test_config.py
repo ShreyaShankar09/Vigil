@@ -47,6 +47,20 @@ def test_gps_stripping_is_disabled_by_default():
 
 
 @pytest.mark.parametrize(
+    ("database_url", "expected"),
+    [
+        ("postgres://user:password@localhost/narcotrace", "postgresql+psycopg://user:password@localhost/narcotrace"),
+        ("postgresql://user:password@localhost/narcotrace", "postgresql+psycopg://user:password@localhost/narcotrace"),
+        ("postgresql+psycopg://user:password@localhost/narcotrace", "postgresql+psycopg://user:password@localhost/narcotrace"),
+    ],
+)
+def test_postgres_urls_use_the_psycopg_driver(database_url, expected):
+    settings = Settings(_env_file=None, env="dev", database_url=database_url)
+
+    assert settings.database_url == expected
+
+
+@pytest.mark.parametrize(
     ("jwt_secret", "data_key_hex"),
     [
         ("short", "0" * 64),

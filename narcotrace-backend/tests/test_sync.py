@@ -251,6 +251,10 @@ def test_kits_expose_colour_policy_for_offline_analysis(api_client):
     cocaine = next(kit for kit in response.json() if kit["id"] == "KIT-COC-04")
     assert cocaine["expected_colors"] == {"blue": "Cocaine"}
     assert cocaine["ambiguous_colors"] == {}
+    assert cocaine["candidates_by_colour"]["blue"][0]["substance"] == "quinine"
+
+    cannabis = next(kit for kit in response.json() if kit["id"] == "KIT-THC-02")
+    assert cannabis["candidates_by_colour"]["purple"][0]["substance"] == "thc_cannabis"
 
 
 @pytest.mark.parametrize(

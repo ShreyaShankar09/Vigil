@@ -64,6 +64,53 @@ def load_charts(path: Path = _CHART_PATH) -> dict[str, dict]:
 
 
 KITS = load_charts()
+
+_COLOUR_CANDIDATES_PATH = Path(__file__).with_name("colour_to_candidates.json")
+
+
+def load_colour_candidates(path: Path = _COLOUR_CANDIDATES_PATH) -> dict[str, dict[str, list[dict[str, object]]]]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Unable to load colour candidate data from {path}") from exc
+    by_reagent = raw.get("by_reagent") if isinstance(raw, dict) else None
+    if not isinstance(by_reagent, dict):
+        raise ValueError("Colour candidate data must contain a by_reagent object")
+    candidates: dict[str, dict[str, list[dict[str, object]]]] = {}
+    for reagent, colours in by_reagent.items():
+        if not isinstance(reagent, str) or not isinstance(colours, dict):
+            raise ValueError("Colour candidate reagent entries must be objects")
+        candidates[reagent] = {}
+        for colour, entries in colours.items():
+            if (
+                not isinstance(colour, str)
+                or not isinstance(entries, list)
+                or any(not isinstance(entry, dict) for entry in entries)
+            ):
+                raise ValueError("Colour candidate entries must be lists of objects")
+            candidates[reagent][colour] = entries
+    return candidates
+
+
+COLOUR_CANDIDATES = load_colour_candidates()
+
+
+def candidates_by_colour(kit_id: str) -> dict[str, list[dict[str, object]]]:
+    kit = KITS.get(kit_id)
+    if kit is None:
+        return {}
+    reagent = kit["reagent"].casefold()
+    if "marquis" in reagent:
+        candidate_reagent = "marquis"
+    elif "cobalt thiocyanate" in reagent:
+        candidate_reagent = "cobalt_thiocyanate"
+    elif "duquenois" in reagent:
+        candidate_reagent = "duquenois_levine_modified"
+    else:
+        return {}
+    return COLOUR_CANDIDATES.get(candidate_reagent, {})
+
+
 DRUG_TAXONOMY = sorted({
     drug
     for kit in KITS.values()

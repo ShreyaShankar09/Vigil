@@ -610,6 +610,7 @@ def model_info(user: Officer = Depends(get_current_user)):
     return classifier.model_info()
 
 
+@app.get("/health", include_in_schema=False)
 @app.get("/healthz")
 def healthz():
     return {"status": "ok"}
@@ -623,6 +624,7 @@ def list_kits(user: Officer = Depends(get_current_user)):
         "expected": sorted(set(v["expected"].values())),
         "expected_colors": v["expected"],
         "ambiguous_colors": v["ambiguous"],
+        "candidates_by_colour": kit_charts.candidates_by_colour(k),
         "chart_verified": v["chart_verified"],
         "read_window_s": v["read_window_s"],
     } for k, v in kit_charts.KITS.items()]

@@ -12,8 +12,9 @@ password changes and admin officer management are available at `/auth/change-pas
 `/admin/officers`. New officers must change their initial password before using other API routes.
 Login failures are limited to five per officer ID and ten per IP in 15 minutes.
 
-Alembic migrations run on application startup only when `ENV=dev`. In production, run
-`alembic upgrade head` as a deployment step before starting the API. Run
+Alembic migrations run on application startup when `ENV=dev`. The production
+Docker entrypoint runs `alembic upgrade head` before bootstrapping optional first
+accounts and starting the API. Run
 `pytest -q --cov=app --cov-report=term-missing --cov-fail-under=85 tests` for backend tests.
 The coverage configuration excludes `app/ml/`; CI also migrates against PostgreSQL 16.
 See [the API reference](../docs/API.md) for authorization, evidence endpoints, and machine codes.

@@ -52,7 +52,14 @@ def analyze(image_bytes: bytes, kit_id: str) -> dict:
     return {
         "verdict": d["verdict"], "reaction_color": d["reaction_color"], "reasons": d["reasons"], "warnings": warn,
         "colour_class": colour, "confidence": round(conf * 100, 1), "probs": {c: round(float(v), 4) for c, v in zip(CLASSES, p)},
-        "kit": {"id": kit_id, "reagent": kit["reagent"], "chart_verified": kit["chart_verified"], "read_window_s": kit["read_window_s"], "note": kits.COMMON_NOTE},
+        "kit": {
+            "id": kit_id,
+            "reagent": kit["reagent"],
+            "chart_verified": kit["chart_verified"],
+            "read_window_s": kit["read_window_s"],
+            "note": kits.COMMON_NOTE,
+            "candidates_by_colour": kits.candidates_by_colour(kit_id),
+        },
         "calibration": {"card_found": cal.card_found, "exposure": cal.exposure, "cast": cal.cast, "cct_k": round(cal.cct_k) if cal.cct_k else None,
                         "delta_e_before": None if cal.delta_e_before is None else round(cal.delta_e_before, 1),
                         "delta_e_after": None if cal.delta_e_after is None else round(cal.delta_e_after, 1), "bbox": cal.bbox},

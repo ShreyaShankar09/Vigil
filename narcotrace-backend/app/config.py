@@ -23,6 +23,17 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr | None = None
     data_key_hex: str | None = None
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_postgres_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql+psycopg://", 1)
+        if value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
+
     @field_validator("jwt_secret", mode="before")
     @classmethod
     def empty_jwt_secret_is_missing(cls, value: str | None) -> str | None:

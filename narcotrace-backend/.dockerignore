@@ -1,8 +1,17 @@
 .env
+.env.*
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 *.db
 .pytest_cache/
 .cache/
 training-output/
+data/
+archive/
+uploads/
+ml/reports/
+**/ml/reports/
+*.keras
+**/*.keras

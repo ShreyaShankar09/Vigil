@@ -1,0 +1,711 @@
+{
+ "_note": "PRESUMPTIVE ONLY - not a drug identification. Source colours: NIJ Standard-0604.01 Table 1. Maps the 5 reaction-colour classes of the colour-only model to the substances whose printed colour is nearest (CIE-Lab distance: close<=25, approximate<=45). Substances with other colours (greens, yellows, olive...) are not representable by this model; the app must say 'colour not covered - compare with kit chart / send to lab'. Synthetic-data model; verify against the kit manufacturer chart.",
+ "colour_classes": [
+  "blue",
+  "purple",
+  "purple_black",
+  "orange_brown",
+  "orange_red"
+ ],
+ "by_reagent": {
+  "cobalt_thiocyanate": {
+   "blue": [
+    {
+     "substance": "quinine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 30.8,
+     "printed_colour": "strong blue"
+    }
+   ]
+  },
+  "duquenois_levine_modified": {
+   "purple": [
+    {
+     "substance": "thc_cannabis",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 19.8,
+     "printed_colour": "deep purple"
+    }
+   ]
+  },
+  "mandelin": {
+   "orange_brown": [
+    {
+     "substance": "procaine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 11.4,
+     "printed_colour": "deep orange"
+    },
+    {
+     "substance": "salt",
+     "kind": "confounder",
+     "match": "close",
+     "colour_distance": 24.3,
+     "printed_colour": "strong orange"
+    },
+    {
+     "substance": "contac_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 32.1,
+     "printed_colour": "strong yellow"
+    },
+    {
+     "substance": "brompheniramine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 34.1,
+     "printed_colour": "strong orange"
+    },
+    {
+     "substance": "diacetylmorphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 35.7,
+     "printed_colour": "moderate reddish brown"
+    },
+    {
+     "substance": "cocaine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 35.8,
+     "printed_colour": "deep orange yellow"
+    },
+    {
+     "substance": "mescaline",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 40.6,
+     "printed_colour": "dark yellowish brown"
+    },
+    {
+     "substance": "dristan_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 41.7,
+     "printed_colour": "grayish olive"
+    },
+    {
+     "substance": "methylphenidate",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 42.9,
+     "printed_colour": "brilliant orange yellow"
+    },
+    {
+     "substance": "oxycodone",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 43.4,
+     "printed_colour": "dark greenish yellow"
+    },
+    {
+     "substance": "acetaminophen",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 43.5,
+     "printed_colour": "moderate olive"
+    }
+   ],
+   "purple_black": [
+    {
+     "substance": "mda",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 27.6,
+     "printed_colour": "bluish black"
+    },
+    {
+     "substance": "doxepin",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.1,
+     "printed_colour": "dark reddish brown"
+    },
+    {
+     "substance": "propoxyphene",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.1,
+     "printed_colour": "dark reddish brown"
+    },
+    {
+     "substance": "morphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 35.5,
+     "printed_colour": "dark grayish reddish brown"
+    },
+    {
+     "substance": "methadone",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 36.2,
+     "printed_colour": "dark grayish blue"
+    },
+    {
+     "substance": "dimethoxy_meth",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 39.9,
+     "printed_colour": "dark olive brown"
+    },
+    {
+     "substance": "opium",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 43.8,
+     "printed_colour": "dark brown"
+    }
+   ]
+  },
+  "marquis": {
+   "orange_brown": [
+    {
+     "substance": "d_amphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 15.3,
+     "printed_colour": "strong reddish orange to dark reddish brown"
+    },
+    {
+     "substance": "mescaline",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 17.8,
+     "printed_colour": "strong orange"
+    },
+    {
+     "substance": "meperidine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 31.0,
+     "printed_colour": "deep brown"
+    },
+    {
+     "substance": "methylphenidate",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 36.1,
+     "printed_colour": "moderate orange yellow"
+    },
+    {
+     "substance": "dimethoxy_meth",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 38.2,
+     "printed_colour": "moderate olive"
+    },
+    {
+     "substance": "aspirin",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 39.0,
+     "printed_colour": "deep red"
+    },
+    {
+     "substance": "exedrine_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 39.2,
+     "printed_colour": "dark red"
+    }
+   ],
+   "purple_black": [
+    {
+     "substance": "codeine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 13.0,
+     "printed_colour": "very dark purple"
+    },
+    {
+     "substance": "morphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 20.1,
+     "printed_colour": "very deep reddish purple"
+    },
+    {
+     "substance": "propoxyphene",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 21.1,
+     "printed_colour": "blackish purple"
+    },
+    {
+     "substance": "chlorpromazine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 25.1,
+     "printed_colour": "deep purplish red"
+    },
+    {
+     "substance": "doxepin",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 28.5,
+     "printed_colour": "blackish red"
+    },
+    {
+     "substance": "d_amphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 29.9,
+     "printed_colour": "strong reddish orange to dark reddish brown"
+    },
+    {
+     "substance": "d_methamphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 29.9,
+     "printed_colour": "deep reddish orange to dark reddish brown"
+    },
+    {
+     "substance": "mda",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 30.0,
+     "printed_colour": "black"
+    },
+    {
+     "substance": "dristan_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 32.8,
+     "printed_colour": "dark grayish red"
+    },
+    {
+     "substance": "benzphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.8,
+     "printed_colour": "deep reddish brown"
+    },
+    {
+     "substance": "opium",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 35.5,
+     "printed_colour": "dark grayish reddish brown"
+    },
+    {
+     "substance": "diacetylmorphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 37.2,
+     "printed_colour": "deep purplish red"
+    },
+    {
+     "substance": "sugar",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 40.2,
+     "printed_colour": "dark brown"
+    },
+    {
+     "substance": "lsd",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 40.9,
+     "printed_colour": "olive black"
+    }
+   ],
+   "orange_red": [
+    {
+     "substance": "d_methamphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 18.1,
+     "printed_colour": "deep reddish orange to dark reddish brown"
+    }
+   ]
+  },
+  "nitric_acid": {
+   "orange_brown": [
+    {
+     "substance": "lsd",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 6.2,
+     "printed_colour": "strong brown"
+    },
+    {
+     "substance": "dristan_powder",
+     "kind": "confounder",
+     "match": "close",
+     "colour_distance": 17.8,
+     "printed_colour": "deep orange"
+    },
+    {
+     "substance": "opium",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 25.1,
+     "printed_colour": "dark orange yellow"
+    }
+   ],
+   "purple_black": [
+    {
+     "substance": "mescaline",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 38.8,
+     "printed_colour": "dark red"
+    }
+   ]
+  },
+  "p_dmab_ehrlich": {
+   "purple": [
+    {
+     "substance": "lsd",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 22.6,
+     "printed_colour": "deep purple"
+    }
+   ]
+  },
+  "ferric_chloride": {
+   "orange_brown": [
+    {
+     "substance": "baking_soda",
+     "kind": "confounder",
+     "match": "close",
+     "colour_distance": 22.1,
+     "printed_colour": "deep orange"
+    }
+   ],
+   "orange_red": [
+    {
+     "substance": "chlorpromazine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.2,
+     "printed_colour": "very orange"
+    }
+   ],
+   "purple_black": [
+    {
+     "substance": "dristan_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 35.4,
+     "printed_colour": "moderate purplish blue"
+    },
+    {
+     "substance": "exedrine_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 35.4,
+     "printed_colour": "moderate purplish blue"
+    }
+   ]
+  },
+  "froehde": {
+   "purple_black": [
+    {
+     "substance": "opium",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 28.5,
+     "printed_colour": "brownish black"
+    },
+    {
+     "substance": "propoxyphene",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 31.8,
+     "printed_colour": "dark grayish red"
+    },
+    {
+     "substance": "diacetylmorphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.7,
+     "printed_colour": "deep purplish red"
+    },
+    {
+     "substance": "morphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 33.7,
+     "printed_colour": "deep purplish red"
+    },
+    {
+     "substance": "mda",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 37.7,
+     "printed_colour": "greenish black"
+    },
+    {
+     "substance": "doxepin",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 39.8,
+     "printed_colour": "deep reddish brown"
+    },
+    {
+     "substance": "aspirin",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 44.9,
+     "printed_colour": "grayish purple"
+    }
+   ],
+   "orange_brown": [
+    {
+     "substance": "contac_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 30.3,
+     "printed_colour": "moderate olive brown"
+    },
+    {
+     "substance": "oxycodone",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 37.2,
+     "printed_colour": "strong yellow"
+    },
+    {
+     "substance": "chlorpromazine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 39.0,
+     "printed_colour": "very deep red"
+    }
+   ]
+  },
+  "mecke": {
+   "purple_black": [
+    {
+     "substance": "chlorpromazine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 27.2,
+     "printed_colour": "blackish red"
+    },
+    {
+     "substance": "doxepin",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 27.4,
+     "printed_colour": "very dark red"
+    },
+    {
+     "substance": "nutmeg_leaves",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 36.8,
+     "printed_colour": "brownish black"
+    },
+    {
+     "substance": "lsd",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 37.7,
+     "printed_colour": "greenish black"
+    },
+    {
+     "substance": "propoxyphene",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 38.4,
+     "printed_colour": "deep reddish brown"
+    },
+    {
+     "substance": "dimethoxy_meth",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 40.2,
+     "printed_colour": "dark brown"
+    },
+    {
+     "substance": "opium",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 40.9,
+     "printed_colour": "olive black"
+    },
+    {
+     "substance": "codeine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 44.3,
+     "printed_colour": "very dark bluish green"
+    },
+    {
+     "substance": "mda",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 44.3,
+     "printed_colour": "very dark bluish green"
+    },
+    {
+     "substance": "morphine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 44.3,
+     "printed_colour": "very dark bluish green"
+    }
+   ],
+   "orange_brown": [
+    {
+     "substance": "contac_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 30.3,
+     "printed_colour": "moderate olive brown"
+    },
+    {
+     "substance": "dristan_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 32.1,
+     "printed_colour": "light olive brown"
+    },
+    {
+     "substance": "mescaline",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 38.2,
+     "printed_colour": "moderate olive"
+    },
+    {
+     "substance": "oxycodone",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 38.2,
+     "printed_colour": "moderate olive"
+    },
+    {
+     "substance": "exedrine_powder",
+     "kind": "confounder",
+     "match": "approximate",
+     "colour_distance": 40.0,
+     "printed_colour": "dark grayish yellow"
+    }
+   ]
+  },
+  "simons": {
+   "purple_black": [
+    {
+     "substance": "d_methamphetamine",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 23.5,
+     "printed_colour": "dark blue"
+    },
+    {
+     "substance": "mdma",
+     "kind": "drug_or_pharmaceutical",
+     "match": "close",
+     "colour_distance": 23.5,
+     "printed_colour": "dark blue"
+    },
+    {
+     "substance": "dimethoxy_meth",
+     "kind": "drug_or_pharmaceutical",
+     "match": "approximate",
+     "colour_distance": 31.1,
+     "printed_colour": "deep blue"
+    }
+   ]
+  }
+ },
+ "not_representable": {
+  "cobalt_thiocyanate": [
+   "benzphetamine",
+   "brompheniramine",
+   "chlordiazepoxide",
+   "chlorpromazine",
+   "cocaine",
+   "diacetylmorphine",
+   "doxepin",
+   "ephedrine",
+   "hydrocodone",
+   "meperidine",
+   "methadone",
+   "methylphenidate",
+   "phencyclidine",
+   "procaine",
+   "propoxyphene",
+   "pseudoephedrine"
+  ],
+  "dille_koppanyi_modified": [
+   "amobarbital",
+   "pentobarbital",
+   "phenobarbital",
+   "secobarbital"
+  ],
+  "duquenois_levine_modified": [
+   "nutmeg_extract",
+   "tea_extract"
+  ],
+  "mandelin": [
+   "aspirin",
+   "benzphetamine",
+   "chlorpromazine",
+   "codeine",
+   "d_amphetamine",
+   "d_methamphetamine",
+   "exedrine_powder",
+   "methaqualone",
+   "quinine"
+  ],
+  "marquis": [
+   "methadone",
+   "oxycodone"
+  ],
+  "nitric_acid": [
+   "acetaminophen",
+   "codeine",
+   "diacetylmorphine",
+   "dimethoxy_meth",
+   "doxepin",
+   "exedrine_powder",
+   "mda",
+   "morphine",
+   "oxycodone"
+  ],
+  "ferric_chloride": [
+   "acetaminophen",
+   "morphine"
+  ],
+  "froehde": [
+   "codeine",
+   "dimethoxy_meth",
+   "dristan_powder",
+   "exedrine_powder",
+   "lsd",
+   "sugar"
+  ],
+  "mecke": [
+   "diacetylmorphine",
+   "hydrocodone",
+   "sugar"
+  ],
+  "zwikker": [
+   "baking_soda",
+   "exedrine_powder",
+   "pentobarbital",
+   "phenobarbital",
+   "secobarbital",
+   "tea_leaves",
+   "tobacco_leaves"
+  ],
+  "simons": [
+   "methylphenidate"
+  ]
+ },
+ "stats": {
+  "not_representable": 61,
+  "approximate": 64,
+  "close": 15
+ }
+}
